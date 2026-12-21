@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stadt Land Fußball</title>
+<meta name="claude:search" content="Stadt-Land-Fluss mit Fußball: Ein Buchstabe wird gezogen, dazu nennt man einen Spieler, Verein, Stadion, Trainer, ein Land und eine Joker-Antwort. Die Antworten werden gegen eine große Fußball-Datenbank geprüft, seltene Antworten bringen Bonuspunkte. Solo als Daily oder zu mehreren an einem Handy. Look wie ein karierter Notizblock, nachts als Tafel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#1c2a23);--grid:light-dark(#dfe8f4,rgba(255,255,255,.06));--ink:light-dark(#172036,#eef3ec);--muted:light-dark(#5b6478,#a9bcae);
+  --card:light-dark(#ffffff,#22342b);--line:light-dark(#c9d5e6,#3a5246);--accent:light-dark(#0f9a4b,#62e096);--accent-ink:light-dark(#ffffff,#0d2117);
+  --red:light-dark(#d62f32,#ff7676);--gold:light-dark(#b7791f,#f6c35b);--hand:"Caveat","Segoe Print","Bradley Hand",cursive}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;min-height:100vh;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hidden{display:none!important}
+.wrap{max-width:620px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+h1{font:700 52px/1 var(--hand);margin:14px 0 6px}
+h1 em{font-style:normal;color:var(--accent)}
+h2{font:700 34px/1.05 var(--hand);margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.card p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;width:100%;padding:0 16px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.small{min-height:40px;width:auto;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
+.seg{display:flex;gap:4px;padding:4px;border:1.5px solid var(--line);border-radius:12px;margin:8px 0}
+.seg button{flex:1;min-height:40px;border-radius:9px;color:var(--muted);font-weight:600}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+input.t{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);padding:0 12px;font-size:16px}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.badge{display:inline-block;font-size:13px;color:var(--muted);border:1.5px solid var(--line);border-radius:99px;padding:3px 10px;background:var(--card)}
+.center{text-align:center}
+.links{display:flex;justify-content:center;gap:18px;margin:8px 0}.links button{color:var(--muted);text-decoration:underline;min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="loading" class="center" style="padding-top:30vh">
+  <h1>Stadt Land <em>Fußball</em></h1>
+  <p class="lead" id="loadMsg">Lade Fußball-Datenbank…</p>
+</section>
+
+<!-- Start -->
+<section id="home" class="hidden">
+  <h1>Stadt Land <em>Fußball</em></h1>
+  <p class="lead">Ein Buchstabe. Spieler, Verein, Stadion, Trainer, Land und ein Joker. Seltene Antworten zählen mehr.</p>
+  <div class="card">
+    <h2>Daily</h2>
+    <p id="dailyInfo">Gleicher Buchstabe für alle, einmal am Tag.</p>
+    <button class="btn" id="btnDaily">Heutige Runde</button>
+  </div>
+  <div class="card">
+    <h2>Zu mehreren</h2>
+    <p>Ein Handy, reihum. Wer etwas als Einziger richtig hat, bekommt 20 Punkte, gleiche Antworten nur 5.</p>
+    <div class="seg" id="countSeg"><button data-n="1">Solo</button><button data-n="2" class="on">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button></div>
+    <div class="names" id="names"></div>
+    <p style="margin:4px 0">Zeit pro Spieler</p>
+    <div class="seg" id="timeSeg"><button data-s="60">60 s</button><button data-s="90" class="on">90 s</button><button data-s="150">150 s</button></div>
+    <button class="btn" id="btnPlay" style="margin-top:8px">Anpfiff</button>
+  </div>
+  <div class="links"><button id="btnRules">Regeln</button></div>
+  <div class="center"><span class="badge" id="dataBadge"></span></div>
+</section>
+
+<!-- Buchstabe / Übergabe -->
+<style>
+.big-letter{width:150px;height:150px;margin:20px auto 10px;border-radius:50%;border:4px solid var(--ink);display:grid;place-items:center;font:700 110px/1 var(--hand);background:var(--card)}
+.big-letter.roll{animation:roll .09s linear infinite}
+@keyframes roll{50%{transform:rotate(6deg)}}
+.cols{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+.cols li{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);display:flex;justify-content:space-between;gap:10px}
+.cols small{color:var(--muted)}
+</style>
+<section id="intro" class="hidden center">
+  <p class="lead" id="introWho" style="margin-top:20px"></p>
+  <div class="big-letter" id="introLetter">?</div>
+  <ul class="cols" id="introCols" style="text-align:left"></ul>
+  <button class="btn" id="btnStart">Los geht's</button>
+</section>
+
+<!-- Spielzettel -->
+<style>
+.sheethead{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.mini-letter{width:64px;height:64px;flex:none;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font:700 48px/1 var(--hand);background:var(--card)}
+.sheethead .who{flex:1}.sheethead .who b{display:block;font-size:18px}.sheethead .who small{color:var(--muted)}
+.clock{font:700 34px/1 var(--hand);min-width:64px;text-align:right}
+.clock.low{color:var(--red)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:12px}.bar div{height:100%;background:var(--accent);transition:width .25s linear}
+.field{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.field label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:15px;margin-bottom:6px}
+.field label small{font-weight:400;color:var(--muted)}
+.field input{width:100%;min-height:44px;border:0;border-bottom:2px dashed var(--line);background:transparent;font:700 26px/1.1 var(--hand);padding:2px 2px}
+.field input:focus{outline:none;border-bottom-color:var(--accent)}
+.rec{font-size:13px;color:var(--muted);min-height:18px;margin-top:4px}
+</style>
+<section id="sheet" class="hidden">
+  <div class="sheethead"><div class="mini-letter" id="sLetter"></div><div class="who"><b id="sWho"></b><small id="sSub"></small></div><div class="clock" id="sClock"></div></div>
+  <div class="bar" id="sBar"><div></div></div>
+  <form id="sForm" autocomplete="off"></form>
+  <button class="btn" id="btnStop">Abpfiff!</button>
+  <p class="center" style="color:var(--muted);font-size:14px">Wer früher fertig ist, bekommt einen Tempo-Bonus.</p>
+</section>
+
+<!-- Auswertung -->
+<style>
+.res{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.res h3{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.res h3 small{color:var(--muted);font-weight:400}
+.ans{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+.ans:first-of-type{border-top:0}
+.ans .txt{font:700 22px/1.1 var(--hand)}
+.ans .meta{font-size:13px;color:var(--muted);grid-column:1/-1}
+.pts{font:700 26px/1 var(--hand);text-align:right;white-space:nowrap}
+.ok{color:var(--accent)}.bad{color:var(--red);text-decoration:line-through}
+.chip{display:inline-block;font-size:12px;border-radius:99px;padding:1px 8px;border:1px solid currentColor;margin-left:4px}
+.act{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
+.act button{font-size:13px;min-height:34px;padding:0 10px;border-radius:9px;border:1.5px solid var(--line)}
+.total{font:700 44px/1 var(--hand);text-align:center;margin:12px 0}
+.board{list-style:none;padding:0;margin:10px 0}
+.board li{display:flex;justify-content:space-between;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:6px;background:var(--card);font-size:18px}
+.board li b{font:700 28px/1 var(--hand)}
+.share{white-space:pre-wrap;font:15px/1.4 ui-monospace,Menlo,monospace;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px}
+</style>
+<section id="results" class="hidden">
+  <h2 id="rTitle">Auswertung</h2>
+  <p class="lead" id="rSub"></p>
+  <div id="rList"></div>
+  <div class="total" id="rTotal"></div>
+  <ul class="board" id="rBoard"></ul>
+  <div id="rShare"></div>
+  <div class="row"><button class="btn ghost" id="btnHome">Menü</button><button class="btn" id="btnNext">Nächste Runde</button></div>
+</section>
+</div>
+
+<!-- Dialoge -->
+<style>
+.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{width:100%;max-width:560px;max-height:90vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:18px;padding:18px;border:1.5px solid var(--line)}
+.dlg h3{font:700 30px/1.05 var(--hand);margin:0 0 8px}.dlg p{color:var(--muted);margin:6px 0}
+.dlg h4{margin:12px 0 2px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;width:calc(100% - 32px);max-width:560px;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;font-size:15px}
+</style>
+<div id="layer"></div>
+
+<script>
+/*__CORE__*/
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('slf.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('slf.' + k, JSON.stringify(v)); } catch (e) { /* kein Speicher */ } }
+};
+const today = new Date().toLocaleDateString('sv-SE');
+const LABEL = { player: 'Spieler', club: 'Verein', stadium: 'Stadion', coach: 'Trainer', country: 'Land', joker: 'Joker' };
+const HINT = { player: 'Nachname', club: 'ein Namenswort', stadium: 'ein Namenswort', coach: 'Nachname', country: 'mit Nationalteam', joker: '' };
+let D = null, I = null, JOKERS = null, META = null;
+
+function show(id) { for (const s of ['loading', 'home', 'intro', 'sheet', 'results']) $('#' + s).classList.toggle('hidden', s !== id); scrollTo(0, 0); }
+function layer(h) { $('#layer').innerHTML = h; }
+function closeLayer() { $('#layer').innerHTML = ''; }
+let tt;
+function toast(m) { document.querySelectorAll('.toast').forEach(x => x.remove()); const e = document.createElement('div'); e.className = 'toast'; e.textContent = m; document.body.appendChild(e); clearTimeout(tt); tt = setTimeout(() => e.remove(), 3000); }
+
+// ---------- Daten laden ----------
+async function load() {
+  const res = await fetch('data.json');
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const reader = res.body.getReader(); const chunks = []; let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    chunks.push(value); got += value.length;
+    $('#loadMsg').textContent = `Lade Fußball-Datenbank… ${(got / 1048576).toFixed(1)} MB`;
+  }
+  const raw = JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));
+  $('#loadMsg').textContent = 'Baue Index…';
+  await new Promise(r => setTimeout(r, 30));
+  D = { persons: raw.persons.map(p => ({ name: p[0], fam: p[1], aliases: p[2], born: p[3], pos: p[4], nations: p[5], clubs: p[6], fame: p[7], roles: p[8] })),
+        clubs: {}, clubList: [], stadiums: [], countries: {}, countryList: [] };
+  for (const c of raw.clubs) { const o = { id: c[0], name: c[1], aliases: c[2], country: c[3], fame: c[4] }; D.clubs[c[0]] = o; D.clubList.push(o); }
+  for (const s of raw.stadiums) D.stadiums.push({ id: s[0], name: s[1], aliases: s[2], country: s[3], fame: s[4] });
+  for (const c of raw.countries) { const o = { id: c[0], name: c[1], aliases: c[2], fame: c[4] }; D.countries[c[0]] = o; if (c[3]) D.countryList.push(o); }
+  I = buildIndex(D);
+  JOKERS = jokerOptions(I, D);
+  META = raw.meta;
+}
+
+// ---------- Start ----------
+const setup = { n: 2, secs: 90, names: store.get('names', ['Spieler 1', 'Spieler 2', 'Spieler 3', 'Spieler 4', 'Spieler 5', 'Spieler 6']) };
+function drawNames() {
+  $('#names').innerHTML = Array.from({ length: setup.n }, (_, i) => `<input class="t" id="nm${i}" maxlength="14" aria-label="Name ${i + 1}" value="${esc(setup.names[i])}">`).join('');
+}
+document.querySelectorAll('#countSeg button').forEach(b => b.addEventListener('click', () => {
+  setup.n = +b.dataset.n; document.querySelectorAll('#countSeg button').forEach(x => x.classList.toggle('on', x === b)); drawNames();
+}));
+document.querySelectorAll('#timeSeg button').forEach(b => b.addEventListener('click', () => {
+  setup.secs = +b.dataset.s; document.querySelectorAll('#timeSeg button').forEach(x => x.classList.toggle('on', x === b));
+}));
+$('#btnPlay').addEventListener('click', () => {
+  const names = Array.from({ length: setup.n }, (_, i) => ($('#nm' + i).value.trim() || `Spieler ${i + 1}`).slice(0, 14));
+  setup.names = [...names, ...setup.names.slice(names.length)]; store.set('names', setup.names);
+  G = { mode: 'party', secs: setup.secs, players: names.map(n => ({ name: n, total: 0 })), roundNo: 0 };
+  newRound();
+});
+$('#btnDaily').addEventListener('click', () => {
+  const saved = store.get('daily-' + today, null);
+  G = { mode: 'daily', secs: 120, players: [{ name: 'Du', total: 0 }], roundNo: 0 };
+  if (saved) { G.round = saved.round; G.answers = saved.answers; G.tempo = saved.tempo; G.texts = saved.texts; G.overrule = {}; G.done = true; return showResults(); }
+  newRound(mulberry32(hashString('slf-' + today)));
+});
+$('#btnRules').addEventListener('click', openRules);
+$('#btnHome').addEventListener('click', () => { stopClock(); show('home'); });
+$('#btnNext').addEventListener('click', () => newRound());
+
+// ---------- Ablauf ----------
+let G = null;
+function newRound(rng) {
+  G.round = makeRound(I, D, rng || Math.random, { jokers: JOKERS });
+  if (!G.round) return toast('Keine passende Runde gefunden.');
+  G.roundNo++; G.cur = 0;
+  G.answers = G.players.map(() => G.round.columns.map(() => null)); // je Spieler und Spalte: Bewertung
+  G.texts = G.players.map(() => G.round.columns.map(() => ''));
+  G.tempo = G.players.map(() => 0);
+  G.overrule = {};
+  intro();
+}
+
+function colLabel(c, round) { return c === 'joker' ? `Joker: ${round.joker.label}` : LABEL[c]; }
+
+function intro() {
+  show('intro');
+  const multi = G.players.length > 1;
+  $('#introWho').textContent = multi ? `${G.players[G.cur].name} ist dran. Die anderen schauen weg.` : (G.mode === 'daily' ? `Daily vom ${new Date().toLocaleDateString('de-DE')}` : 'Neue Runde');
+  $('#introCols').innerHTML = G.round.columns.map(c => `<li><span>${esc(colLabel(c, G.round))}</span><small>${esc(HINT[c])}</small></li>`).join('');
+  const el = $('#introLetter');
+  if (G.cur === 0) {
+    el.classList.add('roll');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let n = 0; const abc = 'ABCDEFGHIJKLMNOPRSTUVWZ';
+    const iv = setInterval(() => { el.textContent = abc[Math.floor(Math.random() * abc.length)]; if (++n > (reduce ? 0 : 14)) { clearInterval(iv); el.classList.remove('roll'); el.textContent = G.round.letter; } }, 70);
+  } else el.textContent = G.round.letter;
+}
+$('#btnStart').addEventListener('click', startSheet);
+
+let clock = null, endAt = 0;
+function stopClock() { clearInterval(clock); clock = null; }
+function startSheet() {
+  show('sheet');
+  const R = G.round, p = G.players[G.cur];
+  $('#sLetter').textContent = R.letter;
+  $('#sWho').textContent = G.players.length > 1 ? p.name : (G.mode === 'daily' ? 'Daily' : 'Solo');
+  $('#sSub').textContent = `Alles mit ${R.letter}`;
+  $('#sForm').innerHTML = R.columns.map((c, i) => `<div class="field"><label for="f${i}">${esc(colLabel(c, R))}<small>${esc(HINT[c])}</small></label>
+    <input id="f${i}" autocapitalize="words" spellcheck="false" enterkeyhint="next"><div class="rec" id="r${i}"></div></div>`).join('');
+  R.columns.forEach((c, i) => {
+    const inp = $('#f' + i); let deb;
+    inp.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => recognise(i), 350); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const nx = $('#f' + (i + 1)); nx ? nx.focus() : inp.blur(); } });
+  });
+  endAt = Date.now() + G.secs * 1000;
+  tick(); stopClock(); clock = setInterval(tick, 250);
+  setTimeout(() => $('#f0').focus(), 50);
+}
+function recognise(i) {
+  const txt = $('#f' + i).value.trim();
+  if (txt.length < 2) { $('#r' + i).textContent = ''; return; }
+  const j = judge(I, D, G.round, i, txt);
+  // Nur zeigen, was erkannt wurde, nicht ob es gilt
+  $('#r' + i).textContent = j.status === 'unknown' ? 'nicht in der Datenbank, VAR prüft am Ende' : `erkannt: ${j.name}`;
+}
+function tick() {
+  const left = Math.max(0, endAt - Date.now());
+  $('#sClock').textContent = Math.ceil(left / 1000);
+  $('#sClock').classList.toggle('low', left < 10000);
+  $('#sBar div').style.width = (left / (G.secs * 1000) * 100) + '%';
+  if (left <= 0) finishSheet(0);
+}
+$('#btnStop').addEventListener('click', () => finishSheet(Math.max(0, endAt - Date.now())));
+
+function finishSheet(leftMs) {
+  stopClock();
+  const R = G.round, i = G.cur;
+  R.columns.forEach((c, k) => {
+    const txt = ($('#f' + k).value || '').trim();
+    G.texts[i][k] = txt;
+    G.answers[i][k] = txt ? judge(I, D, R, k, txt) : { status: 'empty' };
+  });
+  // Doppelte Antworten in einer Runde zählen nur einmal (gleiche Person als Spieler und Joker)
+  const seen = new Set();
+  R.columns.forEach((c, k) => {
+    const a = G.answers[i][k];
+    if (a.status !== 'ok') return;
+    if (seen.has(a.uid)) a.status = 'duplicate'; else seen.add(a.uid);
+  });
+  const filled = G.answers[i].every(a => a.status !== 'empty');
+  G.tempo[i] = filled ? Math.floor(leftMs / 10000) : 0; // 1 Punkt je 10 Sekunden Restzeit, nur wenn alles ausgefüllt
+  if (G.cur < G.players.length - 1) { G.cur++; handover(); } else showResults();
+}
+function handover() {
+  show('intro');
+  $('#introWho').textContent = `Handy an ${G.players[G.cur].name} weitergeben. Nicht spicken!`;
+  $('#introLetter').textContent = G.round.letter;
+  $('#introCols').innerHTML = G.round.columns.map(c => `<li><span>${esc(colLabel(c, G.round))}</span><small>${esc(HINT[c])}</small></li>`).join('');
+}
+
+// ---------- Auswertung ----------
+const VERDICT = { ok: 'gültig', var: 'VAR: gültig', wrongLetter: 'falscher Buchstabe', wrongCriterion: 'passt nicht zum Joker', unknown: 'unbekannt', empty: 'leer', duplicate: 'schon in einer anderen Spalte genutzt', varNo: 'VAR: ungültig', overruled: 'von der Runde gestrichen' };
+
+function effective(i, k) {
+  const a = G.answers[i][k];
+  if (G.overrule[i + ':' + k]) return { ...a, status: 'overruled' };
+  return a;
+}
+function computeScores() {
+  const R = G.round, n = G.players.length;
+  const pts = G.players.map(() => R.columns.map(() => ({ base: 0, bonus: 0 })));
+  R.columns.forEach((c, k) => {
+    const col = G.players.map((_, i) => effective(i, k));
+    const s = scoreColumn(col.map(a => (a.status === 'ok' || a.status === 'var') ? a : { status: 'x' }));
+    s.forEach((x, i) => { pts[i][k] = n === 1 && x.base ? { base: 10, bonus: x.bonus } : x; });
+  });
+  return pts.map((row, i) => ({ row, total: row.reduce((t, x) => t + x.base + x.bonus, 0) + G.tempo[i] }));
+}
+
+function showResults() {
+  show('results');
+  const R = G.round, multi = G.players.length > 1;
+  const S = computeScores();
+  $('#rTitle').textContent = `Auswertung · ${R.letter}`;
+  $('#rSub').textContent = multi ? 'Tippe auf "streichen", wenn die Runde eine Antwort nicht gelten lässt.' : 'Seltene Antworten bringen bis zu 10 Bonuspunkte.';
+  $('#rList').innerHTML = R.columns.map((c, k) => `<div class="res"><h3>${esc(colLabel(c, R))}<small>${esc(HINT[c])}</small></h3>
+    ${G.players.map((p, i) => {
+      const a = effective(i, k), x = S[i].row[k], txt = G.texts?.[i]?.[k] ?? a.typed ?? '';
+      const good = a.status === 'ok' || a.status === 'var';
+      const meta = a.status === 'empty' ? '' : [multi ? p.name : '', a.name && a.status !== 'unknown' ? `erkannt: ${a.name}` : '', VERDICT[a.status] || a.status, a.reason || ''].filter(Boolean).join(' · ');
+      const actions = [];
+      if (a.status === 'unknown') actions.push(`<button data-var="${i}:${k}">VAR prüfen</button>`);
+      if (multi && good) actions.push(`<button data-ovr="${i}:${k}">streichen</button>`);
+      if (multi && a.status === 'overruled') actions.push(`<button data-ovr="${i}:${k}">doch gelten lassen</button>`);
+      return `<div class="ans"><span class="txt ${good ? '' : (a.status === 'empty' ? '' : 'bad')}">${esc(txt || '–')}</span>
+        <span class="pts ${good ? 'ok' : ''}">${good ? '+' + (x.base + x.bonus) : '0'}</span>
+        <span class="meta">${esc(meta)}${good && x.bonus ? ` · Seltenheit +${x.bonus}` : ''}</span>
+        ${actions.length ? `<span class="act">${actions.join('')}</span>` : ''}</div>`;
+    }).join('')}</div>`).join('');
+  $('#rList').querySelectorAll('[data-var]').forEach(b => b.addEventListener('click', () => runVar(...b.dataset.var.split(':').map(Number))));
+  $('#rList').querySelectorAll('[data-ovr]').forEach(b => b.addEventListener('click', () => { const key = b.dataset.ovr; G.overrule[key] = !G.overrule[key]; showResults(); }));
+
+  if (multi) {
+    $('#rTotal').textContent = '';
+    const ranking = G.players.map((p, i) => ({ name: p.name, round: S[i].total, tempo: G.tempo[i], total: p.total + S[i].total })).sort((a, b) => b.total - a.total);
+    $('#rBoard').innerHTML = ranking.map(r => `<li><span>${esc(r.name)} <small style="color:var(--muted)">+${r.round}${r.tempo ? ` (Tempo +${r.tempo})` : ''}</small></span><b>${r.total}</b></li>`).join('');
+    $('#btnNext').textContent = 'Nächste Runde';
+    $('#btnNext').onclick = () => { G.players.forEach((p, i) => { p.total += S[i].total; }); newRound(); };
+  } else {
+    $('#rBoard').innerHTML = '';
+    $('#rTotal').textContent = `${S[0].total} Punkte` + (G.tempo[0] ? ` (Tempo +${G.tempo[0]})` : '');
+    $('#btnNext').textContent = G.mode === 'daily' ? 'Training: neue Runde' : 'Nächste Runde';
+    $('#btnNext').onclick = () => { G.mode = 'solo'; newRound(); };
+  }
+  if (G.mode === 'daily') {
+    store.set('daily-' + today, { round: G.round, answers: G.answers, tempo: G.tempo, texts: G.texts });
+    const line = R.columns.map((c, k) => { const a = effective(0, k); return a.status === 'ok' || a.status === 'var' ? (S[0].row[k].bonus >= 7 ? '🟪' : '🟩') : '⬜'; }).join('');
+    const text = `Stadt Land Fußball · Daily ${new Date().toLocaleDateString('de-DE')}\nBuchstabe ${R.letter} · ${R.joker.label}\n${line} ${S[0].total} Punkte`;
+    $('#rShare').innerHTML = `<p class="lead" style="margin:10px 0 4px">🟪 = seltene Antwort</p><div class="share">${esc(text)}</div><div class="row"><button class="btn ghost" id="btnCopy">Ergebnis kopieren</button></div>`;
+    $('#btnCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(text); $('#btnCopy').textContent = 'Kopiert'; } catch (e) { $('#btnCopy').textContent = 'Kopieren nicht möglich'; } });
+  } else $('#rShare').innerHTML = '';
+}
+
+// ---------- VAR: Claude prüft Antworten, die nicht in der Datenbank sind ----------
+async function runVar(i, k) {
+  const R = G.round, col = R.columns[k], txt = G.texts?.[i]?.[k] || '';
+  let sample = null;
+  try { sample = window.claude?.use ? await window.claude.use('sample') : null; } catch (e) { sample = null; }
+  const manual = () => {
+    layer(`<div class="ov"><div class="dlg"><h3>Entscheidet selbst</h3>
+      <p>„${esc(txt)}“ steht nicht in der Datenbank und der VAR ist nicht erreichbar. Gilt die Antwort für ${esc(colLabel(col, R))} mit ${esc(R.letter)}?</p>
+      <div class="row"><button class="btn ghost" id="vNo">Gilt nicht</button><button class="btn" id="vYes">Gilt</button></div></div></div>`);
+    $('#vYes').addEventListener('click', () => setVar(i, k, true, 'von der Runde bestätigt'));
+    $('#vNo').addEventListener('click', () => setVar(i, k, false, 'von der Runde abgelehnt'));
+  };
+  if (!sample) return manual();
+  layer(`<div class="ov"><div class="dlg"><h3>VAR prüft…</h3><p>„${esc(txt)}“ als ${esc(colLabel(col, R))} mit ${esc(R.letter)}</p></div></div>`);
+  const rule = { player: 'ein Fußballspieler (aktiv oder ehemalig), dessen Nachname oder Künstlername mit dem Buchstaben beginnt',
+    club: 'ein Fußballverein, bei dem ein Namenswort (nicht FC, SV, AC usw.) mit dem Buchstaben beginnt',
+    stadium: 'ein Fußballstadion, bei dem ein Namenswort (nicht Stadion, Arena, Park usw.) mit dem Buchstaben beginnt',
+    coach: 'ein Fußballtrainer (aktiv oder ehemalig), dessen Nachname mit dem Buchstaben beginnt',
+    country: 'ein Land mit eigener Fußballnationalmannschaft, dessen Name mit dem Buchstaben beginnt',
+    joker: `ein Fußballspieler, dessen Nachname mit dem Buchstaben beginnt und der dieses Kriterium erfüllt: ${R.joker.label}` }[col];
+  const prompt = `Du bist der Videoschiedsrichter in einem Stadt-Land-Fluss-Spiel über Fußball. Prüfe genau eine Antwort und sei streng, aber fair bei Tippfehlern.
+Buchstabe: ${R.letter}
+Gesucht: ${rule}
+Antwort des Spielers: "${txt.slice(0, 80)}"
+Antworte nur mit JSON: {"valid": true|false, "recognized": "korrekter vollständiger Name oder leer", "reason": "ein kurzer deutscher Satz"}`;
+  try {
+    const out = await sample.json(prompt, { webSearch: true, modelTier: 'default' });
+    setVar(i, k, !!out?.valid, String(out?.reason || '').slice(0, 160), String(out?.recognized || '').slice(0, 80));
+  } catch (e) {
+    manual();
+  }
+}
+function setVar(i, k, valid, reason, name) {
+  closeLayer();
+  G.answers[i][k] = { status: valid ? 'var' : 'varNo', reason, name: name || undefined, fame: 1 };
+  showResults();
+}
+
+function openRules() {
+  layer(`<div class="ov"><div class="dlg">
+    <h3>Regeln</h3>
+    <h4>Ablauf</h4><p>Ein Buchstabe wird gezogen. Zu jeder Spalte schreibst du etwas, das mit diesem Buchstaben beginnt. Die Zeit läuft. Mit „Abpfiff!“ beendest du früher und bekommst 1 Punkt je 10 Sekunden Restzeit, wenn alle Felder ausgefüllt sind.</p>
+    <h4>Welcher Buchstabe zählt</h4><p>Spieler und Trainer: der Nachname oder Künstlername (Kaká, Pelé). Vereine und Stadien: jedes Namenswort außer Kürzeln wie FC, SV, AC und Wörtern wie Stadion oder Arena. FC Bayern München gilt für B und M, Allianz Arena für A. Länder: der Anfang des Namens. Es zählt der Name, den du hingeschrieben hast.</p>
+    <h4>Joker</h4><p>Ein Spieler mit dem Buchstaben, der zusätzlich ein Kriterium erfüllt, z. B. „spielte für Ajax“. Dieselbe Person darf in einer Runde nicht zweimal punkten.</p>
+    <h4>Punkte</h4><p>Allein: 10 je richtige Antwort. Zu mehreren: allein richtig 20, verschiedene richtige Antworten je 10, gleiche Antwort je 5. Dazu bis zu 10 Seltenheitspunkte: Je unbekannter (gemessen an Wikipedia-Sprachversionen), desto mehr.</p>
+    <h4>VAR</h4><p>Steht eine Antwort nicht in der Datenbank, prüft Claude sie auf Wunsch mit Websuche. VAR-Antworten bekommen keinen Seltenheitsbonus. Zu mehreren kann die Runde jede Antwort streichen.</p>
+    <h4>Daten</h4><p>${esc(META?.source || '')}, Stand ${esc(META?.generatedAt || '')}: ${(D?.persons.length || 0).toLocaleString('de')} Personen, ${(D?.clubList.length || 0).toLocaleString('de')} Vereine, ${(D?.stadiums.length || 0).toLocaleString('de')} Stadien.</p>
+    <div class="row"><button class="btn" id="rOk">Verstanden</button></div></div></div>`);
+  $('#rOk').addEventListener('click', closeLayer);
+}
+
+load().then(() => {
+  drawNames();
+  $('#dataBadge').textContent = `${D.persons.length.toLocaleString('de')} Spieler und Trainer · ${D.clubList.length.toLocaleString('de')} Vereine · ${D.stadiums.length.toLocaleString('de')} Stadien · Wikidata, Stand ${META.generatedAt}`;
+  const done = store.get('daily-' + today, null);
+  $('#dailyInfo').textContent = done ? 'Heute schon gespielt. Tippe, um dein Ergebnis zu sehen.' : 'Gleicher Buchstabe für alle, einmal am Tag.';
+  show('home');
+}).catch(e => { $('#loadMsg').textContent = 'Daten konnten nicht geladen werden (' + e.message + ').'; });
+window.__slf = { get G() { return G; }, get I() { return I; }, get D() { return D; } };
+}
+</script>
+</body>
+</html>
