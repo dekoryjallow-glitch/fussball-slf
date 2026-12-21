@@ -56,3 +56,10 @@ test('Prüfung mit Mini-Datensatz: Tippfehler, falscher Buchstabe, Joker, unbeka
   const R2 = { ...R, joker: { kind: 'club', id: 3, label: 'spielte für Mainz' } };
   assert.equal(M.judge(I, D, R2, 5, 'Messi').status, 'wrongCriterion');
 });
+
+test('Nachname zählt nur, wenn er geschrieben wurde', () => {
+  assert.ok(!M.personLetters({ name: 'Pelé', fam: 'do Nascimento', aliases: [] }).has('D'));
+  assert.ok(M.personLetters({ name: 'Pelé', fam: 'do Nascimento', aliases: [] }).has('P'));
+  assert.ok(M.personLetters({ name: 'Alfredo Di Stéfano', fam: 'Di Stéfano', aliases: [] }).has('D'));
+  assert.ok(M.personLetters({ name: 'Alfredo Di Stéfano', fam: 'Di Stéfano', aliases: [] }).has('S'));
+});

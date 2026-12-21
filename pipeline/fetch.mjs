@@ -186,7 +186,7 @@ async function main() {
     for (const r of rows) {
       const t = T.get(qnum(v(r, 't')));
       t.aliases ||= new Set(); t.venues ||= new Set();
-      if (v(r, 'a') && t.aliases.size < 6) t.aliases.add(v(r, 'a'));
+      if (v(r, 'a') && t.aliases.size < 10) t.aliases.add(v(r, 'a'));
       if (v(r, 'venue')) t.venues.add(qnum(v(r, 'venue')));
     }
   });
@@ -255,7 +255,7 @@ async function main() {
     if (!name) continue;
     const national = [...t.types].some(x => NATIONAL_TYPES.has(x)) || /national(mannschaft| football team| association football team)/i.test(name);
     const youth = /\bU-?\s?\d{2}\b|under-\d{2}|youth|junior|olympic (football )?team|olympia-auswahl|reserves?\b|\bII\b|\b[BC]$|atl[eè]tic$|castilla|juvenil|primavera|academy|akademie|amateure|jugend/i.test(name);
-    const aliases = [...new Set([t.names.en, t.names.mul, ...(t.aliases || [])].filter(a => a && a !== name))].slice(0, 6);
+    const aliases = [...new Set([t.names.en, t.names.mul, ...(t.aliases || [])].filter(a => a && a !== name))].slice(0, 10);
     teams[id] = [name, t.country || 0, t.sl, national ? 1 : 0, youth ? 1 : 0, aliases, [...(t.venues || [])], [...t.types].slice(0, 6)];
   }
   const stadiums = {};

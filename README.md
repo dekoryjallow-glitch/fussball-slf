@@ -13,7 +13,7 @@ Stadt-Land-Fluss mit Fußball. Ein Buchstabe, sechs Spalten: **Spieler, Verein, 
 | Schritt | Datei | Was passiert |
 |---|---|---|
 | 1 | `pipeline/fetch.mjs` | GitHub Action (montags + manuell) holt Spieler, Trainer, Vereine, Stadien, Länder aus Wikidata (CC0) nach `data/players.json` |
-| 2 | `pipeline/build-data.mjs` | filtert Jugendteams, Orte, Doppelungen und schreibt die schlanke Spieldatei `dist/data.json` |
+| 2 | `pipeline/build-data.mjs` | filtert Jugendteams, falsch verlinkte Orte, ergänzt Spitznamen und schreibt `dist/data.json` (bekannte Personen, lädt sofort) und `dist/data-more.json` (weniger bekannte, lädt im Hintergrund) |
 | 3 | `pipeline/build-web.mjs` | baut `dist/index.html` aus `web/template.html` und der Logik in `src/` |
 
 ```bash
@@ -28,3 +28,7 @@ node --test test/core.test.mjs
 - Vereine und Stadien: jedes Namenswort außer Kürzeln (FC, SV, AC …) und Gattungswörtern (Stadion, Arena, Park …).
 - Länder: Anfang des Namens oder eines gängigen Namens (USA).
 - Es zählt der Name, den man hingeschrieben hat. Dieselbe Person punktet pro Runde nur einmal.
+
+## Stand der Daten (21.12.2026)
+
+220.694 Spieler und Trainer (davon 34.695 Trainer), 17.597 Vereine, 5.734 Stadien, 239 Fußballnationen.

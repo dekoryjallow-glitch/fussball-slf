@@ -196,6 +196,26 @@ async function load() {
   I = buildIndex(D);
   JOKERS = jokerOptions(I, D);
   META = raw.meta;
+  loadMore();
+}
+// Weniger bekannte Personen im Hintergrund nachladen (nur für die Prüfung, nicht für die Rundenwahl)
+let IEXT = null;
+async function loadMore() {
+  try {
+    const res = await fetch('data-more.json');
+    if (!res.ok) return;
+    const raw = await res.json();
+    await new Promise(r => setTimeout(r, 50));
+    const persons = raw.persons.map(p => ({ name: p[0], fam: p[1], aliases: p[2], born: p[3], pos: p[4], nations: p[5], clubs: p[6], fame: p[7], roles: p[8] }));
+    IEXT = buildIndex({ persons, clubList: [], stadiums: [], countryList: [], clubs: D.clubs, countries: D.countries });
+    EXTRA = persons.length;
+    const b = $('#dataBadge'); if (b) b.textContent = badgeText();
+  } catch (e) { /* ohne Zusatzdaten weiterspielen */ }
+}
+let EXTRA = 0;
+function badgeText() {
+  const n = D.persons.length + EXTRA;
+  return `${n.toLocaleString('de')} Spieler und Trainer · ${D.clubList.length.toLocaleString('de')} Vereine · ${D.stadiums.length.toLocaleString('de')} Stadien · Wikidata, Stand ${new Date(META.generatedAt).toLocaleDateString('de-DE')}`;
 }
 
 // ---------- Start ----------
@@ -277,7 +297,7 @@ function startSheet() {
 function recognise(i) {
   const txt = $('#f' + i).value.trim();
   if (txt.length < 2) { $('#r' + i).textContent = ''; return; }
-  const j = judge(I, D, G.round, i, txt);
+  const j = judge(I, D, G.round, i, txt, IEXT);
   // Nur zeigen, was erkannt wurde, nicht ob es gilt
   $('#r' + i).textContent = j.status === 'unknown' ? 'nicht in der Datenbank, VAR prüft am Ende' : `erkannt: ${j.name}`;
 }
@@ -296,7 +316,7 @@ function finishSheet(leftMs) {
   R.columns.forEach((c, k) => {
     const txt = ($('#f' + k).value || '').trim();
     G.texts[i][k] = txt;
-    G.answers[i][k] = txt ? judge(I, D, R, k, txt) : { status: 'empty' };
+    G.answers[i][k] = txt ? judge(I, D, R, k, txt, IEXT) : { status: 'empty' };
   });
   // Doppelte Antworten in einer Runde zählen nur einmal (gleiche Person als Spieler und Joker)
   const seen = new Set();
@@ -425,14 +445,14 @@ function openRules() {
     <h4>Joker</h4><p>Ein Spieler mit dem Buchstaben, der zusätzlich ein Kriterium erfüllt, z. B. „spielte für Ajax“. Dieselbe Person darf in einer Runde nicht zweimal punkten.</p>
     <h4>Punkte</h4><p>Allein: 10 je richtige Antwort. Zu mehreren: allein richtig 20, verschiedene richtige Antworten je 10, gleiche Antwort je 5. Dazu bis zu 10 Seltenheitspunkte: Je unbekannter (gemessen an Wikipedia-Sprachversionen), desto mehr.</p>
     <h4>VAR</h4><p>Steht eine Antwort nicht in der Datenbank, prüft Claude sie auf Wunsch mit Websuche. VAR-Antworten bekommen keinen Seltenheitsbonus. Zu mehreren kann die Runde jede Antwort streichen.</p>
-    <h4>Daten</h4><p>${esc(META?.source || '')}, Stand ${esc(META?.generatedAt || '')}: ${(D?.persons.length || 0).toLocaleString('de')} Personen, ${(D?.clubList.length || 0).toLocaleString('de')} Vereine, ${(D?.stadiums.length || 0).toLocaleString('de')} Stadien.</p>
+    <h4>Daten</h4><p>${esc(META?.source || '')}, Stand ${esc(META?.generatedAt || '')}: ${((D?.persons.length || 0) + EXTRA).toLocaleString('de')} Personen, ${(D?.clubList.length || 0).toLocaleString('de')} Vereine, ${(D?.stadiums.length || 0).toLocaleString('de')} Stadien.</p>
     <div class="row"><button class="btn" id="rOk">Verstanden</button></div></div></div>`);
   $('#rOk').addEventListener('click', closeLayer);
 }
 
 load().then(() => {
   drawNames();
-  $('#dataBadge').textContent = `${D.persons.length.toLocaleString('de')} Spieler und Trainer · ${D.clubList.length.toLocaleString('de')} Vereine · ${D.stadiums.length.toLocaleString('de')} Stadien · Wikidata, Stand ${new Date(META.generatedAt).toLocaleDateString('de-DE')}`;
+  $('#dataBadge').textContent = badgeText();
   const done = store.get('daily-' + today, null);
   $('#dailyInfo').textContent = done ? 'Heute schon gespielt. Tippe, um dein Ergebnis zu sehen.' : 'Gleicher Buchstabe für alle, einmal am Tag.';
   show('home');

@@ -13,15 +13,17 @@ export function letterOf(word) {
 // Wörter, die beim Buchstaben nicht zählen
 const CLUB_STOP = new Set(['fc', 'sc', 'sv', 'vfb', 'vfl', 'tsv', 'tsg', 'fsv', 'ssv', 'spvgg', 'ac', 'as', 'ss', 'ssc', 'us', 'cf', 'cd', 'rc', 'rcd', 'ca', 'cr', 'se', 'ec', 'ud', 'sd', 'afc', 'sk', 'fk', 'nk', 'bk', 'if', 'ik', 'aik', 'kv', 'kaa', 'krc', 'rsc', 'psv', 'osc', 'ogc', 'sco', 'acf', 'f c', 'club', 'de', 'del', 'la', 'le', 'les', 'el', 'al', 'the', 'of', 'und', 'and', 'e', 'v', 'ev', 'futbol', 'football', 'fussball', 'calcio', 'sport', 'sports']);
 const STADIUM_STOP = new Set([...CLUB_STOP, 'stadion', 'stadium', 'estadio', 'stade', 'stadio', 'arena', 'park', 'ground', 'field', 'sportpark', 'kampfbahn', 'sportplatz', 'platz', 'municipal', 'olympiastadion', 'olympic', 'olimpico', 'nacional', 'national']);
-const PARTICLES = new Set(['van', 'von', 'de', 'da', 'dos', 'das', 'di', 'del', 'der', 'den', 'le', 'la', 'el', 'al', 'ter', 'ten', 'du', 'jr', 'junior', 'ii', 'iii', 'filho', 'neto']);
+const PARTICLES = new Set(['van', 'von', 'de', 'da', 'do', 'dos', 'das', 'di', 'del', 'della', 'der', 'den', 'le', 'la', 'el', 'al', 'ter', 'ten', 'du', 'e', 'y', 'jr', 'junior', 'ii', 'iii', 'filho', 'neto']);
 
 function words(s) { return normName(s).split(' ').filter(Boolean); }
 
 // Buchstaben, mit denen eine Person "anfängt": Nachname (auch mit Partikel), letztes Namenswort, Künstlername.
+// Der Nachname zählt nur, wenn er im geschriebenen Namen vorkommt (Pelé zählt nicht für D wie "do Nascimento").
 export function personLetters(p) {
   const L = new Set();
   const add = w => { const c = letterOf(w); if (c) L.add(c); };
-  if (p.fam) { add(p.fam); const sig = words(p.fam).find(w => !PARTICLES.has(w)); if (sig) add(sig); }
+  const written = normName([p.name, ...(p.aliases || [])].join(' | '));
+  if (p.fam && written.includes(normName(p.fam))) { add(p.fam); const sig = words(p.fam).find(w => !PARTICLES.has(w)); if (sig) add(sig); }
   for (const n of [p.name, ...(p.aliases || [])]) {
     const ws = words(n).filter(w => !/^\d+$/.test(w));
     if (!ws.length) continue;
@@ -88,7 +90,11 @@ export function buildIndex(D) {
     const keys = [], orig = [];
     for (const e of ents) {
       const m = new Map();
-      for (const n of [e.name, ...(e.aliases || [])]) { const k = looseName(n); if (k && !m.has(k)) m.set(k, n); }
+      for (const n of [e.name, ...(e.aliases || [])]) {
+        const k = looseName(n); if (k && !m.has(k)) m.set(k, n);
+        const c = k.replace(/ /g, ''); // U. S. A. -> usa
+        if (c.length <= 5 && c !== k && !m.has(c)) m.set(c, n);
+      }
       keys.push([...m.keys()]); orig.push([...m.values()]);
     }
     const lettersOfName = (e, n) => type === 'player' || type === 'coach' ? personLetters({ fam: n === e.name ? e.fam : '', name: n, aliases: [] })
@@ -125,7 +131,7 @@ function score(q, ks) {
   for (let ki = 0; ki < ks.length; ki++) {
     const k = ks[ki];
     const before = best;
-    if (k === q) return [100, ki];
+    if (k === q) return [ki === 0 ? 101 : 100, ki];
     const kt = k.split(' ');
     if (k.startsWith(q) || k.endsWith(' ' + q)) best = Math.max(best, 88);
     else if (qt.length > 1 && qt.every(t => kt.some(x => x.startsWith(t)))) best = Math.max(best, 85);
@@ -171,13 +177,29 @@ export function jokerMatches(p, crit, D) {
 }
 
 // Prüft eine Antwort. Wählt bei Namensgleichheit zugunsten des Spielers den passenden Eintrag.
-export function judge(I, D, round, col, text) {
+// Iext: optionaler Index der weniger bekannten Personen (wird im Hintergrund geladen).
+export function judge(I, D, round, col, text, Iext) {
+  const r = judgeIn(I, D, round, col, text);
+  const type = round.columns[col];
+  if (Iext && (type === 'player' || type === 'coach' || type === 'joker') && (r.status === 'unknown' || r.status === 'wrongLetter' || r.status === 'wrongCriterion')) {
+    const r2 = judgeIn(Iext, D, round, col, text);
+    // Unbekannte Person zählt als maximal selten
+    if (r2.status === 'ok' && (r.status === 'unknown' || (r2.typed && looseName(r2.typed) === looseName(text)))) return { ...r2, fame: 0 };
+  }
+  return r;
+}
+
+function judgeIn(I, D, round, col, text) {
   const type = round.columns[col];
   const T = I[type === 'joker' ? 'player' : type];
   const cands = findCandidates(I, type, text, 8);
   if (!cands.length) return { status: 'unknown', text };
   const top = cands[0][1];
-  const close = cands.filter(([, s]) => s >= top - 5);
+  // Nah beieinander liegende Treffer: der bekannteste gültige gewinnt (Wembley -> Wembley-Stadion, nicht Wembley Park)
+  // Exakte Treffer gehen vor (Hauptname vor Alias). Sonst gewinnt unter ähnlich guten Treffern der bekannteste.
+  const close = top >= 100
+    ? cands.filter(([, s]) => s === top).sort((a, b) => T.famePct[b[0]] - T.famePct[a[0]])
+    : cands.filter(([, s]) => s >= top - 10).sort((a, b) => T.famePct[b[0]] - T.famePct[a[0]]);
   // Buchstabe zählt für den Namen, den der Spieler tatsächlich geschrieben hat (nicht für irgendeinen Alias)
   const letterOk = ([k, , ki]) => T.lettersOfName(T.ents[k], T.orig[k][ki]).has(round.letter);
   const critOk = ([k]) => type !== 'joker' || jokerMatches(T.ents[k], round.joker, D);
