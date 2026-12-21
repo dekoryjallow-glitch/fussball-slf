@@ -251,9 +251,9 @@ async function main() {
     const name = pick(t.names);
     if (!name) continue;
     const national = [...t.types].some(x => NATIONAL_TYPES.has(x)) || /national(mannschaft| football team| association football team)/i.test(name);
-    const youth = /\bU-?\s?\d{2}\b|under-\d{2}|youth|junior|olymp|reserve|\bII\b|\bB\b(?! ?\w)|castilla|juvenil|primavera|academy|akademie|amateure|jugend/i.test(name);
+    const youth = /\bU-?\s?\d{2}\b|under-\d{2}|youth|junior|olympic (football )?team|olympia-auswahl|reserves?\b|\bII\b|\b[BC]$|atl[eè]tic$|castilla|juvenil|primavera|academy|akademie|amateure|jugend/i.test(name);
     const aliases = [...new Set([t.names.en, t.names.mul, ...(t.aliases || [])].filter(a => a && a !== name))].slice(0, 6);
-    teams[id] = [name, t.country || 0, t.sl, national ? 1 : 0, youth ? 1 : 0, aliases, [...(t.venues || [])]];
+    teams[id] = [name, t.country || 0, t.sl, national ? 1 : 0, youth ? 1 : 0, aliases, [...(t.venues || [])], [...t.types].slice(0, 6)];
   }
   const stadiums = {};
   for (const [id, st] of S) {
@@ -296,7 +296,7 @@ async function main() {
     countries: Object.keys(countries).length,
     queries,
     seconds: Math.round((Date.now() - t0) / 1000),
-    format: 'players: [id, name, familyName, aliases[], born, pos, nations[countryId], stints[[teamId, from, to]], sitelinks, roles(1=Spieler,2=Trainer)]; teams: {id: [name, countryId, sitelinks, isNational, isYouth, aliases[], venueIds[]]}; stadiums: {id: [name, countryId, sitelinks, aliases[], capacity]}; countries: {id: [name, aliases[], hasNationalTeam]}'
+    format: 'players: [id, name, familyName, aliases[], born, pos, nations[countryId], stints[[teamId, from, to]], sitelinks, roles(1=Spieler,2=Trainer)]; teams: {id: [name, countryId, sitelinks, isNational, isYouth, aliases[], venueIds[], typeIds[]]}; stadiums: {id: [name, countryId, sitelinks, aliases[], capacity]}; countries: {id: [name, aliases[], hasNationalTeam]}'
   };
   writeFileSync(join(OUT, 'players.json'), JSON.stringify({ meta, countries, teams, stadiums, players }));
   writeFileSync(join(OUT, 'meta.json'), JSON.stringify(meta, null, 2));
