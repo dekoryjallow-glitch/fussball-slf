@@ -20,7 +20,7 @@ export async function GET(request) {
   const code = (url.searchParams.get('code') || '').toUpperCase();
   const after = Number.parseInt(url.searchParams.get('after') || '-1', 10);
   if (!validCode(code) || Number.isNaN(after)) return json({ error: 'bad request' }, 400);
-  try { return json(await store.since(code, after)); } catch (e) { return json({ error: 'store' }, 502); }
+  try { return json(await store.since(code, after)); } catch (e) { console.error('store', e?.message); return json({ error: 'store' }, 502); }
 }
 
 export async function POST(request) {
@@ -34,5 +34,5 @@ export async function POST(request) {
   try {
     const s = await store.append(code, seq => ({ s: seq, ev: b.ev, from: b.from, p: b.p ?? null, t: Date.now() }));
     return json({ s });
-  } catch (e) { return json({ error: 'store' }, 502); }
+  } catch (e) { console.error('store', e?.message); return json({ error: 'store' }, 502); }
 }

@@ -1,1 +1,1 @@
-{"type":"module","private":true,"name":"fussball-slf"}
+{"type":"module","private":true,"name":"fussball-slf","dependencies":{"redis":"^6.4.0"}}

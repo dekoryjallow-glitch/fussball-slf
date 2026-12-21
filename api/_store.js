@@ -53,4 +53,41 @@ const memory = {
   }
 };
 
-export const store = URL_ && TOKEN ? upstash : process.env.SLF_DEV ? memory : null;
+// Redis über REDIS_URL (so legt die Vercel-Marketplace-Integration die Verbindung an). Die Verbindung
+// bleibt zwischen Aufrufen derselben Function-Instanz offen.
+const REDIS_URL = process.env.REDIS_URL || process.env.KV_URL;
+let clientP = null;
+async function redisClient() {
+  if (!clientP) {
+    clientP = (async () => {
+      const { createClient } = await import('redis');
+      const c = createClient({ url: REDIS_URL, socket: { connectTimeout: 5000, reconnectStrategy: n => Math.min(n * 200, 2000) } });
+      c.on('error', () => {});
+      await c.connect();
+      return c;
+    })().catch(e => { clientP = null; throw e; });
+  }
+  return clientP;
+}
+
+const tcp = {
+  async append(room, make) {
+    const c = await redisClient();
+    const seq = await c.incr(`slf:${room}:seq`);
+    await c.multi()
+      .zAdd(`slf:${room}`, { score: seq, value: JSON.stringify(make(seq)) })
+      .zRemRangeByRank(`slf:${room}`, 0, -(KEEP + 1))
+      .expire(`slf:${room}`, TTL)
+      .expire(`slf:${room}:seq`, TTL)
+      .exec();
+    return seq;
+  },
+  async since(room, after) {
+    const c = await redisClient();
+    if (after < 0) return { seq: Number(await c.get(`slf:${room}:seq`)) || 0, events: [] };
+    const items = await c.zRangeByScore(`slf:${room}`, `(${after}`, '+inf', { LIMIT: { offset: 0, count: 100 } });
+    return { events: items.map(s => JSON.parse(s)) };
+  }
+};
+
+export const store = URL_ && TOKEN ? upstash : REDIS_URL ? tcp : process.env.SLF_DEV ? memory : null;
