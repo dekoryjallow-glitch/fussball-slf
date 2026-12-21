@@ -195,23 +195,25 @@ async function main() {
   log(`Stadien: ${venueIds.size}`);
   const S = new Map();
   await inBatches([...venueIds], 'Stadien', async chunk => {
-    const rows = await sparql(`SELECT ?s ?lang ?label ?a ?country ?cap ?sl WHERE {
+    const rows = await sparql(`SELECT ?s ?lang ?label ?a ?country ?cap ?sl ?type WHERE {
       VALUES ?s { ${values(chunk)} }
       { ?s rdfs:label ?label . BIND(LANG(?label) AS ?lang) FILTER(?lang IN ("de", "en", "mul")) }
       UNION { ?s skos:altLabel ?a . FILTER(LANG(?a) IN ("de", "en", "mul")) }
+      UNION { ?s wdt:P31 ?type }
       UNION { ?s wdt:P17 ?country }
       UNION { ?s wdt:P1083 ?cap }
       UNION { ?s wikibase:sitelinks ?sl }
     }`);
     for (const r of rows) {
       const id = qnum(v(r, 's'));
-      if (!S.has(id)) S.set(id, { names: {}, aliases: new Set(), country: 0, cap: 0, sl: 0 });
+      if (!S.has(id)) S.set(id, { names: {}, aliases: new Set(), country: 0, cap: 0, sl: 0, types: new Set() });
       const st = S.get(id);
       if (v(r, 'label')) st.names[v(r, 'lang')] = v(r, 'label');
       if (v(r, 'a') && st.aliases.size < 6) st.aliases.add(v(r, 'a'));
       if (v(r, 'country')) st.country = qnum(v(r, 'country'));
       if (v(r, 'cap')) st.cap = Math.max(st.cap, Math.round(Number(v(r, 'cap'))) || 0);
       if (v(r, 'sl')) st.sl = Number(v(r, 'sl'));
+      if (v(r, 'type')) st.types.add(qnum(v(r, 'type')));
     }
   });
 
@@ -260,7 +262,7 @@ async function main() {
     const name = pick(st.names);
     if (!name || /^Q\d+$/.test(name)) continue;
     const aliases = [...new Set([st.names.en, st.names.mul, ...st.aliases].filter(a => a && a !== name))].slice(0, 6);
-    stadiums[id] = [name, st.country, st.sl, aliases, st.cap];
+    stadiums[id] = [name, st.country, st.sl, aliases, st.cap, [...st.types].slice(0, 6)];
   }
   // Länder: Name, Aliasse, hat eine A-Nationalmannschaft in den Daten
   const withNational = new Set(Object.values(teams).filter(t => t[3] && !t[4]).map(t => t[1]));
@@ -296,7 +298,7 @@ async function main() {
     countries: Object.keys(countries).length,
     queries,
     seconds: Math.round((Date.now() - t0) / 1000),
-    format: 'players: [id, name, familyName, aliases[], born, pos, nations[countryId], stints[[teamId, from, to]], sitelinks, roles(1=Spieler,2=Trainer)]; teams: {id: [name, countryId, sitelinks, isNational, isYouth, aliases[], venueIds[], typeIds[]]}; stadiums: {id: [name, countryId, sitelinks, aliases[], capacity]}; countries: {id: [name, aliases[], hasNationalTeam]}'
+    format: 'players: [id, name, familyName, aliases[], born, pos, nations[countryId], stints[[teamId, from, to]], sitelinks, roles(1=Spieler,2=Trainer)]; teams: {id: [name, countryId, sitelinks, isNational, isYouth, aliases[], venueIds[], typeIds[]]}; stadiums: {id: [name, countryId, sitelinks, aliases[], capacity, typeIds[]]}; countries: {id: [name, aliases[], hasNationalTeam]}'
   };
   writeFileSync(join(OUT, 'players.json'), JSON.stringify({ meta, countries, teams, stadiums, players }));
   writeFileSync(join(OUT, 'meta.json'), JSON.stringify(meta, null, 2));
