@@ -42,7 +42,11 @@ async function sparql(query) {
       await sleep(attempt * 5000);
       continue;
     }
-    if (res.ok) return (await res.json()).results.bindings;
+    if (res.ok) {
+      // Bei Zeitüberschreitung bricht Wikidata die Antwort mitten im JSON ab: das wie einen Timeout behandeln
+      const text = await res.text();
+      try { return JSON.parse(text).results.bindings; } catch { throw new Timeout(); }
+    }
     const body = await res.text();
     if (res.status === 500 && /TimeoutException|timeout/i.test(body)) throw new Timeout();
     const wait = Number(res.headers.get('retry-after')) || attempt * 15;
@@ -55,7 +59,7 @@ async function sparql(query) {
 // 1) Spieler-IDs je Geburtszeitraum. Bei Timeout wird der Zeitraum halbiert.
 async function playersBorn(from, to) {
   // Q937857 = Fußballspieler, Q628099 = Fußballtrainer
-  const q = `SELECT ?p ?occ ?sl ?birth WHERE {
+  const q = `SELECT ?p ?occ ?sl WHERE {
     VALUES ?occ { wd:Q937857 wd:Q628099 }
     ?p wdt:P106 ?occ ; wdt:P569 ?birth ; wikibase:sitelinks ?sl .
     FILTER(?sl >= ${MIN_SL})
@@ -66,7 +70,7 @@ async function playersBorn(from, to) {
   } catch (e) {
     if (!(e instanceof Timeout)) throw e;
     const a = Date.parse(from), b = Date.parse(to);
-    if (b - a < 20 * 86400e3) throw new Error(`Timeout trotz kleinem Zeitraum ${from}`);
+    if (b - a < 4 * 86400e3) throw new Error(`Timeout trotz kleinem Zeitraum ${from}`);
     const mid = new Date((a + b) / 2).toISOString().slice(0, 10) + 'T00:00:00Z';
     log(`  Timeout ${from.slice(0, 10)}..${to.slice(0, 10)}, teile auf`);
     return [...await playersBorn(from, mid), ...await playersBorn(mid, to)];
@@ -90,7 +94,7 @@ async function main() {
     const rows = await playersBorn(`${y}-01-01T00:00:00Z`, `${y + 1}-01-01T00:00:00Z`);
     for (const r of rows) {
       const id = qnum(v(r, 'p'));
-      if (!P.has(id)) P.set(id, { id, sl: Number(v(r, 'sl')), born: yearOf(v(r, 'birth')), roles: 0, names: {}, fam: null, aliases: new Set(), pos: new Set(), sport: new Set(), cit: new Set(), stints: [] });
+      if (!P.has(id)) P.set(id, { id, sl: Number(v(r, 'sl')), born: y, roles: 0, names: {}, fam: null, aliases: new Set(), pos: new Set(), sport: new Set(), cit: new Set(), stints: [] });
       P.get(id).roles |= qnum(v(r, 'occ')) === 628099 ? 2 : 1; // 1 = Spieler, 2 = Trainer
     }
     if (y % 10 === 0 || y === Y1) log(`Jahrgang ${y}: gesamt ${P.size} Personen`);
