@@ -1,13 +1,13 @@
 {
   "source": "Wikidata (CC0)",
   "generatedAt": "2026-12-21",
-  "years": "1987-1988",
+  "years": "1900-2012",
   "minSitelinks": 2,
-  "players": 11913,
-  "teams": 9470,
-  "stadiums": 4333,
-  "countries": 234,
-  "queries": 239,
-  "seconds": 123,
-  "format": "players: [id, name, familyName, aliases[], born, pos, nations[countryId], stints[[teamId, from, to]], sitelinks, roles(1=Spieler,2=Trainer)]; teams: {id: [name, countryId, sitelinks, isNational, isYouth, aliases[], venueIds[]]}; stadiums: {id: [name, countryId, sitelinks, aliases[], capacity]}; countries: {id: [name, aliases[], hasNationalTeam]}"
+  "players": 220694,
+  "teams": 23269,
+  "stadiums": 5940,
+  "countries": 370,
+  "queries": 2959,
+  "seconds": 2650,
+  "format": "players: [id, name, familyName, aliases[], born, pos, nations[countryId], stints[[teamId, from, to]], sitelinks, roles(1=Spieler,2=Trainer)]; teams: {id: [name, countryId, sitelinks, isNational, isYouth, aliases[], venueIds[], typeIds[]]}; stadiums: {id: [name, countryId, sitelinks, aliases[], capacity, typeIds[]]}; countries: {id: [name, aliases[], hasNationalTeam]}"
 }
