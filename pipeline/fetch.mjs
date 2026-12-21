@@ -27,30 +27,31 @@ let queries = 0;
 class Timeout extends Error {}
 
 async function sparql(query) {
-  for (let attempt = 1; attempt <= 6; attempt++) {
+  for (let attempt = 1; attempt <= 8; attempt++) {
     queries++;
-    let res;
+    let status = 0, text = '', retryAfter = 0;
     try {
-      res = await fetch(ENDPOINT, {
+      const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/sparql-results+json', 'User-Agent': UA },
         body: new URLSearchParams({ query }),
-        signal: AbortSignal.timeout(90_000)
+        signal: AbortSignal.timeout(120_000)
       });
+      status = res.status;
+      retryAfter = Number(res.headers.get('retry-after')) || 0;
+      text = await res.text(); // kann bei Verbindungsabbruch werfen
     } catch (e) {
-      log(`  Netzwerkfehler (${e.name}), Versuch ${attempt}`);
+      log(`  Verbindungsfehler (${e.cause?.code || e.name}), Versuch ${attempt}`);
       await sleep(attempt * 5000);
       continue;
     }
-    if (res.ok) {
+    if (status === 200) {
       // Bei Zeitüberschreitung bricht Wikidata die Antwort mitten im JSON ab: das wie einen Timeout behandeln
-      const text = await res.text();
       try { return JSON.parse(text).results.bindings; } catch { throw new Timeout(); }
     }
-    const body = await res.text();
-    if (res.status === 500 && /TimeoutException|timeout/i.test(body)) throw new Timeout();
-    const wait = Number(res.headers.get('retry-after')) || attempt * 15;
-    log(`  HTTP ${res.status}, warte ${wait}s (Versuch ${attempt})`);
+    if (status === 500 && /TimeoutException|timeout/i.test(text)) throw new Timeout();
+    const wait = retryAfter || attempt * 15;
+    log(`  HTTP ${status}, warte ${wait}s (Versuch ${attempt})`);
     await sleep(wait * 1000);
   }
   throw new Error('Abfrage endgültig fehlgeschlagen');
