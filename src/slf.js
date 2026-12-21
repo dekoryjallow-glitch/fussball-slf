@@ -105,8 +105,28 @@ export function buildIndex(D) {
       const firsts = new Set(ks.flatMap(x => x.split(' ').map(t => t[0])));
       firsts.forEach(f => { if (!buckets.has(f)) buckets.set(f, []); buckets.get(f).push(k); });
     });
-    idx[type] = { ents, famePct, letters, byLetter, keys, orig, buckets, lettersOfName };
+    const stop = new Set([...(type === 'stadium' ? STADIUM_STOP : CLUB_STOP)].map(looseName));
+    idx[type] = { ents, famePct, letters, byLetter, keys, orig, buckets, lettersOfName, stop };
+    if (type === 'club') {
+      // Wort, das mehrere Vereine tragen: gehört nur dem Verein, der mindestens doppelt so bekannt ist wie der nächste, sonst keinem
+      const by = new Map();
+      keys.forEach((ks, k) => new Set(ks.flatMap(x => x.split(' ')).filter(t => !stop.has(t))).forEach(t => { if (!by.has(t)) by.set(t, []); by.get(t).push(k); }));
+      const owner = new Map();
+      for (const [t, list] of by) {
+        if (list.length < 2) continue;
+        list.sort((a, b) => (ents[b].fame || 0) - (ents[a].fame || 0));
+        owner.set(t, (ents[list[0]].fame || 0) >= 2 * Math.max(1, ents[list[1]].fame || 0) ? list[0] : -1);
+      }
+      idx.club.owner = owner;
+    }
   }
+  // Ortsnamen: Wörter aus mindestens zwei Vereinsnamen oder aus Ländernamen zählen allein nicht als Stadion
+  const places = new Set();
+  const clubTok = new Map();
+  for (const c of D.clubList || []) for (const t of new Set([c.name, ...(c.aliases || [])].flatMap(n => looseName(n).split(' ')))) clubTok.set(t, (clubTok.get(t) || 0) + 1);
+  for (const [t, n] of clubTok) if (n >= 2 && !idx.club.stop.has(t)) places.add(t);
+  for (const c of [...(D.countryList || []), ...Object.values(D.countries || {})]) for (const n of [c.name, ...(c.aliases || [])]) looseName(n).split(' ').forEach(t => { if (t.length > 2) places.add(t); });
+  idx.stadium.places = places;
   return idx;
 }
 
@@ -125,26 +145,38 @@ function lev(a, b, max) {
   return prev[b.length];
 }
 
-function score(q, ks) {
+// Bewertet eine Eingabe gegen die Schlüssel eines Eintrags. Bewusst streng:
+// keine Wortanfänge ("Mü" ist nicht Müller), Personen nur über den Nachnamen, Stadien nicht über Ortsnamen,
+// mehrdeutige Vereinswörter ("Madrid") nur, wenn ein Verein klar bekannter ist. Tippfehler: ein Zeichen ab 6 Buchstaben.
+const tokEq = (a, b) => a === b || (a.length >= 6 && b.length >= 6 && lev(a, b, 1) <= 1);
+function score(q, ks, type, T, k) {
   let best = 0, bestKey = 0;
   const qt = q.split(' ');
+  const person = type === 'player' || type === 'coach' || type === 'joker';
   for (let ki = 0; ki < ks.length; ki++) {
-    const k = ks[ki];
-    const before = best;
-    if (k === q) return [ki === 0 ? 101 : 100, ki];
-    const kt = k.split(' ');
-    if (k.startsWith(q) || k.endsWith(' ' + q)) best = Math.max(best, 88);
-    else if (qt.length > 1 && qt.every(t => kt.some(x => x.startsWith(t)))) best = Math.max(best, 85);
-    else if (kt.includes(q)) best = Math.max(best, 82);
-    else if (kt.some(x => x.startsWith(q)) && q.length >= 3) best = Math.max(best, 70);
-    else if (q.length >= 4) {
-      const max = Math.max(1, Math.floor(q.length / 4));
-      for (const cand of [k, ...kt]) {
-        const d = lev(q, cand.length > q.length + max ? cand.slice(0, q.length) : cand, max);
-        if (d <= max) best = Math.max(best, 60 - d * 10);
+    const key = ks[ki];
+    if (key === q) return [ki === 0 ? 101 : 100, ki];
+    const kt = key.split(' ');
+    const allIn = qt.every(t => kt.some(x => tokEq(t, x)));
+    let s = 0;
+    if (person) {
+      // Nachname allein oder Vor- und Nachname, Partikel inklusive (van Persie)
+      if (allIn && tokEq(qt[qt.length - 1], kt[kt.length - 1])) s = qt.length > 1 ? 90 : 84;
+    } else if (type === 'stadium') {
+      // Alle unterscheidenden Wörter des Namens müssen dastehen, und es darf nicht nur ein Ort sein
+      const core = kt.filter(x => !T.stop.has(x)), qcore = qt.filter(x => !T.stop.has(x));
+      if (allIn && qcore.length && core.length && core.every(x => qt.some(t => tokEq(t, x))) && !qcore.every(t => T.places.has(t))) s = 86;
+    } else {
+      // Vereine und Länder: ganze Wörter des Namens. Ein einzelnes Wort, das mehrere Vereine tragen, nur für den klar bekanntesten
+      const qcore = qt.filter(x => !T.stop.has(x));
+      if (allIn && qcore.length) {
+        s = qt.length > 1 ? 86 : 84;
+        if (type === 'club' && qcore.length === 1 && T.owner?.has(qcore[0]) && T.owner.get(qcore[0]) !== k) s = 0;
       }
     }
-    if (best > before) bestKey = ki;
+    // Tippfehler im ganzen Namen
+    if (!s && q.length >= 6) { const max = Math.floor(q.length / 6); const d = lev(q, key, max); if (d <= max) s = 70 - 10 * d; }
+    if (s > best) { best = s; bestKey = ki; }
   }
   return [best, bestKey];
 }
@@ -158,7 +190,7 @@ export function findCandidates(I, type, text, limit = 6) {
   const pool = new Set();
   firsts.forEach(f => (T.buckets.get(f) || []).forEach(k => pool.add(k)));
   const hits = [];
-  for (const k of pool) { const [s, ki] = score(q, T.keys[k]); if (s > 0) hits.push([k, s, ki]); }
+  for (const k of pool) { const [s, ki] = score(q, T.keys[k], type, T, k); if (s > 0) hits.push([k, s, ki]); }
   hits.sort((a, b) => b[1] - a[1] || T.famePct[b[0]] - T.famePct[a[0]]);
   return hits.slice(0, limit);
 }
@@ -210,6 +242,10 @@ function judgeIn(I, D, round, col, text) {
   const uid = (type === 'player' || type === 'coach' || type === 'joker' ? 'p:' : type + ':') + e.name + '|' + (e.born || e.id || '');
   const res = { k, uid, name: e.name, typed: T.orig[k][best[2]], fame: T.famePct[k], alternatives: cands.slice(0, 4).map(([x]) => T.ents[x].name) };
   if (top < 55) return { ...res, status: 'unknown', text };
+  // Kurze Eingaben dürfen nicht zufällig einen unbekannten Eintrag treffen ("Mü" ist nicht Mū Kanazaki)
+  const q = looseName(text), len = q.replace(/ /g, '').length;
+  if (len < 3 || (len === 3 && top < 100 && T.famePct[k] < 0.8)) return { ...res, status: 'unknown', text };
+  if (top < 100 && !q.includes(' ') && len <= 5 && T.famePct[k] < 0.5) return { ...res, status: 'unknown', text };
   if (!letterOk(best)) return { ...res, status: 'wrongLetter' };
   if (!critOk(best)) return { ...res, status: 'wrongCriterion' };
   return { ...res, status: 'ok' };
