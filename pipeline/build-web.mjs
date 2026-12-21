@@ -12,5 +12,10 @@ if (process.env.VERCEL || process.env.SLF_WEB) {
 }
 mkdirSync('dist', { recursive: true });
 cpSync("web/print", "dist/print", { recursive: true });
+// Einstieg für neue Spieler unter /start/. Spiel und bestehende Raumlinks bleiben auf /.
+cpSync('web/start', 'dist/start', { recursive: true, filter: path => !path.includes('.hallmark') });
+// Vercel kann den Schrägstrich am Ende von /start/ entfernen.
+const start = read('web/start/index.html').replace(/(src|href)="(start\.css|anpfiff\.js|fallrueckzieher\.webp)"/g, '$1="/start/$2"');
+writeFileSync('dist/start/index.html', start);
 writeFileSync('dist/index.html', html);
 console.log(`dist/index.html (${(html.length / 1024).toFixed(0)} KB)`);

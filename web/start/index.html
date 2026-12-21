@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NO LOOK | Stadt, Land, Fußball mit Freunden spielen</title>
+<meta name="description" content="Ein Buchstabe, sechs Kategorien. Spiel Stadt, Land, Fußball mit Freunden oder allein. Direkt im Browser, ohne Anmeldung.">
+<meta name="theme-color" content="#f9edcf">
+<meta property="og:title" content="NO LOOK | Stadt, Land, Fußball">
+<meta property="og:description" content="Ein Stadion mit M? Zeig deiner Gruppe, wer sich im Fußball auskennt.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../print/mark.svg">
+<link rel="preload" href="../print/Oswald.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="start.css">
+</head>
+<body id="oben">
+<a class="skip" href="#spiel">Zum Spiel</a>
+<header class="wrap mast">
+  <a class="brand" href="#oben" aria-label="NO LOOK Startseite">NO LOOK</a>
+  <nav aria-label="Hauptmenü">
+    <a href="#warm">Aufwärmen</a><a href="#regeln">Spielregeln</a><a href="#modi">Spielmodi</a>
+  </nav>
+  <a class="join" href="../?modus=beitreten"><i class="art keys" aria-hidden="true"></i>Raum beitreten</a>
+</header>
+<main id="spiel">
+  <section class="wrap kickoff">
+    <div class="lead">
+      <h1>Stadt. Land.<br>Fußball.</h1>
+      <p>Ein Buchstabe, sechs Kategorien. Wer kennt sich im Fußball besser aus?</p>
+      <div class="actions">
+        <a class="cta" href="../"><i class="art ball" aria-hidden="true"></i>Jetzt spielen</a>
+        <a class="trial" href="#warm">Erst mal testen</a>
+      </div>
+    </div>
+    <div class="print">
+      <img src="fallrueckzieher.webp" width="1363" height="1154" fetchpriority="high" alt="Ein Fußballer setzt vor der Fankurve zum Fallrückzieher an.">
+      <span class="pen">Ohne Googeln!</span>
+    </div>
+  </section>
+  <aside class="categories" aria-label="Die sechs Kategorien">
+    <ul class="wrap">
+      <li><i class="art player"></i>Spieler</li><li><i class="art club"></i>Verein</li><li><i class="art stadium"></i>Stadion</li>
+      <li><i class="art coach"></i>Trainer</li><li><i class="art country"></i>Land</li><li><i class="art joker"></i>Joker</li>
+    </ul>
+  </aside>
+  <section class="wrap quiz block" id="warm" aria-labelledby="warmTitle">
+    <div><h2 id="warmTitle">Ein Stadion<br>mit M?</h2>
+      <p class="hand" id="tally" aria-live="polite">Zum Aufwärmen</p>
+    </div>
+    <div class="slip">
+      <div class="score"><span id="qno">Frage 1 von 5</span><span id="points">0 Treffer</span></div>
+      <div id="options" aria-labelledby="warmTitle" role="group">
+        <button>Camp Nou</button><button>Mestalla</button><button>Anfield</button>
+      </div>
+      <div role="status" id="verdict"></div>
+      <button class="check" id="next" hidden>Nächste Frage</button>
+      <noscript><p>Das Mestalla zählt für M. Aktiviere JavaScript, um alle fünf Fragen zu spielen.</p></noscript>
+    </div>
+  </section>
+  <section class="wrap block rules" id="regeln">
+    <div class="photo"><img src="../print/tribuene.webp" alt="Fans halten einen NO LOOK Schal in der Kurve hoch." loading="lazy" width="1254" height="1254"></div>
+    <div class="rulecopy">
+      <h2>Wer pfeift<br>zuerst ab?</h2>
+      <p>Ihr bekommt denselben Buchstaben. Füllt die sechs Felder aus. Wer online zuerst abpfeift, lässt den anderen höchstens zehn Sekunden.</p>
+      <details><summary>Welcher Buchstabe zählt?</summary><p>Bei Spielern und Trainern zählt der Nachname oder Künstlername. Bei Vereinen und Stadien reicht ein Namenswort. „FC“ und „Arena“ zählen nicht. Beim Land zählt der Anfang.</p></details>
+      <details><summary>Wie gibt’s Punkte?</summary><p>Nur du liegst richtig? 20 Punkte. Verschiedene richtige Antworten bringen je 10, gleiche je 5. Für seltene Treffer gibt es bis zu 10 Extrapunkte. Solo zählt jeder Treffer 10 Punkte vor dem Bonus.</p></details>
+      <details><summary>Was ist der Joker?</summary><p>Gesucht ist ein Spieler mit einer Zusatzbedingung, etwa „spielte für Ajax“. Dieselbe Person punktet pro Runde nur einmal.</p></details>
+      <details><summary>Und wenn die Antwort fehlt?</summary><p>Öffne nach dem Abpfiff den Eintrag und tippe auf „VAR prüfen“. Ist der Schiedsrichter nicht erreichbar, entscheidet ihr selbst.</p></details>
+    </div>
+  </section>
+  <section class="wrap modes block" id="modi">
+    <h2>Wer spielt mit?</h2>
+    <div class="modeslist">
+      <a href="../?modus=online"><b>Online</b><span>Raum eröffnen und Freunde einladen.</span></a>
+      <a href="../?modus=lokal"><b>Ein Handy</b><span>2 bis 6 Personen spielen reihum.</span></a>
+      <a href="../?modus=daily"><b>Daily</b><span>Alle spielen denselben Buchstaben. Du hast 120 Sekunden.</span></a>
+      <a href="../?modus=solo"><b>Solo</b><span>Allein trainieren mit 60, 90 oder 150 Sekunden.</span></a>
+    </div>
+  </section>
+</main>
+<footer class="wrap foot">
+  <a class="brand" href="#oben" aria-label="NO LOOK, nach oben">NO LOOK</a>
+  <a href="#warm">Aufwärmen</a><a href="#regeln">Spielregeln</a><a href="#modi">Spielmodi</a>
+  <a class="cta" href="../">Jetzt spielen</a>
+</footer>
+<script src="anpfiff.js"></script>
+</body>
+</html>

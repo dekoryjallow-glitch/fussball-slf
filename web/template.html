@@ -874,7 +874,14 @@ function initOnline() {
   if (code && available) {
     $('#onCode').value = code.toUpperCase().slice(0, 4);
     roomPanel(true);
+    return;
   }
+  const mode = new URLSearchParams(location.search).get('modus');
+  if (available && mode === 'beitreten') roomPanel(true);
+  if (available && mode === 'online') roomPanel(false);
+  if (mode === 'lokal') localSetup(2);
+  if (mode === 'solo') localSetup(1);
+  if (mode === 'daily') $('#btnDaily').click();
 }
 
 load().then(() => {
