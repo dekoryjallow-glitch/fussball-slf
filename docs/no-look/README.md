@@ -83,3 +83,14 @@ SLF_WEB=1 node pipeline/build-web.mjs && SLF_DEV=1 node test/dev-server.mjs 8790
 * Die zu großzügige Antwortprüfung bleibt wie vereinbart eine separate Aufgabe.
 * Die Claude-Artifact-Version des Spiels ist nicht aktualisiert.
 * Für die Release-Qualität der Motive: hochaufgelöste Einzelgrafiken statt der Ausschnitte aus den Referenzbildern.
+
+## Startseite (Branch `landing-hallmark`)
+
+- Gebaut nach dem Design-Skill Hallmark (github.com/nutlope/hallmark, SKILL.md v2.0.0) mit den NO-LOOK-Farben und -Schriften als festem System. Stempel, Selbstkritik und begründete Ausnahmen stehen oben in `web/landing/landing.css`. Hallmarks Skripte (theme.mjs, sloplint) liefen nicht, geprüft wurde per Playwright.
+- `/` ist die Startseite (`web/landing/index.html`), das Spiel liegt unter `/spielen` (`dist/spielen.html`, Vercel-Rewrite). Die relativen Pfade im Spiel bleiben gleich.
+- Einladungslinks `/?raum=CODE` und der Start vom Homescreen leiten sofort nach `/spielen` weiter. Das Manifest startet unter `spielen`, die Manifest-ID bleibt.
+- Der Service Worker liefert beide Seiten offline: Navigation auf `/spielen` gibt `spielen.html`, alles andere `index.html`.
+- Die Zahlen (Personen, Vereine, Stadien, Stand) setzt `pipeline/build-web.mjs` aus `dist/data.json` und `dist/data-more.json` ein.
+- Bildschirmfotos in `web/landing/shots/` stammen aus `test/shots.py` (390 × 844, 2x). Neu erzeugen nach Designänderungen im Spiel.
+- iOS-App: `app/scripts/build-www.mjs` nimmt jetzt `dist/spielen.html`, die App zeigt weiter direkt das Spiel.
+- Vorschau: `docs/no-look/startseite-1440.jpg`, `docs/no-look/startseite-390-voll.jpg`.

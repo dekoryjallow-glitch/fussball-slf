@@ -20,11 +20,11 @@ mkdirSync(www, { recursive: true });
 for (const f of ['data.json', 'data-more.json']) copyFileSync(join(root, 'dist', f), join(www, f));
 cpSync(join(root, 'dist', 'kurvenheft'), join(www, 'kurvenheft'), { recursive: true });
 
-let html = readFileSync(join(root, 'dist/index.html'), 'utf8');
+let html = readFileSync(join(root, 'dist/spielen.html'), 'utf8');
 // Homescreen-Teile (Manifest, Icons, Startbilder, Service Worker) braucht die native App nicht
 html = html.replace(/<link rel="(manifest|icon|apple-touch-icon|apple-touch-startup-image)"[^>]*>\n?/g, '');
 // Die App lädt nichts aus dem Netz außer Raum-API und VAR: keine externen Schriften oder Bilder
-if (/https?:\/\/fonts\.(googleapis|gstatic)\.com/.test(html)) throw new Error('Externe Schriften in index.html');
+if (/https?:\/\/fonts\.(googleapis|gstatic)\.com/.test(html)) throw new Error('Externe Schriften in spielen.html');
 for (const m of html.matchAll(/(?:src|href)="(kurvenheft\/[^"]+)"/g)) if (!existsSync(join(www, m[1]))) throw new Error('Ressource fehlt in app/www: ' + m[1]);
 // Online-Räume und VAR laufen über die Vercel-Version (app/slf.config.json, siehe slf.config.example.json)
 const cfgFile = join(app, 'slf.config.json');

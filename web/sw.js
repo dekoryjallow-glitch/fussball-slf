@@ -16,13 +16,14 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.includes('/api/')) return; // Räume und VAR nie aus dem Cache
   const path = url.pathname.replace(/^.*\//, '') || 'index.html';
   const isPage = e.request.mode === 'navigate';
+  const page = /^\/spielen(\.html)?$/.test(url.pathname) ? 'spielen.html' : 'index.html';
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    // Seite: aus dem Cache (sofortiger Start), die neue Version kommt über ein neues Service-Worker-Update
-    const hit = await cache.match(isPage ? 'index.html' : e.request, { ignoreSearch: true });
+    // Seiten: Startseite (/) und Spiel (/spielen) aus dem Cache, die neue Version kommt über ein neues Service-Worker-Update
+    const hit = await cache.match(isPage ? page : e.request, { ignoreSearch: true });
     if (hit) return hit;
     const res = await fetch(e.request);
     if (res.ok && (LAZY.includes(path) || url.pathname.includes('/kurvenheft/') || url.pathname.includes('/pwa/'))) cache.put(e.request, res.clone());
     return res;
-  })().catch(() => caches.match('index.html')));
+  })().catch(() => caches.match(isPage ? page : 'spielen.html')));
 });

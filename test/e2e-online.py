@@ -4,7 +4,7 @@ fails = []
 def check(cond, msg):
     if not cond: fails.append(msg)
 from playwright.async_api import async_playwright
-URL = 'http://localhost:8790/index.html'
+URL = 'http://localhost:8790/spielen.html'
 
 async def main():
     async with async_playwright() as p:

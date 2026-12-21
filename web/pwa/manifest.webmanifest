@@ -4,7 +4,7 @@
   "description": "Stadt-Land-Fluss mit Fußball: Spieler, Verein, Stadion, Trainer, Land und Joker. Solo, Daily, an einem Handy oder online mit Raumcode.",
   "lang": "de",
   "id": "./",
-  "start_url": "./",
+  "start_url": "spielen",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

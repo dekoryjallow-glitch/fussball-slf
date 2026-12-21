@@ -1,0 +1,227 @@
+/* Hallmark · shape: Matchday Programme (Spielbogen-led) · genre: playful · theme: brand (NO LOOK Kurvenheft, docs/no-look/auftrag.md) · job: try · hero: Stage, head on 5 columns, the Heftumschlag with the real Spielbogen tucked in on 7 · nav: edge-aligned, wordmark and one action over the red double rule · footer: colophon block · imagery: the product, 4 screenshots (Playwright, capture.mjs not run) plus the brand's own print motifs · signature: the real Spielbogen with blue handwriting, tucked into the cover like a sheet in a programme
+ * axes: light/grotesk-condensed/warm · contrast: pass · fold: pass · posture: brand print, green ink as text and one band, red for rules and outlines · v2.0.0
+ * Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: P, a game page argues little; the Spielregeln are set as the columns' own rules so the page says how it judges, not that it is fun
+ * Hallmark · waive 65 · cream #f8ecd0 paper is pinned by the NO LOOK brand guide, accent is the guide's red, display is condensed Oswald, not a serif
+ * Hallmark · waive 37 · four faces: Caveat is the players' handwriting in the Spielbogen samples, a role the NO LOOK guide assigns
+ * Hallmark · waive 47c · paper grain is the Kurvenheft print material from the brand guide, kept as subtle as inside the game */
+
+@font-face{font-family:NLTitle;src:url("../kurvenheft/fonts/Oswald_700Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:NLLabel;src:url("../kurvenheft/fonts/BarlowCondensed_700Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:NLBody;src:url("../kurvenheft/fonts/Inter_400Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:NLBody;src:url("../kurvenheft/fonts/Inter_700Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:NLHand;src:url("../kurvenheft/fonts/Caveat_400Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+
+:root{
+  color-scheme:light;
+  /* Farben aus dem NO-LOOK-Guide: Papier, Druckgrün, Rot, Tinte, Linien */
+  --color-paper:#f8ecd0;
+  --color-paper-2:#f2e2c0;
+  --color-desk:#e6d9b8;
+  --color-ink:#063820;
+  --color-accent:#be2918;
+  --color-pen:#152d79;
+  --color-rule:#d6c8a9;
+  --color-muted:#465841;
+  --color-accent-ink:#f8ecd0;
+  --color-shadow:rgb(20 30 18 / .22);
+  --color-shadow-soft:rgb(20 30 18 / .12);
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .13 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+
+  --font-display:NLTitle,"Oswald",Impact,"Arial Narrow",sans-serif;
+  --font-label:NLLabel,"Barlow Condensed","Arial Narrow",sans-serif;
+  --font-body:NLBody,system-ui,-apple-system,sans-serif;
+  --font-hand:NLHand,"Bradley Hand","Segoe Print",cursive;
+
+  --text-display:clamp(46px,6.2vw,88px);
+  --text-display-s:clamp(40px,4.4vw,64px);
+  --text-section:clamp(36px,3.8vw,54px);
+  --text-title:clamp(22px,1.8vw,26px);
+  --text-lead:clamp(18px,1.5vw,21px);
+  --text-hand:clamp(26px,2.1vw,32px);
+  --text-md:17px;
+  --text-sm:15px;
+
+  --space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:32px;--space-2xl:48px;--space-3xl:64px;--space-4xl:96px;
+  --section-gap-s:clamp(72px,8.4vw,120px);
+  --section-gap:clamp(88px,10vw,144px);
+  --section-gap-l:clamp(96px,12.2vw,176px);
+
+  --container:1440px;
+  --gutter:clamp(16px,4.4vw,64px);
+  --gap-columns:clamp(16px,2.2vw,32px);
+  --radius:9px;
+  --radius-l:22px;
+  --line:1.5px solid var(--color-ink);
+  --rule-red:2px solid var(--color-accent);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip;background:var(--color-paper);-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;overflow-x:clip;color:var(--color-ink);background:var(--grain),var(--color-paper);font:400 var(--text-md)/1.55 var(--font-body)}
+img{display:block;max-width:100%;height:auto}
+figure{margin:0}
+a{color:inherit}
+h1,h2,h3{margin:0;overflow-wrap:break-word;min-width:0}
+p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+:focus-visible{outline:3px solid var(--color-accent);outline-offset:3px}
+.skip{position:absolute;left:var(--space-md);top:var(--space-md);z-index:10;padding:var(--space-sm) var(--space-md);background:var(--color-ink);color:var(--color-accent-ink);border-radius:var(--radius);font:700 18px/1 var(--font-label);transform:translateY(-200%)}
+.skip:focus-visible{transform:none}
+
+.container{width:100%;max-width:var(--container);margin-inline:auto;padding-inline:var(--gutter)}
+
+/* Kopf: Wortmarke und eine Aktion über der roten Doppellinie */
+.nav{position:relative}
+.nav .container{display:flex;align-items:center;justify-content:space-between;gap:var(--space-md);min-height:72px}
+.mark{font:700 clamp(26px,2.4vw,32px)/1 var(--font-display);text-transform:uppercase;text-decoration:none;transform:skewX(-8deg);display:inline-block;padding-block:var(--space-xs)}
+.dbl{height:9px;border-block:var(--rule-red);margin-inline:var(--gutter)}
+@media (min-width:1568px){.dbl{margin-inline:auto;max-width:calc(var(--container) - 2 * var(--gutter))}}
+
+/* Tasten: grün gedruckt, rot umrandet; alle acht Zustände */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-sm);min-height:52px;padding:0 var(--space-lg);border:2px solid var(--color-ink);border-radius:var(--radius);background:var(--color-ink);color:var(--color-accent-ink);font:700 clamp(22px,1.8vw,26px)/1 var(--font-label);text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform .12s var(--ease),background-color .12s var(--ease)}
+.btn:hover{background:var(--color-pen);border-color:var(--color-pen)}
+.btn:active{transform:translateY(2px)}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.btn.big{min-height:64px;padding:0 var(--space-xl);font-size:clamp(26px,2.1vw,30px)}
+.btn.sm{min-height:44px;padding:0 var(--space-md);font-size:21px}
+.btn.paper{background:var(--color-paper);border-color:var(--color-paper);color:var(--color-ink)}
+.btn.paper:hover{background:var(--color-paper-2);border-color:var(--color-paper-2)}
+.btn.paper:focus-visible{outline-color:var(--color-paper)}
+.btn svg{width:1em;height:1em;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Hero: Stage ---------- */
+.hero .container{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:var(--space-3xl);align-items:center;min-height:calc(100svh - 81px);padding-block:var(--space-2xl) var(--space-3xl)}
+.hero .txt{container-type:inline-size}
+.hero h1{font:700 min(var(--text-display),12cqi)/1.02 var(--font-display);text-transform:uppercase;transform:skewX(-6deg);transform-origin:left bottom}
+.hero h1{padding-right:.2em}
+.hero h1 span{white-space:nowrap}
+.hero .lead{margin-top:var(--space-lg);font-size:var(--text-lead);line-height:1.45;max-width:34ch}
+.hero .acts{margin-top:var(--space-xl);display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-md) var(--space-lg)}
+.hero .note{font-size:var(--text-sm);color:var(--color-muted)}
+.heft{position:relative;justify-self:center;width:min(100%,660px);aspect-ratio:660/600;margin:0}
+.heft .cover{position:absolute;left:0;top:9%;width:60%;height:auto}
+.heft .sheet{position:absolute;right:0;top:0;width:36.5%;border:var(--line);border-radius:var(--radius-l);box-shadow:0 18px 40px var(--color-shadow);transform:rotate(3deg);background:var(--color-paper)}
+.heft .sheet img{border-radius:calc(var(--radius-l) - 2px)}
+
+/* ---------- Abschnitte ---------- */
+.sec{padding-block:var(--section-gap) 0}
+.sec.l{padding-top:var(--section-gap-l)}
+.sec.s{padding-top:var(--section-gap-s)}
+h2{font:700 var(--text-section)/1.04 var(--font-display);text-transform:uppercase;transform:skewX(-6deg);transform-origin:left bottom;padding-right:.3em}
+.sec .lead{margin-top:var(--space-md);font-size:var(--text-lead);line-height:1.45;max-width:46ch}
+.head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--gap-columns);align-items:end;margin-bottom:var(--space-2xl)}
+
+/* Sechs Spalten: der Buchstabe groß, daneben die Spalten als Zeilen eines Spielbogens */
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:var(--gap-columns);align-items:start}
+.letter{position:sticky;top:var(--space-xl);display:grid;place-items:center;aspect-ratio:1;border:3px solid var(--color-ink);border-radius:var(--radius-l);box-shadow:inset 0 0 0 6px var(--color-paper),inset 0 0 0 8px var(--color-ink);font:700 clamp(120px,16vw,240px)/1 var(--font-display);transform:rotate(-4deg);background:var(--color-paper)}
+.letter span{transform:skewX(-6deg)}
+.bogen{border-top:var(--rule-red);border-bottom:var(--rule-red)}
+.bogen li{display:grid;grid-template-columns:64px minmax(0,3fr) minmax(0,5fr) minmax(0,3fr);gap:var(--space-md);align-items:center;min-height:88px;padding-block:var(--space-sm);border-top:1px solid var(--color-rule)}
+.bogen li:first-child{border-top:0}
+.bogen img{width:56px;height:48px;object-fit:contain}
+.bogen b{font:700 var(--text-title)/1.05 var(--font-label)}
+.bogen p{font-size:var(--text-md);line-height:1.4;color:var(--color-muted)}
+.bogen .hand{font:400 var(--text-hand)/1.05 var(--font-hand);color:var(--color-pen);border-left:1.5px solid var(--color-ink);padding-left:var(--space-md)}
+
+/* Modi: Schalter mit drei echten Zuständen */
+.modes{background:var(--color-paper-2);border-block:var(--line);margin-top:var(--section-gap);padding-block:var(--section-gap-s)}
+.modes .head{margin-bottom:var(--space-xl)}
+.tabs{display:flex;flex-wrap:wrap;gap:var(--space-sm);margin-bottom:var(--space-2xl)}
+.tabs button{min-height:52px;padding:0 var(--space-lg);border:2px solid var(--color-accent);border-radius:var(--radius);background:transparent;color:var(--color-ink);font:700 clamp(20px,1.7vw,24px)/1 var(--font-label);cursor:pointer;white-space:nowrap;transition:background-color .12s var(--ease),transform .12s var(--ease)}
+.tabs button:hover{background:var(--color-paper)}
+.tabs button:active{transform:translateY(2px)}
+.tabs button[aria-selected=true]{background:var(--color-ink);border-color:var(--color-ink);color:var(--color-accent-ink)}
+.tabs button:disabled{opacity:.5;cursor:not-allowed}
+.no-js .tabs{display:none}
+.panel{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--space-3xl);align-items:center}
+.no-js .panel+.panel{margin-top:var(--space-3xl)}
+.panel[hidden]{display:none}
+.shot{border:var(--line);border-radius:var(--radius-l);box-shadow:0 14px 34px var(--color-shadow-soft);background:var(--color-paper);overflow:hidden;max-width:380px}
+.panel h3{font:700 var(--text-display-s)/1.04 var(--font-display);text-transform:uppercase;transform:skewX(-6deg);transform-origin:left bottom}
+.facts{margin-top:var(--space-xl);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap-columns);border-top:var(--rule-red);padding-top:var(--space-lg)}
+.facts b{display:block;font:700 var(--text-title)/1.1 var(--font-label);margin-bottom:var(--space-xs)}
+.facts p{color:var(--color-muted);max-width:32ch;font-size:var(--text-lead);line-height:1.45}
+
+/* Wertung: echte Auswertung neben der Punktetafel */
+.wertung{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--space-3xl);align-items:center}
+.wertung .shot{justify-self:center}
+table{width:100%;border-collapse:collapse;margin-top:var(--space-xl);font-variant-numeric:tabular-nums}
+caption{text-align:left;font-size:var(--text-sm);color:var(--color-muted);caption-side:bottom;padding-top:var(--space-md)}
+th,td{text-align:left;padding:var(--space-md) 0;border-top:1px solid var(--color-rule);vertical-align:baseline}
+tr:first-child th,tr:first-child td{border-top:var(--rule-red)}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:var(--rule-red)}
+th{font:700 var(--text-title)/1.15 var(--font-label);padding-right:var(--space-lg)}
+td.pts{text-align:right;font:700 clamp(30px,2.6vw,38px)/1 var(--font-display);white-space:nowrap;padding-left:var(--space-md)}
+
+/* Datenbank: drei echte Zahlen aus dem Build */
+.zahlen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:var(--rule-red)}
+.zahlen div{padding:var(--space-xl) var(--space-lg) var(--space-lg);border-left:1px solid var(--color-rule)}
+.zahlen div:first-child{border-left:0;padding-left:0}
+.zahlen strong{display:block;font:700 var(--text-display-s)/1 var(--font-display);font-variant-numeric:tabular-nums}
+.zahlen span{display:block;margin-top:var(--space-xs);font:700 var(--text-title)/1.1 var(--font-label)}
+.quelle{margin-top:var(--space-md);font-size:var(--text-sm);color:var(--color-muted)}
+
+/* Schluss: grüne Bande mit Spielen, Raumcode und Homescreen */
+.anpfiff{margin-top:var(--section-gap);background:var(--color-ink);color:var(--color-accent-ink);padding-block:var(--section-gap-s)}
+.anpfiff .container{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--space-3xl);align-items:center}
+.anpfiff h2{font:700 var(--text-section)/1.04 var(--font-display);text-transform:uppercase;transform:skewX(-6deg);transform-origin:left bottom;padding-right:.3em}
+.anpfiff .lead{margin-top:var(--space-md);font-size:var(--text-lead);max-width:40ch}
+.anpfiff .acts{margin-top:var(--space-xl)}
+.code{margin-top:var(--space-2xl);display:grid;gap:var(--space-sm);max-width:440px}
+.code label{font:700 var(--text-title)/1.1 var(--font-label)}
+.code .row{display:flex;gap:var(--space-sm)}
+.code input{flex:1;min-height:52px;padding:0 var(--space-md);border:2px solid var(--color-paper);border-radius:var(--radius);background:transparent;color:var(--color-accent-ink);font:700 28px/1 var(--font-display);text-transform:uppercase}
+.code input::placeholder{color:var(--color-rule);opacity:1}
+.code input:focus-visible{outline:3px solid var(--color-paper);outline-offset:2px}
+.code input:disabled{opacity:.5;cursor:not-allowed}
+.code .btn{min-height:52px}
+.home{border:2px solid var(--color-paper);border-radius:var(--radius-l);overflow:hidden;background:var(--color-paper);color:var(--color-ink)}
+.home figcaption{padding:var(--space-lg);font-size:var(--text-md);line-height:1.45}
+.home figcaption b{display:block;font:700 var(--text-title)/1.1 var(--font-label);margin-bottom:var(--space-xs)}
+
+/* Fuß: Kolophon */
+.foot{padding-block:var(--space-3xl)}
+.foot .container{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--gap-columns);align-items:start}
+.foot p{font-size:var(--text-sm);color:var(--color-muted);max-width:62ch}
+.foot p+p{margin-top:var(--space-xs)}
+.foot a{text-underline-offset:3px}
+
+/* ---------- Telefon und Tablet ---------- */
+@media (max-width:60rem){
+  .hero .container{grid-template-columns:minmax(0,1fr);min-height:0;gap:var(--space-xl);padding-block:var(--space-xl) var(--space-lg)}
+  .hero h1{max-width:none}
+  .heft{width:min(100%,520px)}
+  .head{grid-template-columns:minmax(0,1fr);gap:var(--space-sm)}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .letter{position:static;width:132px;font-size:104px;justify-self:start}
+  .panel,.wertung{grid-template-columns:minmax(0,1fr);gap:var(--space-xl)}
+  .panel .shot{max-width:260px}
+  .wertung .shot{order:2;max-width:260px}
+  .anpfiff .container,.foot .container{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:40rem){
+  .bogen li{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"i n h" "i r r";gap:var(--space-2xs) var(--space-sm);min-height:0;padding-block:var(--space-md)}
+  .bogen img{grid-area:i;width:40px;height:36px;align-self:start}
+  .bogen b{grid-area:n}
+  .bogen p{grid-area:r;font-size:var(--text-sm)}
+  .bogen .hand{grid-area:h;font-size:28px}
+  .facts{grid-template-columns:minmax(0,1fr)}
+  .zahlen{grid-template-columns:minmax(0,1fr)}
+  .zahlen div{border-left:0;border-top:1px solid var(--color-rule);padding:var(--space-lg) 0}
+  .zahlen div:first-child{border-top:0}
+  .tabs button{flex:1 1 auto;padding:0 var(--space-md)}
+  .code .row{flex-wrap:wrap}
+  .code .row .btn{flex:1 0 auto}
+}
+
+/* Eine Bewegung: der Bogen rutscht in den Umschlag. Ohne Bewegungswunsch steht alles still. */
+@media (prefers-reduced-motion:no-preference){
+  .heft .sheet{animation:tuck .7s var(--ease) .15s both}
+  @keyframes tuck{from{transform:translate(18px,36px) rotate(7deg);opacity:0}}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .btn,.tabs button{transition:none}
+  .btn:active,.tabs button:active{transform:none}
+}

@@ -2,7 +2,7 @@
 # Erwartet SLF_DEV=1 node test/dev-server.mjs 8790 und einen SLF_WEB=1-Build. Aufruf: python3 test/shots.py [ordner] [breite] [höhe] [zoom]
 import asyncio, sys, json, os
 from playwright.async_api import async_playwright
-URL = os.environ.get('SHOT_URL', 'http://localhost:8790/index.html')  # Dev-Server mit Raum-API (SLF_WEB=1-Build)
+URL = os.environ.get('SHOT_URL', 'http://localhost:8790/spielen.html')  # Dev-Server mit Raum-API (SLF_WEB=1-Build)
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/nl/shots'
 W = int(sys.argv[2]) if len(sys.argv) > 2 else 390
 H = int(sys.argv[3]) if len(sys.argv) > 3 else 844

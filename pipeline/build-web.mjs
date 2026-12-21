@@ -1,4 +1,4 @@
-// Baut das Spiel: dist/index.html (Code) + dist/kurvenheft/ (Grafiken, Schriften) + dist/data.json (Daten, von build-data.mjs)
+// Baut die Startseite dist/index.html (web/landing) und das Spiel: dist/spielen.html (Code) + dist/kurvenheft/ (Grafiken, Schriften) + dist/data.json (Daten, von build-data.mjs)
 import { readFileSync, writeFileSync, mkdirSync, cpSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const read = p => readFileSync(p, 'utf8');
@@ -16,17 +16,30 @@ if (process.env.VERCEL || process.env.SLF_WEB) {
   console.log('Web-Konfiguration:', cfg);
 }
 mkdirSync('dist', { recursive: true });
-writeFileSync('dist/index.html', html);
+writeFileSync('dist/spielen.html', html);
+// Startseite: web/landing/index.html mit echten Datenzahlen, Bilder und Styles nach dist/landing/
+const fmt = n => n.toLocaleString('de-DE');
+let landing = read('web/landing/index.html');
+const dj = existsSync('dist/data.json') ? JSON.parse(read('dist/data.json')) : null;
+if (dj) {
+  const more = existsSync('dist/data-more.json') ? JSON.parse(read('dist/data-more.json')).persons.length : 0;
+  const n = { personen: dj.persons.length + more, vereine: dj.clubs.length, stadien: dj.stadiums.length };
+  landing = landing.replace('{{PERSONEN}}', fmt(n.personen)).replace('{{VEREINE}}', fmt(n.vereine)).replace('{{STADIEN}}', fmt(n.stadien))
+    .replace('{{STAND}}', new Date(dj.meta.generatedAt).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }));
+} else landing = landing.replace(/<!--zahlen-->[\s\S]*?<!--\/zahlen-->/, ''); // ohne Daten keine Zahlen
+if (/\{\{[A-Z]+\}\}/.test(landing)) throw new Error('Platzhalter in web/landing/index.html nicht ersetzt');
+writeFileSync('dist/index.html', landing);
+cpSync('web/landing', 'dist/landing', { recursive: true, filter: s => !s.endsWith('index.html') });
 // Druckmotive und Schriften (samt Lizenzen) mit gleicher relativer Struktur
 cpSync('web/kurvenheft', 'dist/kurvenheft', { recursive: true, filter: s => !s.endsWith('.py') });
 // Homescreen-App: Manifest, Icons, Startbilder und Service Worker
 cpSync('web/pwa', 'dist/pwa', { recursive: true, filter: s => !s.endsWith('.html') && !s.endsWith('.webmanifest') });
 cpSync('web/pwa/manifest.webmanifest', 'dist/manifest.webmanifest');
 const list = dir => readdirSync('dist/' + dir, { recursive: true, withFileTypes: true }).filter(d => d.isFile()).map(d => (d.parentPath || d.path).replace(/^dist\//, '') + '/' + d.name);
-const shell = ['./', 'index.html', 'manifest.webmanifest', ...list('kurvenheft').filter(f => /\.(webp|woff2)$/.test(f)), 'pwa/icon-192.png', 'pwa/icon-512.png', 'pwa/apple-touch-icon.png'];
+const shell = ['./', 'index.html', 'spielen.html', 'manifest.webmanifest', ...list('landing'), ...list('kurvenheft').filter(f => /\.(webp|woff2)$/.test(f)), 'pwa/icon-192.png', 'pwa/icon-512.png', 'pwa/apple-touch-icon.png'];
 const h = createHash('sha256');
 for (const f of shell.slice(1)) h.update(readFileSync('dist/' + f));
 if (existsSync('dist/data.json')) h.update(readFileSync('dist/data.json'));
 const version = h.digest('hex').slice(0, 12);
 writeFileSync('dist/sw.js', read('web/sw.js').replace('__VERSION__', version).replace('__SHELL__', JSON.stringify(shell)));
-console.log(`dist/index.html (${(html.length / 1024).toFixed(0)} KB) + dist/kurvenheft/ + PWA (Version ${version})`);
+console.log(`dist/spielen.html (${(html.length / 1024).toFixed(0)} KB) + Startseite + dist/kurvenheft/ + PWA (Version ${version})`);

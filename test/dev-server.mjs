@@ -19,7 +19,7 @@ createServer(async (req, res) => {
     res.writeHead(out.status, Object.fromEntries(out.headers));
     return res.end(Buffer.from(await out.arrayBuffer()));
   }
-  const file = join('dist', url.pathname === '/' ? 'index.html' : url.pathname);
+  const file = join('dist', url.pathname === '/' ? 'index.html' : url.pathname === '/spielen' ? 'spielen.html' : url.pathname);
   try { const data = await readFile(file); res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream' }); res.end(data); }
   catch { res.writeHead(404); res.end('not found'); }
 }).listen(port, () => console.log('dev server on', port));

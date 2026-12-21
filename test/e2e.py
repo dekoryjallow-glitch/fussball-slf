@@ -2,7 +2,7 @@
 # Prüft eine Partie zu zweit, Übergabe, Auswertung, VAR-Ersatz, Streichen und Rücknahme, Daily und Teilen-Text.
 import asyncio, json, re, sys
 from playwright.async_api import async_playwright
-URL = 'http://localhost:8765/index.html'
+URL = 'http://localhost:8765/spielen.html'
 fails = []
 def check(cond, msg):
     if not cond: fails.append(msg)
