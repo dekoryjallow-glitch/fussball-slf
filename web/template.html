@@ -59,6 +59,7 @@ input.t{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:
     <h2>Daily</h2>
     <p id="dailyInfo">Gleicher Buchstabe für alle, einmal am Tag.</p>
     <button class="btn" id="btnDaily">Heutige Runde</button>
+    <div class="row hidden" id="remindRow" style="align-items:center"><span style="color:var(--muted);font-size:15px">Erinnerung täglich um 18 Uhr</span><button class="btn ghost small" id="btnRemind" style="flex:0 0 auto">Aus</button></div>
   </div>
   <div class="card">
     <h2>Zu mehreren</h2>
@@ -165,6 +166,13 @@ const store = {
   set(k, v) { try { localStorage.setItem('slf.' + k, JSON.stringify(v)); } catch (e) { /* kein Speicher */ } }
 };
 const today = new Date().toLocaleDateString('sv-SE');
+
+// ---------- App (iOS über Capacitor): Haptik, Teilen, Erinnerung. Im Browser/Artifact alles inaktiv. ----------
+const CAP = window.Capacitor?.isNativePlatform?.() ? window.Capacitor : null;
+const plugin = n => { try { return CAP ? (CAP.Plugins?.[n] || CAP.registerPlugin?.(n) || null) : null; } catch (e) { return null; } };
+const Haptics = plugin('Haptics'), ShareP = plugin('Share'), Notif = plugin('LocalNotifications');
+function buzz(kind) { try { kind === 'success' ? Haptics?.notification({ type: 'SUCCESS' }) : Haptics?.impact({ style: kind === 'heavy' ? 'HEAVY' : 'LIGHT' }); } catch (e) { /* egal */ } }
+const CONFIG = window.SLF_CONFIG || {};
 const LABEL = { player: 'Spieler', club: 'Verein', stadium: 'Stadion', coach: 'Trainer', country: 'Land', joker: 'Joker' };
 const HINT = { player: 'Nachname', club: 'ein Namenswort', stadium: 'ein Namenswort', coach: 'Nachname', country: 'mit Nationalteam', joker: '' };
 let D = null, I = null, JOKERS = null, META = null;
@@ -270,7 +278,7 @@ function intro() {
     el.classList.add('roll');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let n = 0; const abc = 'ABCDEFGHIJKLMNOPRSTUVWZ';
-    const iv = setInterval(() => { el.textContent = abc[Math.floor(Math.random() * abc.length)]; if (++n > (reduce ? 0 : 14)) { clearInterval(iv); el.classList.remove('roll'); el.textContent = G.round.letter; } }, 70);
+    const iv = setInterval(() => { el.textContent = abc[Math.floor(Math.random() * abc.length)]; if (++n > (reduce ? 0 : 14)) { clearInterval(iv); el.classList.remove('roll'); el.textContent = G.round.letter; buzz('heavy'); } }, 70);
   } else el.textContent = G.round.letter;
 }
 $('#btnStart').addEventListener('click', startSheet);
@@ -308,7 +316,7 @@ function tick() {
   $('#sBar div').style.width = (left / (G.secs * 1000) * 100) + '%';
   if (left <= 0) finishSheet(0);
 }
-$('#btnStop').addEventListener('click', () => finishSheet(Math.max(0, endAt - Date.now())));
+$('#btnStop').addEventListener('click', () => { buzz(); finishSheet(Math.max(0, endAt - Date.now())); });
 
 function finishSheet(leftMs) {
   stopClock();
@@ -327,7 +335,7 @@ function finishSheet(leftMs) {
   });
   const filled = G.answers[i].every(a => a.status !== 'empty');
   G.tempo[i] = filled ? Math.floor(leftMs / 10000) : 0; // 1 Punkt je 10 Sekunden Restzeit, nur wenn alles ausgefüllt
-  if (G.cur < G.players.length - 1) { G.cur++; handover(); } else showResults();
+  if (G.cur < G.players.length - 1) { G.cur++; handover(); } else { buzz('success'); showResults(); }
 }
 function handover() {
   show('intro');
@@ -394,8 +402,11 @@ function showResults() {
     store.set('daily-' + today, { round: G.round, answers: G.answers, tempo: G.tempo, texts: G.texts });
     const line = R.columns.map((c, k) => { const a = effective(0, k); return a.status === 'ok' || a.status === 'var' ? (S[0].row[k].bonus >= 7 ? '🟪' : '🟩') : '⬜'; }).join('');
     const text = `Stadt Land Fußball · Daily ${new Date().toLocaleDateString('de-DE')}\nBuchstabe ${R.letter} · ${R.joker.label}\n${line} ${S[0].total} Punkte`;
-    $('#rShare').innerHTML = `<p class="lead" style="margin:10px 0 4px">🟪 = seltene Antwort</p><div class="share">${esc(text)}</div><div class="row"><button class="btn ghost" id="btnCopy">Ergebnis kopieren</button></div>`;
-    $('#btnCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(text); $('#btnCopy').textContent = 'Kopiert'; } catch (e) { $('#btnCopy').textContent = 'Kopieren nicht möglich'; } });
+    $('#rShare').innerHTML = `<p class="lead" style="margin:10px 0 4px">🟪 = seltene Antwort</p><div class="share">${esc(text)}</div><div class="row"><button class="btn ghost" id="btnCopy">${ShareP ? 'Ergebnis teilen' : 'Ergebnis kopieren'}</button></div>`;
+    $('#btnCopy').addEventListener('click', async () => {
+      if (ShareP) { try { await ShareP.share({ title: 'Stadt Land Fußball', text }); } catch (e) { /* abgebrochen */ } return; }
+      try { await navigator.clipboard.writeText(text); $('#btnCopy').textContent = 'Kopiert'; } catch (e) { $('#btnCopy').textContent = 'Kopieren nicht möglich'; }
+    });
   } else $('#rShare').innerHTML = '';
 }
 
@@ -411,6 +422,7 @@ async function runVar(i, k) {
     $('#vYes').addEventListener('click', () => setVar(i, k, true, 'von der Runde bestätigt'));
     $('#vNo').addEventListener('click', () => setVar(i, k, false, 'von der Runde abgelehnt'));
   };
+  if (!sample && CONFIG.varUrl) return varBackend(i, k, txt, col, manual);
   if (!sample) return manual();
   layer(`<div class="ov"><div class="dlg"><h3>VAR prüft…</h3><p>„${esc(txt)}“ als ${esc(colLabel(col, R))} mit ${esc(R.letter)}</p></div></div>`);
   const rule = { player: 'ein Fußballspieler (aktiv oder ehemalig), dessen Nachname oder Künstlername mit dem Buchstaben beginnt',
@@ -430,6 +442,21 @@ Antworte nur mit JSON: {"valid": true|false, "recognized": "korrekter vollständ
   } catch (e) {
     manual();
   }
+}
+// In der App: eigener VAR-Server (Supabase-Funktion), der Schlüssel liegt nur dort
+async function varBackend(i, k, txt, col, manual) {
+  const R = G.round;
+  layer(`<div class="ov"><div class="dlg"><h3>VAR prüft…</h3><p>„${esc(txt)}“ als ${esc(colLabel(col, R))} mit ${esc(R.letter)}</p></div></div>`);
+  try {
+    const res = await fetch(CONFIG.varUrl, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...(CONFIG.varKey ? { Authorization: 'Bearer ' + CONFIG.varKey, apikey: CONFIG.varKey } : {}) },
+      body: JSON.stringify({ letter: R.letter, column: col, joker: col === 'joker' ? R.joker.label : '', answer: txt.slice(0, 80) }),
+      signal: AbortSignal.timeout(25000)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const out = await res.json();
+    setVar(i, k, !!out.valid, String(out.reason || '').slice(0, 160), String(out.recognized || '').slice(0, 80));
+  } catch (e) { manual(); }
 }
 function setVar(i, k, valid, reason, name) {
   closeLayer();
@@ -453,10 +480,30 @@ function openRules() {
 load().then(() => {
   drawNames();
   $('#dataBadge').textContent = badgeText();
+  if (Notif) setupReminder();
   const done = store.get('daily-' + today, null);
   $('#dailyInfo').textContent = done ? 'Heute schon gespielt. Tippe, um dein Ergebnis zu sehen.' : 'Gleicher Buchstabe für alle, einmal am Tag.';
   show('home');
 }).catch(e => { $('#loadMsg').textContent = 'Daten konnten nicht geladen werden (' + e.message + ').'; });
+async function setupReminder() {
+  $('#remindRow').classList.remove('hidden');
+  const btn = $('#btnRemind');
+  const draw = () => { btn.textContent = store.get('remind', false) ? 'An' : 'Aus'; btn.classList.toggle('ghost', !store.get('remind', false)); };
+  draw();
+  btn.addEventListener('click', async () => {
+    try {
+      if (store.get('remind', false)) {
+        await Notif.cancel({ notifications: [{ id: 1 }] }); store.set('remind', false);
+      } else {
+        const p = await Notif.requestPermissions();
+        if (p.display !== 'granted') return toast('Mitteilungen sind in den iOS-Einstellungen aus.');
+        await Notif.schedule({ notifications: [{ id: 1, title: 'Stadt Land Fußball', body: 'Der neue Buchstabe ist da. Schaffst du heute alle sechs?', schedule: { on: { hour: 18, minute: 0 }, allowWhileIdle: true } }] });
+        store.set('remind', true);
+      }
+    } catch (e) { toast('Erinnerung konnte nicht gesetzt werden.'); }
+    draw();
+  });
+}
 window.__slf = { get G() { return G; }, get I() { return I; }, get D() { return D; } };
 }
 </script>

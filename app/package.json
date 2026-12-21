@@ -1,0 +1,25 @@
+{
+  "name": "stadt-land-fussball-app",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-www.mjs",
+    "sync": "npm run build && npx cap sync ios",
+    "open": "npx cap open ios",
+    "assets": "npx @capacitor/assets generate --ios --iconBackgroundColor '#0f9a4b' --splashBackgroundColor '#ffffff' --splashBackgroundColorDark '#1c2a23'"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.7.1",
+    "@capacitor/haptics": "8.0.2",
+    "@capacitor/ios": "8.7.1",
+    "@capacitor/local-notifications": "8.3.2",
+    "@capacitor/share": "8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "8.7.1",
+    "@fontsource/caveat": "5.3.1",
+    "@fontsource/inter": "5.3.2"
+  }
+}

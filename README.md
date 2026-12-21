@@ -32,3 +32,7 @@ node --test test/core.test.mjs
 ## Stand der Daten (21.12.2026)
 
 220.694 Spieler und Trainer (davon 34.695 Trainer), 17.597 Vereine, 5.734 Stadien, 239 Fußballnationen.
+
+## iOS-App
+
+Siehe [`app/README.md`](app/README.md): Capacitor-Projekt für Xcode 26, Schritt für Schritt bis TestFlight.
