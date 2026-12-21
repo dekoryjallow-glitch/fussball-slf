@@ -36,3 +36,10 @@ node --test test/core.test.mjs
 ## iOS-App
 
 Siehe [`app/README.md`](app/README.md): Capacitor-Projekt für Xcode 26, Schritt für Schritt bis TestFlight.
+
+## Web-Version und Online-Modus (Vercel)
+
+- Live: https://stadt-land-fussball.vercel.app (baut bei jedem Push auf `main` neu)
+- `api/room.js`: Online-Räume mit 4-stelligem Code. Geräte schicken Ereignisse per POST und holen neue etwa jede Sekunde per GET. Speicher: Upstash Redis aus dem Vercel Marketplace (`KV_REST_API_URL`, `KV_REST_API_TOKEN`). Räume verfallen nach 6 Stunden.
+- `api/var.js`: VAR über das Vercel AI Gateway (Modell `VAR_MODEL`, Standard `anthropic/claude-haiku-5.5`).
+- Lokal testen: `SLF_WEB=1 node pipeline/build-web.mjs && SLF_DEV=1 node test/dev-server.mjs 8790`, dann `python3 test/e2e-online.py`.

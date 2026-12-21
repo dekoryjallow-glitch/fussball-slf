@@ -59,18 +59,9 @@ npm run sync
 
 In Xcode unter **General › Identity › Build** die Zahl um 1 erhöhen, dann wieder **Product › Archive**. TestFlight-Builds laufen nach 90 Tagen ab.
 
-## VAR in der App (optional)
+## Online-Modus und VAR
 
-Im Artifact prüft Claude unbekannte Antworten. In der App übernimmt das eine Supabase-Funktion mit OpenRouter (`supabase/functions/var`). Ohne sie entscheidet bei unbekannten Antworten die Runde.
-
-```bash
-# im Repo-Ordner, Supabase-CLI installiert und eingeloggt
-supabase link --project-ref <dein-projekt>
-supabase functions deploy var
-supabase secrets set OPENROUTER_API_KEY=<dein-key> OPENROUTER_MODEL=<Modell von openrouter.ai/models, mit :online für Websuche>
-```
-
-Dann `app/slf.config.example.json` nach `app/slf.config.json` kopieren, URL und Anon-Key eintragen, `npm run sync`. Der OpenRouter-Key bleibt dabei nur in Supabase.
+Beides läuft über die Web-Version auf Vercel (`https://stadt-land-fussball.vercel.app`), eingetragen in `app/slf.config.json`. Die App spricht deren `/api/room` (Räume) und `/api/var` (VAR über das Vercel AI Gateway) an. Freunde ohne App spielen einfach im Browser mit, auch gegen die App.
 
 ## Icon und Splash ändern
 
