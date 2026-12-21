@@ -35,6 +35,12 @@ jobs:
           YEARS: ${{ github.event.inputs.years }}
           MIN_SITELINKS: ${{ github.event.inputs.min_sitelinks || '2' }}
         run: node pipeline/fetch.mjs
+      - name: Daten als Download sichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: spielerdaten
+          path: data/
+          retention-days: 7
       - name: Daten committen
         run: |
           git config user.name "wikidata-bot"
@@ -42,4 +48,6 @@ jobs:
           git add data/players.json data/meta.json
           if git diff --cached --quiet; then echo "Keine Änderungen"; exit 0; fi
           git commit -m "Spielerdaten aktualisiert ($(date -u +%F))"
-          git push
+          # Falls während des Laufs Code gepusht wurde: erst nachziehen, dann pushen
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && exit 0; sleep 10; done
+          exit 1
