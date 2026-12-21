@@ -32,7 +32,7 @@ Bewusste Abweichungen von den Bildern:
 
 * **Auswertung:** Unter der Tafel stehen „Gesamt“ und Tempo, darunter die Personenwahl („Bogen: Deko | Sam“) und der Schalter „Streichen“. Die rote Karte und „doch gelten lassen“ erscheinen erst nach dem Schalter, damit der eigene Bogen so ruhig bleibt wie in der Vorlage. „VAR“ steht immer direkt an unbekannten Antworten. Die Schlagzeile passt ihre Größe dem Ergebnis an („Auswärtssieg!“ ist länger als „Heimsieg!“).
 * **Kabine:** Die Tribüne ist etwas niedriger als im Bild, damit „Anpfiff!“ bei 844 px ohne Scrollen sichtbar bleibt. Ohne zweite Person ist „Anpfiff!“ gestrichelt und deaktiviert.
-* **Spielbogen:** Unter der Antwort steht klein „erkannt: …“. Der Hinweis liegt in reserviertem Platz und verschiebt weder Cursor noch Zeile. Am gemeinsamen Handy steht der Name im Kopf („Deko · Runde 1“).
+* **Spielbogen:** Am gemeinsamen Handy steht der Name im Kopf („Deko · Runde 1“). Beim Schreiben gibt es keine Rückmeldung, was erkannt wurde (Update 2).
 * **Start:** Die Datenzeile (`#dataBadge`) liegt unter dem Raumcode-Knopf und ist erst beim Scrollen sichtbar.
 * Die Motive stammen aus den 1254-px-Referenzbildern. Auf 3×-Displays wirken sie etwas weich. Mit hochaufgelösten Originalen einfach `extract-art.py` neu laufen lassen.
 
@@ -61,6 +61,21 @@ python3 -m http.server 8765 --directory dist        # lokale Modi
 # oder mit Online-Räumen:
 SLF_WEB=1 node pipeline/build-web.mjs && SLF_DEV=1 node test/dev-server.mjs 8790
 ```
+
+## Update 2: strengere Prüfung und Homescreen-App
+
+* **Kein „erkannt“ mehr beim Schreiben.** Der Bogen verrät nicht, ob oder als was eine Eingabe erkannt wird.
+* **Strengere Antwortprüfung** (`src/slf.js`, `score` und `judgeIn`): keine Wortanfänge mehr („Mü“, „Mes“, „Deutsch“), Personen nur über den Nachnamen oder Vor- und Nachnamen, Stadien nur mit allen unterscheidenden Namenswörtern und nie nur über einen Ort („München“, „Hamburg“, „Dortmund“ zählen nicht als Stadion), ein Vereinswort, das mehrere Vereine tragen, nur für den klar bekanntesten („München“ → Bayern, „Madrid“ → nichts), Tippfehler nur ein Zeichen ab sechs Buchstaben, kurze Eingaben nie für unbekannte Einträge. Zufallssilben, die gelten: Spieler 35 % → 10 %, Vereine 32 % → 4 %, Stadien 22 % → 1 %, Trainer 25 % → 3 %, Länder 2,5 % → 0 %. Die 400 bekanntesten Einträge je Spalte gelten mit vollem Namen weiterhin zu 100 %. Abgesichert in `test/judge.test.mjs`.
+* **Homescreen-App (PWA):** Manifest, Icon (auch maskierbar), iOS-Startbilder für elf iPhone-Größen, Service Worker mit Offline-Cache (Seite, Motive, Schriften, Spieldaten), Installationshilfe in den Einstellungen und ein einmaliger Hinweis in Safari. Natives Verhalten: kein Gummiband-Scrollen, kein Doppeltipp-Zoom, keine Textauswahl auf Knöpfen, Druckzustand auf allen Tasten. Tastaturerkennung funktioniert in Safari, als Homescreen-App und in der iOS-App.
+* **iOS-App:** helles Erscheinungsbild fest (`UIUserInterfaceStyle Light`), Papierfarbe als Hintergrund, die Homescreen-Teile werden aus dem App-Bundle entfernt. Icon und Name der App sind unverändert; `python3 web/kurvenheft/make-icons.py --app` und danach `npm run assets` im Ordner `app` setzt das NO-LOOK-Icon.
+
+| Prüfung (Update 2) | Ergebnis |
+| --- | --- |
+| `node --test test/*.test.mjs` | bestanden (9/9, davon 3 mit echten Daten) |
+| `test/e2e.py`, `test/e2e-online.py` | bestanden, zusätzlich: Bogen zeigt beim Schreiben keinen Erkennungshinweis |
+| `test/checks.py` auf `dist/` | bestanden, zusätzlich: Manifest und Icons, Service Worker aktiv mit 29 Dateien im Cache, Neustart und Spiel ohne Netz |
+| `test/checks.py` auf `app/www` | bestanden |
+| Homescreen-App auf einem echten iPhone | nicht ausgeführt |
 
 ## Offene Punkte
 

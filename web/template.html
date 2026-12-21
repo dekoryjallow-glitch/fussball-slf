@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#f8ecd0">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NO LOOK">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="pwa/icon-192.png">
+<link rel="apple-touch-icon" href="pwa/apple-touch-icon.png">
+<!--__STARTUP__-->
 <title>NO LOOK</title>
 <meta name="claude:search" content="NO LOOK: Stadt-Land-Fluss mit Fußball im Stil eines Fußballhefts der 70er. Ein Buchstabe wird gezogen, dazu nennt man einen Spieler, Verein, Stadion, Trainer, ein Land und eine Joker-Antwort. Die Antworten werden gegen eine große Fußball-Datenbank geprüft, seltene Antworten bringen Bonuspunkte. Solo, Daily, an einem Handy oder online mit Raumcode.">
 <link rel="preload" href="kurvenheft/fonts/Oswald_700Bold.woff2" as="font" type="font/woff2" crossorigin>
@@ -27,7 +37,20 @@
 }
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--desk);-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}
-body{margin:0;color:var(--press);font:400 16px/1.4 var(--body);background:var(--desk);overflow-x:clip;min-height:100svh}
+body{margin:0;color:var(--press);font:400 16px/1.4 var(--body);background:var(--desk);overflow-x:clip;min-height:100svh;overscroll-behavior-y:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+input,.sharebox,.dlg p{-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none}
+button{-webkit-user-select:none;user-select:none}
+.btn,.tile,.codebtn,.seg button,.who button,.mini,.ib,.prof,.avpick button{transition:transform .08s ease-out,filter .08s ease-out}
+.btn:not(:disabled):active,.tile:active,.codebtn:active,.seg button:active,.who button:active,.prof:active{transform:scale(.975);filter:brightness(.93)}
+.ib:active,.mini:active{transform:scale(.9)}
+@media (hover:hover){.btn:not(:disabled):hover,.tile:hover,.codebtn:hover{filter:brightness(1.06)}}
+.installbar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:25;max-width:480px;margin:0 auto;display:flex;align-items:center;gap:10px;
+  background:var(--grain),var(--paper);border:var(--line);border-radius:14px;padding:8px 8px 8px 10px;box-shadow:0 8px 24px rgb(20 30 18 / .22);animation:up .22s ease-out}
+.installbar img{width:42px;height:42px;border-radius:10px;flex:none}
+.installbar b{flex:1;font:700 18px/1.15 var(--label)}
+.installbar .btn{width:auto;min-height:44px;font-size:19px;padding:0 14px}
 button,input{font:inherit;color:inherit;margin:0}
 button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -64,7 +87,6 @@ img{display:block;max-width:100%}
 .btn.hero{min-height:92px;font-size:clamp(38px,14vw,56px);gap:18px;letter-spacing:-.005em}
 .btn.hero img{height:72px;width:auto;margin-block:-10px;margin-left:-6px}
 .btn:disabled{background:transparent;color:var(--muted);border:2px dashed currentColor;cursor:default}
-.btn:not(:disabled):active{transform:translateY(1px)}
 .btn .ico{font-size:.95em}
 .redbox{border-color:var(--red)!important}
 .stack{display:grid;gap:12px}
@@ -198,14 +220,13 @@ input.t:focus{outline:0;box-shadow:inset 0 0 0 2px var(--red)}
 #sForm label img{width:56px;height:50px;object-fit:contain}
 #sForm label b{font:700 clamp(19px,6.2vw,24px)/1.05 var(--label);overflow-wrap:anywhere}
 #sForm label small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font:italic 400 13.5px/1.15 var(--body);color:var(--press);margin-top:2px;overflow-wrap:break-word;hyphens:auto}
-#sForm .slot{position:relative;display:flex;align-items:center;padding:4px 2px 13px 8px}
+#sForm .slot{position:relative;display:flex;align-items:center;padding:5px 2px 5px 8px}
 #sForm input{width:100%;min-height:52px;padding:2px 8px 0;font:400 clamp(30px,10vw,40px)/1.15 var(--hand);color:var(--pen);caret-color:var(--pen);
   background:linear-gradient(var(--faint),var(--faint)) 8px calc(100% - 4px)/calc(100% - 16px) 1px no-repeat;border:2px solid transparent;border-radius:7px}
 #sForm input::placeholder{color:#b9aa86;font-size:.7em}
 #sForm input:not(:focus)::placeholder{color:transparent}
 #sForm input:focus{outline:0;border-color:var(--red);background:transparent}
-#sForm .rec{position:absolute;left:16px;right:4px;bottom:0;font:400 11.5px/1.2 var(--body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
-#sForm .rec.unknown{color:var(--red)}
+#sForm .rec{display:none}
 #btnStop{margin-top:16px;min-height:104px}
 #btnStop img{height:96px;margin-block:-14px}
 #sheet .btn.hero{position:relative}
@@ -506,6 +527,7 @@ dialog::backdrop{background:rgb(20 30 18 / .45)}
     <label class="fieldset"><span>Dein Name</span><input class="t" id="profName" maxlength="14" placeholder="Name" autocomplete="nickname" enterkeyhint="done"></label>
     <div class="fieldset"><span id="avLbl">Dein Bild</span><div class="avpick" role="group" aria-labelledby="avLbl"><button data-av="1" aria-label="Bild 1"><img src="kurvenheft/art/av1.webp" alt=""></button><button data-av="2" aria-label="Bild 2"><img src="kurvenheft/art/av2.webp" alt=""></button></div></div>
     <div class="optrow hidden" id="remindRow"><b>Daily-Erinnerung um 18 Uhr</b><button class="btn ghost" id="btnRemind" style="width:auto;min-height:44px;padding:0 16px">Aus</button></div>
+    <div class="optrow hidden" id="installRow"><b>Als App auf den Home-Bildschirm</b><button class="btn ghost" id="btnInstall" style="width:auto;min-height:44px;padding:0 16px">So geht’s</button></div>
     <div class="optrow"><b>Spielregeln</b><button class="btn ghost" id="btnRules" style="width:auto;min-height:44px;padding:0 16px">Lesen</button></div>
     <p class="hint" id="setBadge"></p>
   </div>
@@ -760,8 +782,8 @@ function startSheet() {
     <label for="f${i}">${icon(c)}<span><b>${esc(LABEL[c])}</b>${c === 'joker' ? `<small>${esc(cap(R.joker.label))}</small>` : ''}</span></label>
     <div class="slot"><input id="f${i}" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="${i < R.columns.length - 1 ? 'next' : 'done'}" placeholder="${esc(c === 'joker' ? 'mit ' + R.letter : HINT[c])}" aria-describedby="r${i}"><div class="rec" id="r${i}" aria-live="off"></div></div></div>`).join('');
   R.columns.forEach((c, i) => {
-    const inp = $('#f' + i); let deb;
-    inp.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => recognise(i), 350); drawProg(); });
+    const inp = $('#f' + i);
+    inp.addEventListener('input', drawProg);
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const nx = $('#f' + (i + 1)); nx ? nx.focus() : inp.blur(); } });
   });
   drawProg();
@@ -785,15 +807,6 @@ function drawProg() {
   const n = G.round.columns.length, f = G.round.columns.filter((_, i) => ($('#f' + i)?.value || '').trim()).length;
   $('#sProg').textContent = `${f}/${n}`; $('#sProg').setAttribute('aria-label', `${f} von ${n} Feldern ausgefüllt`);
 }
-function recognise(i) {
-  if (!$('#f' + i) || !G?.round) return; // Bogen schon abgegeben
-  const txt = $('#f' + i).value.trim(), r = $('#r' + i);
-  if (txt.length < 2) { r.textContent = ''; r.className = 'rec'; return; }
-  const j = judge(I, D, G.round, i, txt, IEXT);
-  // Nur zeigen, was erkannt wurde, nicht ob es gilt
-  r.className = 'rec' + (j.status === 'unknown' ? ' unknown' : '');
-  r.textContent = j.status === 'unknown' ? 'nicht in der Datenbank, VAR prüft am Ende' : `erkannt: ${j.name}`;
-}
 function tick() {
   const left = Math.max(0, endAt - Date.now());
   drawClock(Math.ceil(left / 1000));
@@ -809,8 +822,11 @@ $('#btnStop').addEventListener('click', () => {
 // Bildschirmtastatur: Kopf verkleinern, Buchstabe und Zeit bleiben sichtbar
 if (window.visualViewport) {
   const vv = window.visualViewport;
+  let full = Math.max(innerHeight, vv.height);
+  addEventListener('orientationchange', () => setTimeout(() => { full = Math.max(innerHeight, vv.height); }, 400));
   const kb = () => {
-    const open = innerHeight - vv.height > 140 && !$('#sheet').classList.contains('hidden');
+    if (!document.activeElement?.matches?.('input')) full = Math.max(full, vv.height, innerHeight);
+    const open = full - vv.height > 140 && !$('#sheet').classList.contains('hidden');
     if (document.body.classList.contains('kb') !== open) { document.body.classList.toggle('kb', open); fitLetter(); }
   };
   vv.addEventListener('resize', kb);
@@ -1312,6 +1328,8 @@ load().then(() => {
   show('home');
   drawDailyInfo();
   initOnline();
+  drawInstall();
+  setTimeout(maybeInstallBar, 2500);
 }).catch(e => { $('#loadMsg').textContent = 'Daten konnten nicht geladen werden (' + e.message + '). Prüfe die Verbindung und lade neu.'; });
 async function setupReminder() {
   $('#remindRow').classList.remove('hidden');
@@ -1332,6 +1350,38 @@ async function setupReminder() {
     draw();
   });
 }
+// ---------- Homescreen-App (PWA) ----------
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+document.documentElement.classList.toggle('standalone', standalone);
+const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; drawInstall(); });
+addEventListener('appinstalled', () => { installEvt = null; store.set('installHint', 'done'); drawInstall(); });
+function canInstall() { return !CAP && !standalone && (installEvt || iOS); }
+function drawInstall() { $('#installRow').classList.toggle('hidden', !canInstall()); $('#btnInstall').textContent = installEvt ? 'Installieren' : 'So geht’s'; }
+async function install() {
+  $('.installbar')?.remove();
+  if (installEvt) { installEvt.prompt(); const r = await installEvt.userChoice.catch(() => null); if (r?.outcome === 'accepted') store.set('installHint', 'done'); installEvt = null; return drawInstall(); }
+  layer(`<h3>Als App speichern</h3>
+    <p>So startet NO LOOK wie eine App: Vollbild, eigenes Icon, sofort da und auch ohne Netz spielbar (außer Online-Räume).</p>
+    <h4>iPhone und iPad (Safari)</h4><p>1. Unten auf das Teilen-Symbol tippen (Quadrat mit Pfeil nach oben).<br>2. „Zum Home-Bildschirm“ wählen.<br>3. Oben rechts „Hinzufügen“.</p>
+    <h4>Android (Chrome)</h4><p>Menü ⋮ oben rechts, dann „App installieren“ oder „Zum Startbildschirm hinzufügen“.</p>
+    <button class="btn" id="iOk">Alles klar</button>`);
+  $('#iOk').addEventListener('click', closeLayer);
+}
+$('#btnInstall').addEventListener('click', install);
+function maybeInstallBar() {
+  if (!canInstall() || store.get('installHint', '') || !$('#home') || $('#home').classList.contains('hidden')) return;
+  const bar = document.createElement('div'); bar.className = 'installbar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Als App speichern');
+  bar.innerHTML = `<img src="pwa/icon-192.png" alt=""><b>NO LOOK als App auf den Home-Bildschirm</b><button class="btn" id="ibYes">Zeigen</button><button class="ib" id="ibNo" aria-label="Nicht mehr anzeigen"><svg class="ico"><use href="#i-x"/></svg></button>`;
+  document.body.appendChild(bar);
+  store.set('installHint', 'shown');
+  $('#ibYes').addEventListener('click', install);
+  $('#ibNo').addEventListener('click', () => bar.remove());
+}
+const swOn = 'serviceWorker' in navigator && !CAP && (location.protocol === 'https:' || new URLSearchParams(location.search).has('sw'));
+if (swOn) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
 window.__slf = { get G() { return G; }, get I() { return I; }, get D() { return D; } };
 }
 </script>

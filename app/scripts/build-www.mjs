@@ -21,6 +21,8 @@ for (const f of ['data.json', 'data-more.json']) copyFileSync(join(root, 'dist',
 cpSync(join(root, 'dist', 'kurvenheft'), join(www, 'kurvenheft'), { recursive: true });
 
 let html = readFileSync(join(root, 'dist/index.html'), 'utf8');
+// Homescreen-Teile (Manifest, Icons, Startbilder, Service Worker) braucht die native App nicht
+html = html.replace(/<link rel="(manifest|icon|apple-touch-icon|apple-touch-startup-image)"[^>]*>\n?/g, '');
 // Die App lädt nichts aus dem Netz außer Raum-API und VAR: keine externen Schriften oder Bilder
 if (/https?:\/\/fonts\.(googleapis|gstatic)\.com/.test(html)) throw new Error('Externe Schriften in index.html');
 for (const m of html.matchAll(/(?:src|href)="(kurvenheft\/[^"]+)"/g)) if (!existsSync(join(www, m[1]))) throw new Error('Ressource fehlt in app/www: ' + m[1]);

@@ -112,6 +112,31 @@ async def main():
         imgs = await pg.evaluate("() => [...document.images].filter(i => i.complete && i.naturalWidth === 0 && i.getAttribute('src')).map(i => i.src)")
         check(not imgs and not blocked, f'Fehlende oder externe Ressourcen: {imgs} {blocked}')
         await ctx.close()
+        # 8) Homescreen-App: Manifest, Service Worker, Neustart ohne Netz
+        ctx = await b.new_context(viewport={'width': 390, 'height': 844})
+        pg = await ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        base = URL.rsplit('/', 1)[0] + '/'
+        mres = await pg.request.get(base + 'manifest.webmanifest')
+        if not mres.ok:  # App-Bundle (app/www) hat keinen Homescreen-Teil
+            notes['pwa'] = 'nicht im Bundle'; await ctx.close(); await b.close(); print(json.dumps({'notes': notes, 'fails': fails}, ensure_ascii=False, indent=1)); sys.exit(1 if fails else 0)
+        man = await mres.json()
+        notes['manifest'] = [man.get('name'), man.get('display'), [i['sizes'] + ':' + i.get('purpose', '') for i in man.get('icons', [])]]
+        check(man.get('display') == 'standalone' and len(man.get('icons', [])) >= 3, 'Manifest unvollständig')
+        for i in man.get('icons', []):
+            r = await pg.request.get(base + i['src']); check(r.ok, 'Icon fehlt: ' + i['src'])
+        await pg.goto(URL + '?sw=1'); await pg.wait_for_selector('#home:not(.hidden)', timeout=60000)
+        ready = await pg.evaluate("() => navigator.serviceWorker.ready.then(r => !!r.active)")
+        await pg.wait_for_timeout(2500)
+        cached = await pg.evaluate("async () => { const k = (await caches.keys()).find(x => x.startsWith('nolook-')); return k ? (await (await caches.open(k)).keys()).length : 0 }")
+        notes['swCachedFiles'] = cached
+        check(ready and cached > 20, f'Service Worker nicht aktiv oder Cache leer ({cached})')
+        await ctx.set_offline(True)
+        await pg.reload(); await pg.wait_for_selector('#home:not(.hidden)', timeout=30000)
+        await pg.click('#btnSolo'); await pg.click('#btnStart'); await pg.wait_for_selector('#sheet:not(.hidden)')
+        notes['offlineStart'] = True
+        check(not errs, f'Seitenfehler offline {errs}')
+        await ctx.close()
         await b.close()
     print(json.dumps({'notes': notes, 'fails': fails}, ensure_ascii=False, indent=1))
     sys.exit(1 if fails else 0)

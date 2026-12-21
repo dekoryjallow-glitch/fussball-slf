@@ -41,7 +41,7 @@ async def main():
         for i, s in enumerate(sols):
             if s: await pg.fill(f'#f{i}', s[0] if i != 2 else 'Xyzzy Arena')
         await pg.wait_for_timeout(500)
-        out['rec0'] = await pg.inner_text('#r0')
+        check('erkannt' not in await pg.inner_text('#sheet') and not await pg.evaluate("() => document.querySelector('#r0').textContent"), 'Spielbogen verrät beim Schreiben, was erkannt wurde')
         out['prog'] = await pg.inner_text('#sProg')
         check(out['prog'] == f"{sum(1 for i, s in enumerate(sols) if s or i == 2)}/6", 'Fortschritt zählt nicht die ausgefüllten Felder: ' + out['prog'])
         # Enter wechselt das Feld

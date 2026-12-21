@@ -1,0 +1,19 @@
+{
+  "name": "NO LOOK",
+  "short_name": "NO LOOK",
+  "description": "Stadt-Land-Fluss mit Fußball: Spieler, Verein, Stadion, Trainer, Land und Joker. Solo, Daily, an einem Handy oder online mit Raumcode.",
+  "lang": "de",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8ecd0",
+  "theme_color": "#f8ecd0",
+  "categories": ["games", "sports"],
+  "icons": [
+    { "src": "pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "pwa/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
