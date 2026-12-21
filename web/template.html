@@ -70,8 +70,41 @@ input.t{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:
     <div class="seg" id="timeSeg"><button data-s="60">60 s</button><button data-s="90" class="on">90 s</button><button data-s="150">150 s</button></div>
     <button class="btn" id="btnPlay" style="margin-top:8px">Anpfiff</button>
   </div>
+  <div class="card hidden" id="onlineCard">
+    <h2>Online</h2>
+    <p>Jeder auf seinem eigenen Handy, gleichzeitig. Wer zuerst „Abpfiff!“ ruft, gibt den anderen noch 10 Sekunden.</p>
+    <input class="t" id="onName" maxlength="14" placeholder="Dein Name" aria-label="Dein Name">
+    <div class="row"><button class="btn" id="btnCreate">Raum erstellen</button></div>
+    <div class="row" style="align-items:stretch"><input class="t" id="onCode" maxlength="4" placeholder="CODE" aria-label="Raumcode" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:4px;text-align:center;font-weight:700"><button class="btn ghost" id="btnJoin">Beitreten</button></div>
+  </div>
+  <p class="center hidden" id="onlineHint" style="color:var(--muted);font-size:14px"></p>
   <div class="links"><button id="btnRules">Regeln</button></div>
   <div class="center"><span class="badge" id="dataBadge"></span></div>
+</section>
+
+<!-- Online: Lobby und Warten -->
+<style>
+.code{font:700 64px/1 var(--hand);letter-spacing:10px;text-align:center;margin:6px 0}
+.plist{list-style:none;padding:0;margin:10px 0}
+.plist li{display:flex;justify-content:space-between;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:6px;background:var(--card)}
+.plist small{color:var(--muted)}
+</style>
+<section id="lobby" class="hidden">
+  <p class="lead center" style="margin:16px 0 0">Raumcode</p>
+  <div class="code" id="lCode"></div>
+  <div class="row"><button class="btn ghost" id="btnShareRoom">Einladung teilen</button></div>
+  <ul class="plist" id="lPlayers"></ul>
+  <div id="lHost">
+    <p style="margin:4px 0;color:var(--muted)">Zeit pro Runde</p>
+    <div class="seg" id="lTimeSeg"><button data-s="60">60 s</button><button data-s="90" class="on">90 s</button><button data-s="150">150 s</button></div>
+  </div>
+  <p class="center" id="lStatus" style="color:var(--muted)"></p>
+  <div class="row"><button class="btn ghost" id="btnLeave">Verlassen</button><button class="btn" id="btnKick">Anpfiff</button></div>
+</section>
+<section id="wait" class="hidden center">
+  <h2 style="margin-top:30px">Abgegeben</h2>
+  <p class="lead" id="wStatus">Warte auf die anderen…</p>
+  <ul class="plist" id="wPlayers" style="text-align:left"></ul>
 </section>
 
 <!-- Buchstabe / Übergabe -->
@@ -177,7 +210,7 @@ const LABEL = { player: 'Spieler', club: 'Verein', stadium: 'Stadion', coach: 'T
 const HINT = { player: 'Nachname', club: 'ein Namenswort', stadium: 'ein Namenswort', coach: 'Nachname', country: 'mit Nationalteam', joker: '' };
 let D = null, I = null, JOKERS = null, META = null;
 
-function show(id) { for (const s of ['loading', 'home', 'intro', 'sheet', 'results']) $('#' + s).classList.toggle('hidden', s !== id); scrollTo(0, 0); }
+function show(id) { for (const s of ['loading', 'home', 'intro', 'sheet', 'results', 'lobby', 'wait']) $('#' + s).classList.toggle('hidden', s !== id); scrollTo(0, 0); }
 function layer(h) { $('#layer').innerHTML = h; }
 function closeLayer() { $('#layer').innerHTML = ''; }
 let tt;
@@ -250,8 +283,7 @@ $('#btnDaily').addEventListener('click', () => {
   newRound(mulberry32(hashString('slf-' + today)));
 });
 $('#btnRules').addEventListener('click', openRules);
-$('#btnHome').addEventListener('click', () => { stopClock(); show('home'); });
-$('#btnNext').addEventListener('click', () => newRound());
+$('#btnHome').addEventListener('click', () => { stopClock(); if (G?.mode === 'online') return leaveRoom(); show('home'); });
 
 // ---------- Ablauf ----------
 let G = null;
@@ -270,6 +302,8 @@ function colLabel(c, round) { return c === 'joker' ? `Joker: ${round.joker.label
 
 function intro() {
   show('intro');
+  $('#btnStart').classList.toggle('hidden', G.mode === 'online');
+  if (G.mode === 'online') setTimeout(() => { if (G && G.mode === 'online' && !$('#intro').classList.contains('hidden')) startSheet(); }, 2600);
   const multi = G.players.length > 1;
   $('#introWho').textContent = multi ? `${G.players[G.cur].name} ist dran. Die anderen schauen weg.` : (G.mode === 'daily' ? `Daily vom ${new Date().toLocaleDateString('de-DE')}` : 'Neue Runde');
   $('#introCols').innerHTML = G.round.columns.map(c => `<li><span>${esc(colLabel(c, G.round))}</span><small>${esc(HINT[c])}</small></li>`).join('');
@@ -316,7 +350,11 @@ function tick() {
   $('#sBar div').style.width = (left / (G.secs * 1000) * 100) + '%';
   if (left <= 0) finishSheet(0);
 }
-$('#btnStop').addEventListener('click', () => { buzz(); finishSheet(Math.max(0, endAt - Date.now())); });
+$('#btnStop').addEventListener('click', () => {
+  buzz();
+  if (G.mode === 'online' && !G.stopped) { G.stopped = true; ON?.t.send('stop', { roundNo: G.roundNo, name: G.players[G.cur].name }); }
+  finishSheet(Math.max(0, endAt - Date.now()));
+});
 
 function finishSheet(leftMs) {
   stopClock();
@@ -335,6 +373,7 @@ function finishSheet(leftMs) {
   });
   const filled = G.answers[i].every(a => a.status !== 'empty');
   G.tempo[i] = filled ? Math.floor(leftMs / 10000) : 0; // 1 Punkt je 10 Sekunden Restzeit, nur wenn alles ausgefüllt
+  if (G.mode === 'online') return onlineSubmit();
   if (G.cur < G.players.length - 1) { G.cur++; handover(); } else { buzz('success'); showResults(); }
 }
 function handover() {
@@ -384,17 +423,31 @@ function showResults() {
         ${actions.length ? `<span class="act">${actions.join('')}</span>` : ''}</div>`;
     }).join('')}</div>`).join('');
   $('#rList').querySelectorAll('[data-var]').forEach(b => b.addEventListener('click', () => runVar(...b.dataset.var.split(':').map(Number))));
-  $('#rList').querySelectorAll('[data-ovr]').forEach(b => b.addEventListener('click', () => { const key = b.dataset.ovr; G.overrule[key] = !G.overrule[key]; showResults(); }));
+  $('#rList').querySelectorAll('[data-ovr]').forEach(b => b.addEventListener('click', () => {
+    const key = b.dataset.ovr; G.overrule[key] = !G.overrule[key];
+    if (G.mode === 'online') ON?.t.send('ovr', { roundNo: G.roundNo, key, val: G.overrule[key] });
+    showResults();
+  }));
 
   if (multi) {
     $('#rTotal').textContent = '';
     const ranking = G.players.map((p, i) => ({ name: p.name, round: S[i].total, tempo: G.tempo[i], total: p.total + S[i].total })).sort((a, b) => b.total - a.total);
     $('#rBoard').innerHTML = ranking.map(r => `<li><span>${esc(r.name)} <small style="color:var(--muted)">+${r.round}${r.tempo ? ` (Tempo +${r.tempo})` : ''}</small></span><b>${r.total}</b></li>`).join('');
-    $('#btnNext').textContent = 'Nächste Runde';
-    $('#btnNext').onclick = () => { G.players.forEach((p, i) => { p.total += S[i].total; }); newRound(); };
+    if (G.mode === 'online') {
+      G.lastScores = S;
+      const host = ON && ON.isHost();
+      $('#btnNext').textContent = host ? 'Nächste Runde' : 'Warte auf Host…';
+      $('#btnNext').disabled = !host;
+      $('#btnNext').onclick = () => onlineStartRound();
+    } else {
+      $('#btnNext').disabled = false;
+      $('#btnNext').textContent = 'Nächste Runde';
+      $('#btnNext').onclick = () => { G.players.forEach((p, i) => { p.total += S[i].total; }); newRound(); };
+    }
   } else {
     $('#rBoard').innerHTML = '';
     $('#rTotal').textContent = `${S[0].total} Punkte` + (G.tempo[0] ? ` (Tempo +${G.tempo[0]})` : '');
+    $('#btnNext').disabled = false;
     $('#btnNext').textContent = G.mode === 'daily' ? 'Training: neue Runde' : 'Nächste Runde';
     $('#btnNext').onclick = () => { G.mode = 'solo'; newRound(); };
   }
@@ -458,8 +511,9 @@ async function varBackend(i, k, txt, col, manual) {
     setVar(i, k, !!out.valid, String(out.reason || '').slice(0, 160), String(out.recognized || '').slice(0, 80));
   } catch (e) { manual(); }
 }
-function setVar(i, k, valid, reason, name) {
+function setVar(i, k, valid, reason, name, remote) {
   closeLayer();
+  if (G.mode === 'online' && !remote) ON?.t.send('var', { roundNo: G.roundNo, i, k, valid, reason, name: name || '' });
   G.answers[i][k] = { status: valid ? 'var' : 'varNo', reason, name: name || undefined, fame: 1 };
   showResults();
 }
@@ -477,10 +531,224 @@ function openRules() {
   $('#rOk').addEventListener('click', closeLayer);
 }
 
+// ---------- Online: Raum mit Code, jeder auf seinem Gerät ----------
+// Transport: eigene Vercel-API (POST schickt, GET holt etwa jede Sekunde ab) oder zum Testen BroadcastChannel (?local=1).
+const EVENTS = ['hb', 'bye', 'round', 'stop', 'answers', 'ovr', 'var'];
+const ME = { id: store.get('pid', null) || (() => { const x = Math.random().toString(36).slice(2, 10); store.set('pid', x); return x; })() };
+let ON = null;
+const LOCAL = new URLSearchParams(location.search).has('local');
+const onlineAvailable = () => !!CONFIG.roomUrl || (LOCAL && 'BroadcastChannel' in window);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function connect(code) {
+  const handlers = {};
+  const fire = (ev, p) => { try { handlers[ev]?.(p); } catch (e) { console.error(e); } };
+  if (CONFIG.roomUrl && !LOCAL) {
+    const base = CONFIG.roomUrl;
+    const first = await fetch(`${base}?code=${code}&after=-1`, { cache: 'no-store' });
+    if (!first.ok) throw new Error(first.status === 503 ? 'Server noch nicht eingerichtet' : 'HTTP ' + first.status);
+    let after = (await first.json()).seq || 0;
+    let alive = true;
+    (async () => {
+      while (alive) {
+        try {
+          const r = await fetch(`${base}?code=${code}&after=${after}`, { cache: 'no-store' });
+          if (r.ok) for (const e of (await r.json()).events || []) { after = Math.max(after, e.s); if (e.from !== ME.id && EVENTS.includes(e.ev)) fire(e.ev, e.p); }
+        } catch (e) { /* kurz offline: nächster Versuch */ }
+        await sleep(document.hidden ? 3000 : 1000);
+      }
+    })();
+    return {
+      send: (ev, p) => fetch(base, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, ev, p, from: ME.id }) }).catch(() => {}),
+      on: (ev, fn) => { handlers[ev] = fn; },
+      close: () => { alive = false; }
+    };
+  }
+  if (LOCAL && 'BroadcastChannel' in window) {
+    const bc = new BroadcastChannel('slf-' + code);
+    bc.onmessage = e => fire(e.data.ev, e.data.p);
+    return { send: (ev, p) => bc.postMessage({ ev, p }), on: (ev, fn) => { handlers[ev] = fn; }, close: () => bc.close() };
+  }
+  throw new Error('Online-Modus ist hier nicht verfügbar');
+}
+
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode = () => Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
+const myName = () => ($('#onName').value.trim() || store.get('onName', '') || 'Ich').slice(0, 14);
+
+async function enterRoom(code, create) {
+  code = code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+  if (code.length !== 4) return toast('Der Code hat 4 Zeichen.');
+  ME.name = myName(); store.set('onName', ME.name);
+  let t;
+  try { t = await connect(code); } catch (e) { return toast('Keine Verbindung: ' + e.message); }
+  ON = {
+    code, t, created: create, secs: 90, peers: new Map(), joinedAt: Date.now(),
+    hostId: create ? ME.id : null,
+    isHost() { return this.hostId === ME.id; }
+  };
+  G = null;
+  t.on('hb', onHeartbeat);
+  t.on('bye', p => { ON.peers.delete(p.id); electHost(); renderLobby(); });
+  t.on('round', p => onlineRound(p));
+  t.on('stop', p => onStop(p));
+  t.on('answers', p => onAnswers(p));
+  t.on('ovr', p => { if (G?.mode === 'online' && p.roundNo === G.roundNo) { G.overrule[p.key] = p.val; if (!$('#results').classList.contains('hidden')) showResults(); } });
+  t.on('var', p => { if (G?.mode === 'online' && p.roundNo === G.roundNo) { G.answers[p.i][p.k] = { status: p.valid ? 'var' : 'varNo', reason: p.reason, name: p.name || undefined, fame: 1 }; if (!$('#results').classList.contains('hidden')) showResults(); } });
+  heartbeat(); ON.hbTimer = setInterval(() => { heartbeat(); prune(); }, 4000);
+  show('lobby'); renderLobby();
+  history.replaceState(null, '', location.pathname + '?raum=' + code + (LOCAL ? '&local=1' : ''));
+}
+function heartbeat() {
+  if (!ON) return;
+  ON.t.send('hb', { id: ME.id, name: ME.name, host: ON.isHost(), since: ON.joinedAt, phase: G?.mode === 'online' ? 'play' : 'lobby', roundNo: G?.roundNo || 0 });
+}
+function onHeartbeat(p) {
+  if (!ON || !p?.id || p.id === ME.id) return;
+  const isNew = !ON.peers.has(p.id);
+  ON.peers.set(p.id, { name: String(p.name || '?').slice(0, 14), seen: Date.now(), since: p.since || 0 });
+  if (p.host) ON.hostId = p.id;
+  if (isNew) heartbeat(); // Neuankömmling sieht uns sofort
+  electHost();
+  if (!$('#lobby').classList.contains('hidden')) renderLobby();
+}
+function prune() {
+  let changed = false;
+  for (const [id, x] of ON.peers) if (Date.now() - x.seen > 13000) { ON.peers.delete(id); changed = true; }
+  if (changed) { electHost(); if (!$('#lobby').classList.contains('hidden')) renderLobby(); }
+}
+// Host ist, wer den Raum erstellt hat. Geht er, übernimmt der am längsten Anwesende.
+function electHost() {
+  if (!ON) return;
+  if (ON.hostId === ME.id || ON.peers.has(ON.hostId)) return;
+  if (!ON.peers.size && !ON.created && Date.now() - ON.joinedAt < 6000) return; // kurz auf den Host warten
+  const all = [{ id: ME.id, since: ON.joinedAt }, ...[...ON.peers].map(([id, x]) => ({ id, since: x.since }))];
+  all.sort((a, b) => a.since - b.since || (a.id < b.id ? -1 : 1));
+  ON.hostId = all[0].id;
+}
+function roster() {
+  const list = [{ id: ME.id, name: ME.name, since: ON.joinedAt }, ...[...ON.peers].map(([id, x]) => ({ id, name: x.name, since: x.since }))];
+  return list.sort((a, b) => a.since - b.since || (a.id < b.id ? -1 : 1)).map(({ id, name }) => ({ id, name }));
+}
+function renderLobby() {
+  if (!ON) return;
+  $('#lCode').textContent = ON.code;
+  const r = roster();
+  $('#lPlayers').innerHTML = r.map(p => `<li><span>${esc(p.name)}${p.id === ME.id ? ' <small>(du)</small>' : ''}</span><small>${p.id === ON.hostId ? 'Host' : ''}</small></li>`).join('');
+  const host = ON.isHost();
+  $('#lHost').classList.toggle('hidden', !host);
+  $('#btnKick').classList.toggle('hidden', !host);
+  $('#btnKick').disabled = r.length < 2;
+  $('#lStatus').textContent = r.length < 2 ? 'Warte auf Mitspieler. Teile den Code oder den Link.' : host ? 'Alle da? Dann Anpfiff.' : 'Warte auf den Anpfiff des Hosts…';
+}
+document.querySelectorAll('#lTimeSeg button').forEach(b => b.addEventListener('click', () => {
+  ON.secs = +b.dataset.s; document.querySelectorAll('#lTimeSeg button').forEach(x => x.classList.toggle('on', x === b));
+}));
+$('#btnCreate').addEventListener('click', () => enterRoom(newCode(), true));
+$('#btnJoin').addEventListener('click', () => enterRoom($('#onCode').value, false));
+$('#onCode').addEventListener('keydown', e => { if (e.key === 'Enter') enterRoom($('#onCode').value, false); });
+$('#btnLeave').addEventListener('click', () => leaveRoom());
+$('#btnKick').addEventListener('click', () => onlineStartRound());
+$('#btnShareRoom').addEventListener('click', async () => {
+  const base = CONFIG.webUrl || (location.protocol.startsWith('http') ? location.origin + location.pathname : '');
+  const link = base ? `${base}?raum=${ON.code}` : '';
+  const text = `Spiel mit mir Stadt Land Fußball! Raumcode: ${ON.code}${link ? '\n' + link : ''}`;
+  try {
+    if (ShareP) return await ShareP.share({ title: 'Stadt Land Fußball', text });
+    if (navigator.share) return await navigator.share({ title: 'Stadt Land Fußball', text });
+    await navigator.clipboard.writeText(text); toast('Einladung kopiert');
+  } catch (e) { /* abgebrochen */ }
+});
+function leaveRoom() {
+  stopClock();
+  if (ON) { try { ON.t.send('bye', { id: ME.id }); } catch (e) { /* egal */ } clearInterval(ON.hbTimer); setTimeout(() => ON?.t.close(), 300); }
+  ON = null; G = null;
+  history.replaceState(null, '', location.pathname + (LOCAL ? '?local=1' : ''));
+  show('home');
+}
+
+// Host startet eine Runde: Buchstabe, Spalten und Mitspielerliste gehen an alle.
+function onlineStartRound() {
+  if (!ON || !ON.isHost()) return;
+  const r = roster();
+  if (r.length < 2) return toast('Es fehlt noch jemand.');
+  const totals = {};
+  if (G?.mode === 'online' && G.lastScores) G.players.forEach((p, i) => { totals[p.id] = p.total + (G.lastScores[i]?.total || 0); });
+  else r.forEach(p => { totals[p.id] = 0; });
+  const round = makeRound(I, D, Math.random, { jokers: JOKERS });
+  const payload = { roundNo: (G?.roundNo || 0) + 1, round, secs: ON.secs, roster: r, totals };
+  ON.t.send('round', payload);
+  onlineRound(payload);
+}
+function onlineRound(p) {
+  if (!ON) return;
+  const idx = p.roster.findIndex(x => x.id === ME.id);
+  if (idx < 0) { toast('Runde läuft schon. Du bist ab der nächsten dabei.'); return; }
+  stopClock();
+  G = {
+    mode: 'online', secs: p.secs, round: p.round, roundNo: p.roundNo, cur: idx, stopped: false, submitted: false,
+    players: p.roster.map(x => ({ id: x.id, name: x.name, total: p.totals?.[x.id] || 0 })),
+    overrule: {}, got: new Set()
+  };
+  G.answers = G.players.map(() => G.round.columns.map(() => ({ status: 'empty' })));
+  G.texts = G.players.map(() => G.round.columns.map(() => ''));
+  G.tempo = G.players.map(() => 0);
+  if (ON.pending) { const pend = ON.pending.filter(a => a.roundNo === G.roundNo); ON.pending = []; pend.forEach(onAnswers); }
+  intro();
+}
+function onStop(p) {
+  if (!G || G.mode !== 'online' || p.roundNo !== G.roundNo || G.submitted) return;
+  G.stopped = true;
+  const left = endAt - Date.now();
+  if (left > 10000) endAt = Date.now() + 10000;
+  toast(`${p.name} hat abgepfiffen! Noch ${Math.ceil(Math.min(left, 10000) / 1000)} Sekunden.`);
+  buzz('heavy');
+}
+function onlineSubmit() {
+  G.submitted = true;
+  G.got.add(G.cur);
+  ON.t.send('answers', { roundNo: G.roundNo, id: ME.id, texts: G.texts[G.cur], answers: G.answers[G.cur], tempo: G.tempo[G.cur] });
+  // Wer nicht abgibt (Verbindung weg), zählt nach Ablauf der Zeit plus Puffer als leer
+  clearTimeout(G.waitTimer);
+  G.waitTimer = setTimeout(() => { if (G?.mode === 'online' && $('#results').classList.contains('hidden')) { buzz('success'); showResults(); } }, Math.max(0, endAt - Date.now()) + 15000);
+  renderWait();
+}
+function onAnswers(p) {
+  if (!ON) return;
+  if (!G || G.mode !== 'online' || p.roundNo !== G.roundNo) { if (p.roundNo > (G?.roundNo || 0)) (ON.pending ||= []).push(p); return; }
+  const i = G.players.findIndex(x => x.id === p.id);
+  if (i < 0) return;
+  // Fremde Bewertungen übernehmen (jedes Gerät prüft seine eigenen Antworten)
+  G.texts[i] = (p.texts || []).map(x => String(x || '').slice(0, 80));
+  G.answers[i] = (p.answers || []).map(a => ({ status: String(a?.status || 'empty'), k: a?.k, uid: a?.uid, name: a?.name ? String(a.name).slice(0, 80) : undefined, typed: a?.typed, fame: Number(a?.fame) || 0, reason: a?.reason ? String(a.reason).slice(0, 160) : undefined }));
+  G.tempo[i] = Math.max(0, Math.min(15, Number(p.tempo) || 0));
+  G.got.add(i);
+  if (G.submitted) renderWait();
+}
+function renderWait() {
+  if (G.got.size >= G.players.length) { clearTimeout(G.waitTimer); buzz('success'); return showResults(); }
+  show('wait');
+  $('#wPlayers').innerHTML = G.players.map((p, i) => `<li><span>${esc(p.name)}</span><small>${G.got.has(i) ? 'fertig' : 'schreibt noch…'}</small></li>`).join('');
+}
+
+// Einladungslink: ?raum=CODE füllt den Code aus
+function initOnline() {
+  if (!onlineAvailable()) {
+    $('#onlineHint').textContent = 'Online gegen Freunde: in der App oder in der Web-Version.';
+    $('#onlineHint').classList.toggle('hidden', !CONFIG.webUrl && !CAP);
+    return;
+  }
+  $('#onlineCard').classList.remove('hidden');
+  $('#onName').value = store.get('onName', '');
+  const code = new URLSearchParams(location.search).get('raum');
+  if (code) { $('#onCode').value = code.toUpperCase().slice(0, 4); $('#onlineCard').scrollIntoView({ block: 'center' }); if (!$('#onName').value) $('#onName').focus(); }
+}
+
 load().then(() => {
   drawNames();
   $('#dataBadge').textContent = badgeText();
   if (Notif) setupReminder();
+  initOnline();
   const done = store.get('daily-' + today, null);
   $('#dailyInfo').textContent = done ? 'Heute schon gespielt. Tippe, um dein Ergebnis zu sehen.' : 'Gleicher Buchstabe für alle, einmal am Tag.';
   show('home');

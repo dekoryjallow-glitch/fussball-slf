@@ -1,0 +1,7 @@
+{
+  "buildCommand": "node pipeline/build-data.mjs && node pipeline/build-web.mjs",
+  "outputDirectory": "dist",
+  "headers": [
+    { "source": "/(data|data-more).json", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }] }
+  ]
+}

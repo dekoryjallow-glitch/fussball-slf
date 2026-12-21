@@ -40,12 +40,12 @@ html = html
   .replace(/<link rel="preconnect"[^>]*>\n?/g, '')
   .replace(/<link href="https:\/\/fonts\.googleapis\.com[^>]*>/, '<link rel="stylesheet" href="fonts.css">');
 if (html.includes('fonts.googleapis.com')) throw new Error('Google-Fonts-Link nicht ersetzt');
-// Optional: VAR-Server (Supabase-Funktion). Wird aus app/slf.config.json oder Umgebungsvariablen gelesen.
+// Online-Räume und VAR laufen über die Vercel-Version (app/slf.config.json, siehe slf.config.example.json)
 const cfgFile = join(app, 'slf.config.json');
 const cfg = existsSync(cfgFile) ? JSON.parse(readFileSync(cfgFile, 'utf8')) : {};
-const varUrl = process.env.VAR_URL || cfg.varUrl || '';
-const varKey = process.env.VAR_KEY || cfg.varKey || '';
-if (varUrl) html = html.replace('<script>', `<script>window.SLF_CONFIG=${JSON.stringify({ varUrl, varKey }).replace(/</g, '\\u003c')};</script>\n<script>`);
-console.log(varUrl ? `VAR-Server: ${varUrl}` : 'Kein VAR-Server konfiguriert: in der App entscheidet bei unbekannten Antworten die Runde.');
+const web = (process.env.SLF_WEB_URL || cfg.webUrl || '').replace(/\/$/, '');
+const conf = web ? { roomUrl: web + '/api/room', varUrl: web + '/api/var', webUrl: web } : {};
+if (web) html = html.replace('<script>', `<script>window.SLF_CONFIG=${JSON.stringify(conf)};</script>\n<script>`);
+console.log(web ? `Online-Modus und VAR über ${web}` : 'Ohne webUrl: kein Online-Modus, VAR entscheidet die Runde.');
 writeFileSync(join(www, 'index.html'), html);
 console.log('app/www fertig:', ['index.html', 'fonts.css', 'data.json', 'data-more.json', ...fonts.map(f => 'fonts/' + f[2].split('/').pop())].join(', '));
