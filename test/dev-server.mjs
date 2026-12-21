@@ -7,7 +7,7 @@ import * as vr from '../api/var.js';
 
 const port = Number(process.argv[2] || 8790);
 const routes = { '/api/room': room, '/api/var': vr };
-const types = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
+const types = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${port}`);

@@ -1,10 +1,10 @@
-# iOS-App: Stadt Land Fußball
+# NO LOOK für iOS
 
 Capacitor 8 (läuft mit Xcode 26), Swift Package Manager, iPhone, Hochformat. Spiel, 220.000 Personen und Schriften sind in der App: Sie läuft komplett offline.
 
 - Bundle-ID: `com.dekoryjallow.stadtlandfussball` (änderbar, siehe unten)
-- Name unter dem Icon: „SLF Fußball“ (in `ios/App/App/Info.plist`, `CFBundleDisplayName`)
-- Extras: Haptik, iOS-Teilen-Menü für das Daily-Ergebnis, tägliche Erinnerung um 18 Uhr (Opt-in auf der Startseite)
+- Name unter dem Icon: „NO LOOK“ (in `ios/App/App/Info.plist`, `CFBundleDisplayName`)
+- Extras: Haptik, iOS-Teilen-Menü für das Daily-Ergebnis, tägliche Erinnerung um 18 Uhr (Opt-in über das Zahnrad)
 
 ## Erstes TestFlight-Build (ca. 30 Minuten)
 

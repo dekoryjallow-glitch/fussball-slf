@@ -1,12 +1,15 @@
-# Stadt Land Fußball
+# NO LOOK
 
-Stadt-Land-Fluss mit Fußball. Ein Buchstabe, sechs Spalten: **Spieler, Verein, Stadion, Trainer, Land** und ein **Joker** (Spieler mit Zusatzkriterium, z. B. „spielte für Ajax“).
+Stadt-Land-Fluss mit Fußball im Stil eines gedruckten Kurvenhefts. Ein Buchstabe, sechs Spalten: **Spieler, Verein, Stadion, Trainer, Land** und ein **Joker** (Spieler mit Zusatzkriterium, z. B. „spielte für Ajax“).
+
+[Die vier Ansichten und der Testbericht](docs/kurvenheft/README.md)
 
 ## Spielen
 
 - **Daily:** gleicher Buchstabe für alle, einmal am Tag, Ergebnis zum Teilen.
-- **Zu mehreren / Solo:** ein Handy, reihum mit Zeitlimit. Allein richtig 20, verschiedene richtige Antworten 10, gleiche Antwort 5, dazu bis zu 10 Seltenheitspunkte. „Abpfiff!“ gibt Tempo-Bonus.
-- **VAR:** Antworten, die nicht in der Datenbank stehen, prüft Claude mit Websuche (nur im Claude-Artifact). Sonst entscheidet die Runde.
+- **Mit Freunden spielen:** Online einen Raum eröffnen oder lokal mit zwei bis sechs Personen spielen. Zum Beitreten Einladung öffnen oder Raumcode eingeben.
+- **Ein Handy / Solo:** ein Handy, reihum mit Zeitlimit. Allein richtig 20, verschiedene richtige Antworten 10, gleiche Antwort 5, dazu bis zu 10 Seltenheitspunkte. „Abpfiff!“ gibt Tempo-Bonus.
+- **VAR:** Bei unbekannten Antworten „VAR prüfen“ wählen. Ohne verfügbare Anbindung entscheidet die Runde.
 
 ## Daten
 
@@ -14,7 +17,7 @@ Stadt-Land-Fluss mit Fußball. Ein Buchstabe, sechs Spalten: **Spieler, Verein, 
 |---|---|---|
 | 1 | `pipeline/fetch.mjs` | GitHub Action (montags + manuell) holt Spieler, Trainer, Vereine, Stadien, Länder aus Wikidata (CC0) nach `data/players.json` |
 | 2 | `pipeline/build-data.mjs` | filtert Jugendteams, falsch verlinkte Orte, ergänzt Spitznamen und schreibt `dist/data.json` (bekannte Personen, lädt sofort) und `dist/data-more.json` (weniger bekannte, lädt im Hintergrund) |
-| 3 | `pipeline/build-web.mjs` | baut `dist/index.html` aus `web/template.html` und der Logik in `src/` |
+| 3 | `pipeline/build-web.mjs` | baut `dist/index.html` aus `web/template.html` und der Logik in `src/`, kopiert Motive, Schriften und CSS aus `web/print/` nach `dist/print/` |
 
 ```bash
 node pipeline/build-data.mjs && node pipeline/build-web.mjs

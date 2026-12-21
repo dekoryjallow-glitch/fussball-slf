@@ -1,10 +1,10 @@
 {
   "appId": "com.dekoryjallow.stadtlandfussball",
-  "appName": "Stadt Land Fußball",
+  "appName": "NO LOOK",
   "webDir": "www",
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#ffffff"
+    "backgroundColor": "#f8ecd0"
   },
   "plugins": {
     "LocalNotifications": {

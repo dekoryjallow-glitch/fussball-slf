@@ -1,5 +1,5 @@
 // Baut das Spiel: dist/index.html (Code) + dist/data.json (Daten, von build-data.mjs)
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, cpSync, mkdirSync } from 'node:fs';
 const read = p => readFileSync(p, 'utf8');
 const core = ['src/search.js', 'src/slf.js'].map(f => read(f).replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
 let html = read('web/template.html').replace('/*__CORE__*/', () => core);
@@ -11,5 +11,6 @@ if (process.env.VERCEL || process.env.SLF_WEB) {
   console.log('Web-Konfiguration:', cfg);
 }
 mkdirSync('dist', { recursive: true });
+cpSync("web/print", "dist/print", { recursive: true });
 writeFileSync('dist/index.html', html);
 console.log(`dist/index.html (${(html.length / 1024).toFixed(0)} KB)`);

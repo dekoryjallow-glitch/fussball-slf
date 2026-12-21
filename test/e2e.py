@@ -1,11 +1,11 @@
 # Browser-Test: python3 test/e2e.py (erwartet einen Server auf :8765, der dist/ ausliefert)
-import asyncio, json
+import asyncio, json, os
 from playwright.async_api import async_playwright
 URL = 'http://localhost:8765/index.html'
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch()
+        b = await p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
         pg = await b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -15,6 +15,8 @@ async def main():
         await pg.screenshot(path='/tmp/slf_home.png', full_page=True)
         out = {}
         # Party mit 2 Spielern, 60 s
+        await pg.click('#friends')
+        await pg.click('#local')
         await pg.click('#timeSeg button[data-s="60"]')
         await pg.click('#btnPlay')
         await pg.wait_for_timeout(1400)
@@ -55,7 +57,11 @@ async def main():
             await pg.click('#vYes'); await pg.wait_for_timeout(200)
         # Streichen
         ovr = await pg.query_selector('[data-ovr]')
-        if ovr: await ovr.click(); await pg.wait_for_timeout(100)
+        if ovr:
+            if not await ovr.is_visible():
+                await pg.locator('details:has([data-ovr]) summary').first.click()
+            await ovr.click()
+            await pg.wait_for_timeout(100)
         out['board2'] = await pg.inner_text('#rBoard')
         # Daily
         await pg.click('#btnHome'); await pg.click('#btnDaily'); await pg.wait_for_timeout(1300)
@@ -65,6 +71,12 @@ async def main():
         await pg.fill('#f0', 'Messi'); await pg.click('#btnStop'); await pg.wait_for_timeout(200)
         out['share'] = await pg.inner_text('.share')
         await pg.screenshot(path='/tmp/slf_daily.png', full_page=True)
+        assert out['board2'] != out['board']
+        assert 'NO LOOK' in out['share']
+        await pg.click('#btnHome')
+        await pg.click('#btnDaily')
+        assert out['share'] == await pg.inner_text('.share')
+        assert not errs, errs
         out['errors'] = errs
         print(json.dumps(out, ensure_ascii=False, indent=1))
         await b.close()

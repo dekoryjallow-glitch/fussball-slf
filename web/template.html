@@ -1,192 +1,123 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Stadt Land Fußball</title>
-<meta name="claude:search" content="Stadt-Land-Fluss mit Fußball: Ein Buchstabe wird gezogen, dazu nennt man einen Spieler, Verein, Stadion, Trainer, ein Land und eine Joker-Antwort. Die Antworten werden gegen eine große Fußball-Datenbank geprüft, seltene Antworten bringen Bonuspunkte. Solo als Daily oder zu mehreren an einem Handy. Look wie ein karierter Notizblock, nachts als Tafel.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;
-  --bg:light-dark(#ffffff,#1c2a23);--grid:light-dark(#dfe8f4,rgba(255,255,255,.06));--ink:light-dark(#172036,#eef3ec);--muted:light-dark(#5b6478,#a9bcae);
-  --card:light-dark(#ffffff,#22342b);--line:light-dark(#c9d5e6,#3a5246);--accent:light-dark(#0f9a4b,#62e096);--accent-ink:light-dark(#ffffff,#0d2117);
-  --red:light-dark(#d62f32,#ff7676);--gold:light-dark(#b7791f,#f6c35b);--hand:"Caveat","Segoe Print","Bradley Hand",cursive}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;min-height:100vh;
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
-button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.hidden{display:none!important}
-.wrap{max-width:620px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
-h1{font:700 52px/1 var(--hand);margin:14px 0 6px}
-h1 em{font-style:normal;color:var(--accent)}
-h2{font:700 34px/1.05 var(--hand);margin:0 0 6px}
-.lead{color:var(--muted);margin:0 0 18px}
-.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
-.card p{margin:0 0 12px;color:var(--muted);font-size:15px}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;width:100%;padding:0 16px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700}
-.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
-.btn.small{min-height:40px;width:auto;padding:0 12px;font-size:14px}
-.btn:disabled{opacity:.45;cursor:default}
-.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
-.seg{display:flex;gap:4px;padding:4px;border:1.5px solid var(--line);border-radius:12px;margin:8px 0}
-.seg button{flex:1;min-height:40px;border-radius:9px;color:var(--muted);font-weight:600}
-.seg button.on{background:var(--accent);color:var(--accent-ink)}
-input.t{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);padding:0 12px;font-size:16px}
-.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
-.badge{display:inline-block;font-size:13px;color:var(--muted);border:1.5px solid var(--line);border-radius:12px;padding:4px 10px;background:var(--card)}
-.center{text-align:center}
-.links{display:flex;justify-content:center;gap:18px;margin:8px 0}.links button{color:var(--muted);text-decoration:underline;min-height:44px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8ecd0">
+<title>NO LOOK · Stadt, Land, Fußball</title>
+<meta name="description" content="Ein Buchstabe, sechs Kategorien. Spiele das Fußballquiz allein, auf einem Handy oder online mit Freunden.">
+<link rel="icon" href="print/mark.svg">
+<link rel="stylesheet" href="print/heft.css">
+<link rel="preload" href="print/heft.webp" as="image">
 </head>
 <body>
-<div class="wrap">
-
-<section id="loading" class="center" style="padding-top:30vh">
-  <h1>Stadt Land <em>Fußball</em></h1>
-  <p class="lead" id="loadMsg">Lade Fußball-Datenbank…</p>
+<main class="wrap">
+<section id="loading" class="page center">
+  <h1 class="art cover"><span class="sr">NO LOOK</span></h1>
+  <p id="loadMsg" role="status">Das Heft wird gedruckt …</p>
+  <button class="btn hidden" id="retry">Erneut laden</button>
 </section>
-
-<!-- Start -->
-<section id="home" class="hidden">
-  <h1>Stadt Land <em>Fußball</em></h1>
-  <p class="lead">Ein Buchstabe. Spieler, Verein, Stadion, Trainer, Land und ein Joker. Seltene Antworten zählen mehr.</p>
-  <div class="card">
-    <h2>Daily</h2>
-    <p id="dailyInfo">Gleicher Buchstabe für alle, einmal am Tag.</p>
-    <button class="btn" id="btnDaily">Heutige Runde</button>
-    <div class="row hidden" id="remindRow" style="align-items:center"><span style="color:var(--muted);font-size:15px">Erinnerung täglich um 18 Uhr</span><button class="btn ghost small" id="btnRemind" style="flex:0 0 auto">Aus</button></div>
-  </div>
-  <div class="card">
-    <h2>Zu mehreren</h2>
-    <p>Ein Handy, reihum. Wer etwas als Einziger richtig hat, bekommt 20 Punkte, gleiche Antworten nur 5.</p>
-    <div class="seg" id="countSeg"><button data-n="1">Solo</button><button data-n="2" class="on">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button></div>
-    <div class="names" id="names"></div>
-    <p style="margin:4px 0">Zeit pro Spieler</p>
-    <div class="seg" id="timeSeg"><button data-s="60">60 s</button><button data-s="90" class="on">90 s</button><button data-s="150">150 s</button></div>
-    <button class="btn" id="btnPlay" style="margin-top:8px">Anpfiff</button>
-  </div>
-  <div class="card hidden" id="onlineCard">
-    <h2>Online</h2>
-    <p>Jeder auf seinem eigenen Handy, gleichzeitig. Wer zuerst „Abpfiff!“ ruft, gibt den anderen noch 10 Sekunden.</p>
-    <input class="t" id="onName" maxlength="14" placeholder="Dein Name" aria-label="Dein Name">
-    <div class="row"><button class="btn" id="btnCreate">Raum erstellen</button></div>
-    <div class="row" style="align-items:stretch"><input class="t" id="onCode" maxlength="4" placeholder="CODE" aria-label="Raumcode" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:4px;text-align:center;font-weight:700"><button class="btn ghost" id="btnJoin">Beitreten</button></div>
-  </div>
-  <p class="center hidden" id="onlineHint" style="color:var(--muted);font-size:14px"></p>
-  <div class="links"><button id="btnRules">Regeln</button></div>
-  <div class="center"><span class="badge" id="dataBadge"></span></div>
+<section id="home" class="page hidden" aria-label="Start">
+  <header class="mast">
+    <button class="profile" data-open="settings"><i class="art portrait"></i><span id="displayName">Dein Name</span></button>
+    <button data-open="settings" class="square" aria-label="Einstellungen und Regeln"><i class="art gear"></i></button>
+  </header>
+  <h1 class="art cover"><span class="sr">NO LOOK</span></h1>
+  <nav class="stack" aria-label="Spielmodus">
+    <button id="friends" class="btn" data-open="friendsPanel">Mit Freunden spielen <span aria-hidden="true">→</span></button>
+    <div class="row">
+      <button class="btn ghost" id="btnDaily"><i class="art calendar"></i>Daily</button>
+      <button class="btn ghost" id="solo"><i class="art boot"></i>Solo</button>
+    </div>
+    <button class="btn outline" id="joinCode"><i class="art keypad"></i>Raumcode eingeben</button>
+  </nav>
 </section>
-
-<!-- Online: Lobby und Warten -->
-<style>
-.code{font:700 64px/1 var(--hand);letter-spacing:10px;text-align:center;margin:6px 0}
-.plist{list-style:none;padding:0;margin:10px 0}
-.plist li{display:flex;justify-content:space-between;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:6px;background:var(--card)}
-.plist small{color:var(--muted)}
-</style>
-<section id="lobby" class="hidden">
-  <p class="lead center" style="margin:16px 0 0">Raumcode</p>
-  <div class="code" id="lCode"></div>
-  <div class="row"><button class="btn ghost" id="btnShareRoom">Einladung teilen</button></div>
-  <ul class="plist" id="lPlayers"></ul>
+<section id="lobby" class="page hidden">
+  <header class="mast"><button class="square" id="btnLeave" aria-label="Kabine verlassen">←</button><h2>Kabine</h2><button class="square" data-open="settings" aria-label="Regeln und Optionen"><i class="art gear"></i></button></header>
+  <div class="art terrace"></div>
+  <div class="ticket">
+    <strong>Raumcode</strong>
+    <button id="copyCode" aria-label="Raumcode kopieren"><span id="lCode"></span><i class="art copy"></i></button>
+  </div>
+  <ul id="lPlayers" class="players"></ul>
   <div id="lHost">
-    <p style="margin:4px 0;color:var(--muted)">Zeit pro Runde</p>
-    <div class="seg" id="lTimeSeg"><button data-s="60">60 s</button><button data-s="90" class="on">90 s</button><button data-s="150">150 s</button></div>
+    <div class="seg" id="lTimeSeg" aria-label="Sekunden pro Runde"><button data-s="60">60 s</button><button data-s="90" class="on">90 s</button><button data-s="150">150 s</button></div>
   </div>
-  <p class="center" id="lStatus" style="color:var(--muted)"></p>
-  <div class="row"><button class="btn ghost" id="btnLeave">Verlassen</button><button class="btn" id="btnKick">Anpfiff</button></div>
+  <p id="lStatus" class="hint" role="status"></p>
+  <div class="stack">
+    <button id="btnShareRoom" class="btn outline"><i class="art invite"></i>Freunde einladen</button>
+    <button id="btnKick" class="btn"><i class="art ball"></i>Anpfiff!</button>
+  </div>
 </section>
-<section id="wait" class="hidden center">
-  <h2 style="margin-top:30px">Abgegeben</h2>
-  <p class="lead" id="wStatus">Warte auf die anderen…</p>
-  <ul class="plist" id="wPlayers" style="text-align:left"></ul>
+<section id="wait" class="page hidden">
+  <header class="mast"><button class="square" data-exit aria-label="Runde verlassen">×</button><h2>Abgegeben</h2><b class="brand">NO LOOK</b></header>
+  <div class="art terrace"></div>
+  <p id="wStatus" class="center">Warte auf die anderen …</p>
+  <ul class="players" id="wPlayers"></ul>
 </section>
-
-<!-- Buchstabe / Übergabe -->
-<style>
-.big-letter{width:150px;height:150px;margin:20px auto 10px;border-radius:50%;border:4px solid var(--ink);display:grid;place-items:center;font:700 110px/1 var(--hand);background:var(--card)}
-.big-letter.roll{animation:roll .09s linear infinite}
-@keyframes roll{50%{transform:rotate(6deg)}}
-.cols{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
-.cols li{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);display:flex;justify-content:space-between;gap:10px}
-.cols small{color:var(--muted)}
-</style>
-<section id="intro" class="hidden center">
-  <p class="lead" id="introWho" style="margin-top:20px"></p>
-  <div class="big-letter" id="introLetter">?</div>
-  <ul class="cols" id="introCols" style="text-align:left"></ul>
-  <button class="btn" id="btnStart">Los geht's</button>
+<section id="intro" class="page hidden center">
+  <header class="mast"><button class="square" data-exit aria-label="Runde verlassen">×</button><h2 id="introRound"></h2><b class="brand">NO LOOK</b></header>
+  <p id="introWho"></p>
+  <div id="introLetter"></div>
+  <ul id="introCols"></ul>
+  <button class="btn" id="btnStart">Los geht’s!</button>
 </section>
-
-<!-- Spielzettel -->
-<style>
-.sheethead{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-.mini-letter{width:64px;height:64px;flex:none;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font:700 48px/1 var(--hand);background:var(--card)}
-.sheethead .who{flex:1}.sheethead .who b{display:block;font-size:18px}.sheethead .who small{color:var(--muted)}
-.clock{font:700 34px/1 var(--hand);min-width:64px;text-align:right}
-.clock.low{color:var(--red)}
-.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:12px}.bar div{height:100%;background:var(--accent);transition:width .25s linear}
-.field{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
-.field label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:15px;margin-bottom:6px}
-.field label small{font-weight:400;color:var(--muted)}
-.field input{width:100%;min-height:44px;border:0;border-bottom:2px dashed var(--line);background:transparent;font:700 26px/1.1 var(--hand);padding:2px 2px}
-.field input:focus{outline:none;border-bottom-color:var(--accent)}
-.rec{font-size:13px;color:var(--muted);min-height:18px;margin-top:4px}
-</style>
-<section id="sheet" class="hidden">
-  <div class="sheethead"><div class="mini-letter" id="sLetter"></div><div class="who"><b id="sWho"></b><small id="sSub"></small></div><div class="clock" id="sClock"></div></div>
-  <div class="bar" id="sBar"><div></div></div>
+<section id="sheet" class="page hidden">
+  <div class="sticky">
+    <header class="mast"><button class="square" data-exit aria-label="Runde verlassen">×</button><h2 id="roundTitle"></h2><span id="progress"></span></header>
+    <div class="clockrow"><b id="sLetter"></b><div id="sClock" role="timer" aria-live="off"></div></div>
+    <span id="sWho" class="sr"></span><span id="sSub" class="sr"></span>
+  </div>
   <form id="sForm" autocomplete="off"></form>
-  <button class="btn" id="btnStop">Abpfiff!</button>
-  <p class="center" style="color:var(--muted);font-size:14px">Wer früher fertig ist, bekommt einen Tempo-Bonus.</p>
+  <div class="bottom"><button class="btn" id="btnStop"><i class="art whistle"></i>Abpfiff!</button></div>
 </section>
-
-<!-- Auswertung -->
-<style>
-.res{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
-.res h3{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;gap:8px}
-.res h3 small{color:var(--muted);font-weight:400}
-.ans{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
-.ans:first-of-type{border-top:0}
-.ans .txt{font:700 22px/1.1 var(--hand)}
-.ans .meta{font-size:13px;color:var(--muted);grid-column:1/-1}
-.pts{font:700 26px/1 var(--hand);text-align:right;white-space:nowrap}
-.ok{color:var(--accent)}.bad{color:var(--red);text-decoration:line-through}
-.chip{display:inline-block;font-size:12px;border-radius:99px;padding:1px 8px;border:1px solid currentColor;margin-left:4px}
-.act{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
-.act button{font-size:13px;min-height:34px;padding:0 10px;border-radius:9px;border:1.5px solid var(--line)}
-.total{font:700 44px/1 var(--hand);text-align:center;margin:12px 0}
-.board{list-style:none;padding:0;margin:10px 0}
-.board li{display:flex;justify-content:space-between;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:6px;background:var(--card);font-size:18px}
-.board li b{font:700 28px/1 var(--hand)}
-.share{white-space:pre-wrap;font:15px/1.4 ui-monospace,Menlo,monospace;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px}
-</style>
-<section id="results" class="hidden">
-  <h2 id="rTitle">Auswertung</h2>
-  <p class="lead" id="rSub"></p>
+<section id="results" class="page hidden">
+  <header class="mast"><button class="square" id="btnHome" aria-label="Menü">×</button><h2 id="rTitle"></h2><b class="brand">NO LOOK</b></header>
+  <div class="headline"><h3 id="rHeadline"></h3><span class="art cheer"></span></div>
+  <ul id="rBoard"></ul>
+  <div id="rTotal"></div>
   <div id="rList"></div>
-  <div class="total" id="rTotal"></div>
-  <ul class="board" id="rBoard"></ul>
+  <button class="btn" id="btnNext"></button>
   <div id="rShare"></div>
-  <div class="row"><button class="btn ghost" id="btnHome">Menü</button><button class="btn" id="btnNext">Nächste Runde</button></div>
+  <p class="hint" id="rSub"></p>
 </section>
-</div>
-
-<!-- Dialoge -->
-<style>
-.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
-.dlg{width:100%;max-width:560px;max-height:90vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:18px;padding:18px;border:1.5px solid var(--line)}
-.dlg h3{font:700 30px/1.05 var(--hand);margin:0 0 8px}.dlg p{color:var(--muted);margin:6px 0}
-.dlg h4{margin:12px 0 2px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;width:calc(100% - 32px);max-width:560px;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;font-size:15px}
-</style>
-<div id="layer"></div>
-
+</main>
+<dialog id="menu">
+  <header class="mast"><span class="brand">NO LOOK</span><button class="square" aria-label="Schließen" id="dismiss">×</button></header>
+  <div class="panel" id="settings">
+    <h2>Dein Heft</h2>
+    <label id="profileLabel">Dein Name<input type="text" class="t" maxlength="14" id="profileName" placeholder="Spitzname" autocomplete="nickname"></label>
+    <button class="btn" id="saveName">Übernehmen</button>
+    <button class="btn outline" id="btnRules">Spielregeln</button>
+    <div class="row hidden" id="remindRow"><span>Tägliche Erinnerung um 18 Uhr</span><button id="btnRemind" class="btn outline">Aus</button></div>
+    <p id="dailyInfo" class="hint"></p><p id="dataBadge" class="hint"></p>
+  </div>
+  <div class="panel" id="friendsPanel">
+    <h2>Mit Freunden</h2>
+    <button class="btn" id="newRoom">Online spielen</button>
+    <button class="btn outline" id="local">Ein Handy für alle</button>
+    <p class="hint" id="onlineHint"></p>
+  </div>
+  <div class="panel" id="setup">
+    <h2 id="modeTitle"></h2>
+    <div class="seg" id="countSeg" aria-label="Anzahl Spieler">
+      <button data-n="2" class="on">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button>
+    </div>
+    <div id="names"></div>
+    <span>Zeit pro Person</span>
+    <div class="seg" id="timeSeg"><button data-s="60">60 s</button><button data-s="90" class="on">90 s</button><button data-s="150">150 s</button></div>
+    <button class="btn" id="btnPlay">Anpfiff!</button>
+  </div>
+  <div class="panel" id="onlineCard">
+    <h2 id="onlineTitle"></h2>
+    <label>Dein Name<input class="t" id="onName" maxlength="14" placeholder="Spitzname" autocomplete="nickname"></label>
+    <label id="codeLabel">Raumcode<input class="t" id="onCode" placeholder="ABCD" maxlength="4" autocapitalize="characters" spellcheck="false"></label>
+    <button class="btn" id="btnCreate">Raum erstellen</button>
+    <button class="btn" id="btnJoin">Beitreten</button>
+  </div>
+  <div class="panel" id="exitPanel"><h2>Runde verlassen?</h2><p>Die Uhr läuft weiter. Beim Verlassen geht dein aktueller Bogen verloren.</p><button class="btn" id="resume">Weiterspielen</button><button class="btn ghost" id="quit">Verlassen</button></div>
+</dialog>
+<dialog id="layer" aria-label="Spielhinweis"></dialog>
 <script>
 /*__CORE__*/
 </script>
@@ -210,11 +141,147 @@ const LABEL = { player: 'Spieler', club: 'Verein', stadium: 'Stadion', coach: 'T
 const HINT = { player: 'Nachname', club: 'ein Namenswort', stadium: 'ein Namenswort', coach: 'Nachname', country: 'mit Nationalteam', joker: '' };
 let D = null, I = null, JOKERS = null, META = null;
 
-function show(id) { for (const s of ['loading', 'home', 'intro', 'sheet', 'results', 'lobby', 'wait']) $('#' + s).classList.toggle('hidden', s !== id); scrollTo(0, 0); }
-function layer(h) { $('#layer').innerHTML = h; }
-function closeLayer() { $('#layer').innerHTML = ''; }
+const icon = c => `<i class="art ${c}" aria-hidden="true"></i>`;
+const menu = $('#menu');
+function show(id) {
+  if (menu.open) menu.close();
+  closeLayer();
+  for (const section of document.querySelectorAll('main > section')) section.classList.toggle('hidden', section.id !== id);
+  if (id === 'home') {
+    $('#displayName').textContent = store.get('onName', '') || 'Dein Name';
+    $('#dailyInfo').textContent = store.get('daily-' + today, null) ? 'Dein Daily ist gespielt. Tippe auf Daily für dein Ergebnis.' : 'Daily · Ein Buchstabe für alle, jeden Tag neu.';
+  }
+  scrollTo(0, 0);
+}
+function layer(h) {
+  const d = $('#layer');
+  d.innerHTML = h;
+  if (!d.open) d.showModal();
+  d.scrollTop = 0;
+}
+function closeLayer() { $('#layer').close(); $('#layer').replaceChildren(); }
+function panel(id) {
+  for (const p of menu.querySelectorAll('.panel')) p.classList.toggle('hidden',p.id !== id);
+  if (id === 'settings') {
+    $('#profileName').value = store.get('onName', '');
+    for (const sel of ['#profileLabel','#saveName']) $(sel).classList.toggle('hidden', !!ON);
+  }
+  menu.setAttribute('aria-label', $('#' + id + ' h2').textContent);
+  if (!menu.open) menu.showModal();
+  menu.scrollTop = 0;
+}
+document.querySelectorAll('[data-open]').forEach(btn => btn.onclick = () => panel(btn.dataset.open));
+document.querySelectorAll('[data-exit]').forEach(btn => btn.onclick = () => panel('exitPanel'));
+$('#dismiss').onclick = $('#resume').onclick = () => menu.close();
+$('#quit').onclick = () => {
+  stopClock();
+  if (ON) return leaveRoom();
+  G = null;
+  show('home');
+};
+$('#retry').onclick = () => location.reload();
+$('#saveName').onclick = () => {
+  const name = $('#profileName').value.trim();
+  const old = store.get('onName', '');
+  if (!setup.names[0] || setup.names[0] === 'Spieler 1' || setup.names[0] === old) setup.names[0] = name || 'Spieler 1';
+  store.set('onName', name);
+  store.set('names', setup.names);
+  show('home');
+};
+$('#profileName').onkeydown = e => { if (e.key === 'Enter') $('#saveName').click(); };
+function selectChoice(id, value) {
+  document.querySelectorAll('#' + id + ' button').forEach(btn => {
+    const active = Number(btn.dataset.n || btn.dataset.s) === value;
+    btn.classList.toggle('on', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+function localSetup(n) {
+  setup.n = n;
+  $('#modeTitle').textContent = n === 1 ? 'Solo' : 'Ein Handy für alle';
+  $('#countSeg').classList.toggle('hidden', n === 1);
+  selectChoice('countSeg', n);
+  selectChoice('timeSeg', setup.secs);
+  drawNames();
+  panel('setup');
+}
+$('#local').onclick = () => localSetup(Math.max(2,setup.n));
+$('#solo').onclick = () => localSetup(1);
+function roomPanel(join) {
+  $('#onlineTitle').textContent = join ? 'Raum beitreten' : 'Online spielen';
+  $('#onName').value = store.get('onName', '');
+  $('#btnCreate').classList.toggle('hidden', join);
+  $('#btnJoin').classList.toggle('hidden', !join);
+  $('#codeLabel').classList.toggle('hidden', !join);
+  panel('onlineCard');
+}
+$('#newRoom').onclick = () => roomPanel(false);
+$('#joinCode').onclick = () => roomPanel(true);
+async function copyText(text, feedback) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(feedback);
+  } catch {
+    layer(`<div class="dlg"><h3>Zum Kopieren</h3><p class="selectable">${esc(text)}</p><button class="btn" id="closeCopy">Schließen</button></div>`);
+    $('#closeCopy').onclick = closeLayer;
+  }
+}
+$('#copyCode').onclick = () => copyText(ON.code, 'Raumcode kopiert');
+async function share(text) {
+  try {
+    if (ShareP) return await ShareP.share({ title: 'NO LOOK', text });
+    if (navigator.share) return await navigator.share({ title: 'NO LOOK', text });
+  } catch (e) { if (e.name === 'AbortError' || /cancel/i.test(e.message)) return; }
+  await copyText(text, 'Kopiert');
+}
+
+// Klappanzeige. Nur geänderte Ziffern animieren.
+function flaps(value) {
+  return [...value].map(c => c === ':' ? '<span class="colon">:</span>' : `<span class="digit">${esc(c)}</span>`).join('');
+}
+function drawClock(seconds) {
+  const face = $('#sClock');
+  if (face.dataset.seconds === String(seconds)) return;
+  const time = [Math.floor(seconds / 60), seconds % 60].map(v => String(v).padStart(2, '0')).join(':');
+  face.dataset.seconds = seconds;
+  face.setAttribute('aria-label', seconds + ' Sekunden');
+  if (!face.children.length) face.innerHTML = flaps(time);
+  else [...time].forEach((value,i) => {
+    const digit = face.children[i];
+    if (digit.textContent === value) return;
+    digit.textContent = value;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      digit.animate([{transform:'rotateX(-58deg)'},{transform:'rotateX(0)'}], {duration:140});
+  });
+}
+function progress() {
+  const fields = [...$('#sForm').querySelectorAll('input')];
+  const n = fields.filter(f => f.value.trim()).length;
+  $('#progress').textContent = n + '/' + fields.length;
+  $('#progress').setAttribute('aria-label', n + ' von ' + fields.length + ' ausgefüllt');
+}
+$('#sForm').addEventListener('input', progress);
+$('#sForm').onsubmit = e => e.preventDefault();
+function keyboardLayout() {
+  const active = document.activeElement;
+  const visible = window.visualViewport;
+  const editing = visible && $('#sForm').contains(active) && window.innerHeight - visible.height > 100;
+  document.body.classList.toggle('typing', !!editing);
+  if (editing) {
+    document.body.style.setProperty('--visible', visible.height + 'px');
+    document.body.style.setProperty('--viewport-top', visible.offsetTop + 'px');
+    requestAnimationFrame(() => {
+      if (active === document.activeElement) active.closest('.field')?.scrollIntoView({block:'nearest'});
+    });
+  }
+}
+window.visualViewport?.addEventListener('resize', keyboardLayout);
+window.visualViewport?.addEventListener('scroll', keyboardLayout);
+$('#sForm').onfocusin = keyboardLayout;
+$('#sForm').onfocusout = () => requestAnimationFrame(keyboardLayout);
+
 let tt;
-function toast(m) { document.querySelectorAll('.toast').forEach(x => x.remove()); const e = document.createElement('div'); e.className = 'toast'; e.textContent = m; document.body.appendChild(e); clearTimeout(tt); tt = setTimeout(() => e.remove(), 3000); }
+function toast(m) { document.querySelectorAll('.toast').forEach(x => x.remove()); const e = document.createElement('div'); e.className = 'toast'; e.textContent = m; e.setAttribute('role','status'); (menu.open ? menu : document.body).appendChild(e); clearTimeout(tt); tt = setTimeout(() => e.remove(), 3000); }
 
 // ---------- Daten laden ----------
 async function load() {
@@ -265,10 +332,11 @@ function drawNames() {
   $('#names').innerHTML = Array.from({ length: setup.n }, (_, i) => `<input class="t" id="nm${i}" maxlength="14" aria-label="Name ${i + 1}" value="${esc(setup.names[i])}">`).join('');
 }
 document.querySelectorAll('#countSeg button').forEach(b => b.addEventListener('click', () => {
-  setup.n = +b.dataset.n; document.querySelectorAll('#countSeg button').forEach(x => x.classList.toggle('on', x === b)); drawNames();
+  document.querySelectorAll('#names input').forEach((input,i) => { setup.names[i] = input.value; });
+  setup.n = +b.dataset.n; selectChoice('countSeg',setup.n); drawNames();
 }));
 document.querySelectorAll('#timeSeg button').forEach(b => b.addEventListener('click', () => {
-  setup.secs = +b.dataset.s; document.querySelectorAll('#timeSeg button').forEach(x => x.classList.toggle('on', x === b));
+  setup.secs = +b.dataset.s; selectChoice('timeSeg',setup.secs);
 }));
 $('#btnPlay').addEventListener('click', () => {
   const names = Array.from({ length: setup.n }, (_, i) => ($('#nm' + i).value.trim() || `Spieler ${i + 1}`).slice(0, 14));
@@ -302,18 +370,15 @@ function colLabel(c, round) { return c === 'joker' ? `Joker: ${round.joker.label
 
 function intro() {
   show('intro');
+  $('#introRound').textContent = G.mode === 'daily' ? 'Daily' : 'Runde ' + G.roundNo;
   $('#btnStart').classList.toggle('hidden', G.mode === 'online');
-  if (G.mode === 'online') setTimeout(() => { if (G && G.mode === 'online' && !$('#intro').classList.contains('hidden')) startSheet(); }, 2600);
+  const current = G;
+  if (G.mode === 'online') setTimeout(() => { if (G === current && G.mode === 'online' && !$('#intro').classList.contains('hidden')) startSheet(); }, 2600);
   const multi = G.players.length > 1;
-  $('#introWho').textContent = multi ? `${G.players[G.cur].name} ist dran. Die anderen schauen weg.` : (G.mode === 'daily' ? `Daily vom ${new Date().toLocaleDateString('de-DE')}` : 'Neue Runde');
+  $('#introWho').textContent = G.mode === 'online' ? 'Gleich geht’s los!' : multi ? `${G.players[G.cur].name} ist dran. Die anderen schauen weg.` : (G.mode === 'daily' ? `Daily vom ${new Date().toLocaleDateString('de-DE')}` : 'Neue Runde');
   $('#introCols').innerHTML = G.round.columns.map(c => `<li><span>${esc(colLabel(c, G.round))}</span><small>${esc(HINT[c])}</small></li>`).join('');
-  const el = $('#introLetter');
-  if (G.cur === 0) {
-    el.classList.add('roll');
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let n = 0; const abc = 'ABCDEFGHIJKLMNOPRSTUVWZ';
-    const iv = setInterval(() => { el.textContent = abc[Math.floor(Math.random() * abc.length)]; if (++n > (reduce ? 0 : 14)) { clearInterval(iv); el.classList.remove('roll'); el.textContent = G.round.letter; buzz('heavy'); } }, 70);
-  } else el.textContent = G.round.letter;
+  $('#introLetter').textContent = G.round.letter;
+  buzz('heavy');
 }
 $('#btnStart').addEventListener('click', startSheet);
 
@@ -325,29 +390,39 @@ function startSheet() {
   $('#sLetter').textContent = R.letter;
   $('#sWho').textContent = G.players.length > 1 ? p.name : (G.mode === 'daily' ? 'Daily' : 'Solo');
   $('#sSub').textContent = `Alles mit ${R.letter}`;
-  $('#sForm').innerHTML = R.columns.map((c, i) => `<div class="field"><label for="f${i}">${esc(colLabel(c, R))}<small>${esc(HINT[c])}</small></label>
-    <input id="f${i}" autocapitalize="words" spellcheck="false" enterkeyhint="next"><div class="rec" id="r${i}"></div></div>`).join('');
+  $('#roundTitle').textContent = G.mode === 'daily' ? 'Daily' : 'Runde ' + G.roundNo;
+  $('#sForm').innerHTML = R.columns.map((c, i) => `<div class="field">
+    <label for="f${i}">${icon(c)}<span>${LABEL[c]}${c === 'joker' ? '<small>'+esc(R.joker.label)+'</small>' : ''}</span></label>
+    <input id="f${i}" aria-describedby="r${i}" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="${i === R.columns.length-1 ? 'done' : 'next'}">
+    <span class="rec" id="r${i}"></span></div>`).join('');
+  progress();
   R.columns.forEach((c, i) => {
     const inp = $('#f' + i); let deb;
-    inp.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => recognise(i), 350); });
+    inp.addEventListener('input', () => {
+      inp.classList.toggle('long', inp.value.length > 14);
+      clearTimeout(deb);
+      deb = setTimeout(() => {
+        if (inp.isConnected && !$('#sheet').classList.contains('hidden')) recognise(i);
+      }, 350);
+    });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const nx = $('#f' + (i + 1)); nx ? nx.focus() : inp.blur(); } });
   });
-  endAt = Date.now() + G.secs * 1000;
-  tick(); stopClock(); clock = setInterval(tick, 250);
-  setTimeout(() => $('#f0').focus(), 50);
+  endAt = Math.min(Date.now() + G.secs * 1000, G.stopBy ?? Infinity);
+  stopClock(); clock = setInterval(tick, 250); tick();
+  if ($('#sheet').classList.contains('hidden')) return;
+  $('#f0').focus({preventScroll:true});
 }
 function recognise(i) {
   const txt = $('#f' + i).value.trim();
   if (txt.length < 2) { $('#r' + i).textContent = ''; return; }
   const j = judge(I, D, G.round, i, txt, IEXT);
   // Nur zeigen, was erkannt wurde, nicht ob es gilt
-  $('#r' + i).textContent = j.status === 'unknown' ? 'nicht in der Datenbank, VAR prüft am Ende' : `erkannt: ${j.name}`;
+  $('#r' + i).textContent = j.status === 'unknown' ? 'Unbekannt · VAR nach Abpfiff' : `erkannt: ${j.name}`;
 }
 function tick() {
   const left = Math.max(0, endAt - Date.now());
-  $('#sClock').textContent = Math.ceil(left / 1000);
+  drawClock(Math.ceil(left / 1000));
   $('#sClock').classList.toggle('low', left < 10000);
-  $('#sBar div').style.width = (left / (G.secs * 1000) * 100) + '%';
   if (left <= 0) finishSheet(0);
 }
 $('#btnStop').addEventListener('click', () => {
@@ -357,7 +432,9 @@ $('#btnStop').addEventListener('click', () => {
 });
 
 function finishSheet(leftMs) {
+  if ($('#sheet').classList.contains('hidden') || G.submitted) return;
   stopClock();
+  document.activeElement?.blur();
   const R = G.round, i = G.cur;
   R.columns.forEach((c, k) => {
     const txt = ($('#f' + k).value || '').trim();
@@ -402,66 +479,112 @@ function computeScores() {
   return pts.map((row, i) => ({ row, total: row.reduce((t, x) => t + x.base + x.bonus, 0) + G.tempo[i] }));
 }
 
-function showResults() {
-  show('results');
-  const R = G.round, multi = G.players.length > 1;
-  const S = computeScores();
-  $('#rTitle').textContent = `Auswertung · ${R.letter}`;
-  $('#rSub').textContent = multi ? 'Tippe auf "streichen", wenn die Runde eine Antwort nicht gelten lässt.' : 'Seltene Antworten bringen bis zu 10 Bonuspunkte.';
-  $('#rList').innerHTML = R.columns.map((c, k) => `<div class="res"><h3>${esc(colLabel(c, R))}<small>${esc(HINT[c])}</small></h3>
-    ${G.players.map((p, i) => {
-      const a = effective(i, k), x = S[i].row[k], txt = G.texts?.[i]?.[k] ?? a.typed ?? '';
-      const good = a.status === 'ok' || a.status === 'var';
-      const meta = a.status === 'empty' ? '' : [multi ? p.name : '', a.name && a.status !== 'unknown' ? `erkannt: ${a.name}` : '', VERDICT[a.status] || a.status, a.reason || ''].filter(Boolean).join(' · ');
-      const actions = [];
-      if (a.status === 'unknown') actions.push(`<button data-var="${i}:${k}">VAR prüfen</button>`);
-      if (multi && good) actions.push(`<button data-ovr="${i}:${k}">streichen</button>`);
-      if (multi && a.status === 'overruled') actions.push(`<button data-ovr="${i}:${k}">doch gelten lassen</button>`);
-      return `<div class="ans"><span class="txt ${good ? '' : (a.status === 'empty' ? '' : 'bad')}">${esc(txt || '–')}</span>
-        <span class="pts ${good ? 'ok' : ''}">${good ? '+' + (x.base + x.bonus) : '0'}</span>
-        <span class="meta">${esc(meta)}${good && x.bonus ? ` · Seltenheit +${x.bonus}` : ''}</span>
-        ${actions.length ? `<span class="act">${actions.join('')}</span>` : ''}</div>`;
-    }).join('')}</div>`).join('');
-  $('#rList').querySelectorAll('[data-var]').forEach(b => b.addEventListener('click', () => runVar(...b.dataset.var.split(':').map(Number))));
-  $('#rList').querySelectorAll('[data-ovr]').forEach(b => b.addEventListener('click', () => {
-    const key = b.dataset.ovr; G.overrule[key] = !G.overrule[key];
-    if (G.mode === 'online') ON?.t.send('ovr', { roundNo: G.roundNo, key, val: G.overrule[key] });
-    showResults();
-  }));
-
-  if (multi) {
-    $('#rTotal').textContent = '';
-    const ranking = G.players.map((p, i) => ({ name: p.name, round: S[i].total, tempo: G.tempo[i], total: p.total + S[i].total })).sort((a, b) => b.total - a.total);
-    $('#rBoard').innerHTML = ranking.map(r => `<li><span>${esc(r.name)} <small style="color:var(--muted)">+${r.round}${r.tempo ? ` (Tempo +${r.tempo})` : ''}</small></span><b>${r.total}</b></li>`).join('');
-    if (G.mode === 'online') {
-      G.lastScores = S;
-      const host = ON && ON.isHost();
-      $('#btnNext').textContent = host ? 'Nächste Runde' : 'Warte auf Host…';
-      $('#btnNext').disabled = !host;
-      $('#btnNext').onclick = () => onlineStartRound();
-    } else {
-      $('#btnNext').disabled = false;
-      $('#btnNext').textContent = 'Nächste Runde';
-      $('#btnNext').onclick = () => { G.players.forEach((p, i) => { p.total += S[i].total; }); newRound(); };
-    }
-  } else {
-    $('#rBoard').innerHTML = '';
-    $('#rTotal').textContent = `${S[0].total} Punkte` + (G.tempo[0] ? ` (Tempo +${G.tempo[0]})` : '');
-    $('#btnNext').disabled = false;
-    $('#btnNext').textContent = G.mode === 'daily' ? 'Training: neue Runde' : 'Nächste Runde';
-    $('#btnNext').onclick = () => { G.mode = 'solo'; newRound(); };
-  }
-  if (G.mode === 'daily') {
-    store.set('daily-' + today, { round: G.round, answers: G.answers, tempo: G.tempo, texts: G.texts });
-    const line = R.columns.map((c, k) => { const a = effective(0, k); return a.status === 'ok' || a.status === 'var' ? (S[0].row[k].bonus >= 7 ? '🟪' : '🟩') : '⬜'; }).join('');
-    const text = `Stadt Land Fußball · Daily ${new Date().toLocaleDateString('de-DE')}\nBuchstabe ${R.letter} · ${R.joker.label}\n${line} ${S[0].total} Punkte`;
-    $('#rShare').innerHTML = `<p class="lead" style="margin:10px 0 4px">🟪 = seltene Antwort</p><div class="share">${esc(text)}</div><div class="row"><button class="btn ghost" id="btnCopy">${ShareP ? 'Ergebnis teilen' : 'Ergebnis kopieren'}</button></div>`;
-    $('#btnCopy').addEventListener('click', async () => {
-      if (ShareP) { try { await ShareP.share({ title: 'Stadt Land Fußball', text }); } catch (e) { /* abgebrochen */ } return; }
-      try { await navigator.clipboard.writeText(text); $('#btnCopy').textContent = 'Kopiert'; } catch (e) { $('#btnCopy').textContent = 'Kopieren nicht möglich'; }
-    });
-  } else $('#rShare').innerHTML = '';
+function resultHeading(scores) {
+  if (G.mode === 'daily') return 'Daily';
+  if (scores.length === 1) return 'Abpfiff!';
+  if (scores.length !== 2) return 'Spieltag';
+  if (scores[0].total === scores[1].total) return 'Remis!';
+  const home = ON ? G.players.findIndex(p => p.id === ON.hostId) : 0;
+  if (home < 0) return 'Abpfiff!';
+  return scores[home].total > scores[1-home].total ? 'Heimsieg!' : 'Auswärtssieg!';
 }
+
+function reportRow(c, k, i, S, multi) {
+  const a = effective(i,k), x = S[i].row[k];
+  const good = ['ok','var'].includes(a.status);
+  const txt = G.texts?.[i]?.[k] ?? a.typed ?? '';
+  const key = i + ':' + k;
+  const actions = [];
+  if (a.status === 'unknown') actions.push(`<button data-var="${key}">VAR prüfen</button>`);
+  if (multi && good) actions.push(`<button data-ovr="${key}">Streichen</button>`);
+  if (multi && a.status === 'overruled') actions.push(`<button data-ovr="${key}">Doch gelten lassen</button>`);
+  const note = [VERDICT[a.status], a.name && a.status !== 'unknown' ? 'Erkannt als ' + a.name : '', a.reason,
+    x.bonus ? `${x.base} Punkte + ${x.bonus} Seltenheitsbonus` : '', c === 'joker' ? G.round.joker.label : ''].filter(Boolean).join(' · ');
+  const verdict = a.status === 'var' || a.status === 'varNo';
+  const warning = !good && a.status !== 'empty';
+  return `<details data-row="${key}" ${warning || verdict ? 'open' : ''}>
+    <summary class="scoreline">
+      <span>${icon(c)}${LABEL[c]}</span>
+      <span class="ink ${warning ? 'bad' : ''}">${esc(txt || '·')}</span>
+      <b>${good ? '+' + (x.base + x.bonus) : '0'}</b>
+    </summary>
+    <div class="detail">${verdict ? '<strong class="stamp">VAR</strong> ' : ''}${esc(note)}
+      ${actions.length ? '<div class="actions">'+actions.join('')+'</div>' : ''}
+    </div>
+  </details>`;
+}
+
+function showResults() {
+  const refreshing = !$('#results').classList.contains('hidden');
+  const opened = new Map([...document.querySelectorAll('#rList details')].map(d => [d.dataset.row, d.open]));
+  if (!refreshing) {
+    show('results');
+    G.viewer = G.mode === 'online' ? G.cur : 0;
+  }
+  const R = G.round, multi = G.players.length > 1, S = computeScores();
+  const i = G.viewer;
+  $('#rTitle').textContent = G.mode === 'daily' ? 'Daily · ' + R.letter : 'Runde ' + G.roundNo;
+  $('#rHeadline').textContent = resultHeading(S);
+  $('#rHeadline').classList.toggle('long', $('#rHeadline').textContent.length > 9);
+  const ranking = G.players.map((p,j) => ({name:p.name, j, points:S[j].total, total:p.total+S[j].total}));
+  if (ranking.length > 2) ranking.sort((a,b) => b.total - a.total);
+  $('#rBoard').classList.toggle('league', ranking.length > 2);
+  $('#rBoard').innerHTML = multi ? ranking.map(player => `<li>
+    <button data-view="${player.j}" aria-pressed="${i === player.j}" aria-label="${esc(player.name)}, ${player.points} Punkte, Bogen ansehen">
+      <span>${esc(player.name)}</span><b>${ranking.length === 2 ? flaps(String(player.points).padStart(2,'0')) : '+'+player.points}</b>
+      ${G.roundNo > 1 || ranking.length > 2 ? '<small>Gesamt '+player.total+'</small>' : ''}
+    </button></li>`).join('') : '';
+  $('#rTotal').innerHTML = multi ? '' : `<b>${flaps(String(S[0].total))}</b> Punkte`;
+  $('#rList').innerHTML = R.columns.map((c,k) => reportRow(c,k,i,S,multi)).join('') +
+    `<div class="tempo">${icon('watch')}Tempo <b>+${G.tempo[i]}</b></div>`;
+  if (refreshing) $('#rList').querySelectorAll('details').forEach(d => {
+    if (opened.has(d.dataset.row) && d.querySelector('[data-ovr]') && !d.open) d.open = opened.get(d.dataset.row);
+  });
+  $('#rSub').textContent = (multi ? 'Tippe auf einen Namen, um den Bogen zu wechseln. ' : '') +
+    'Tippe auf eine Antwort für Details' + (multi ? ' und Korrekturen.' : '.');
+  const next = $('#btnNext');
+  const host = G.mode !== 'online' || ON.isHost();
+  next.disabled = !host;
+  const caption = !host ? 'Warte auf Host…' : G.mode === 'daily' ? 'Weiter trainieren' : multi ? 'Revanche!' : 'Nächste Runde';
+  next.innerHTML = (host ? icon('replay') : '') + caption;
+  if (G.mode === 'online') {
+    G.lastScores = S;
+    next.onclick = onlineStartRound;
+  } else {
+    next.onclick = () => {
+      if (multi) G.players.forEach((p,j) => { p.total += S[j].total; });
+      else G.mode = 'solo';
+      newRound();
+    };
+  }
+  let text = `NO LOOK · Runde ${G.roundNo} · ${R.letter}\n` +
+    ranking.map(p => `${p.name}: ${p.points} Punkte`).join('\n');
+  if (G.mode === 'daily') {
+    store.set('daily-' + today, { round:R, answers:G.answers, tempo:G.tempo, texts:G.texts });
+    const line = R.columns.map((c,k) => ['ok','var'].includes(effective(0,k).status) ? (S[0].row[k].bonus >= 7 ? '🟪' : '🟩') : '⬜').join('');
+    text = `NO LOOK · Daily ${new Date().toLocaleDateString('de-DE')}\nBuchstabe ${R.letter} · ${R.joker.label}\n${line} ${S[0].total} Punkte`;
+  }
+  $('#rShare').innerHTML = (G.mode === 'daily' ? `<p class="share">${esc(text)}</p><small>Violett = seltene Antwort</small>` : '') +
+    `<button id="btnCopy">${icon('share')}Ergebnis teilen</button>`;
+  $('#btnCopy').onclick = () => share(text);
+}
+$('#rBoard').onclick = e => {
+  const btn = e.target.closest('[data-view]');
+  if (!btn) return;
+  G.viewer = Number(btn.dataset.view);
+  showResults();
+  $('#rBoard [aria-pressed="true"]').focus({preventScroll:true});
+};
+$('#rList').onclick = e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  if (btn.dataset.var) return runVar(...btn.dataset.var.split(':').map(Number));
+  const key = btn.dataset.ovr;
+  if (!key) return;
+  G.overrule[key] = !G.overrule[key];
+  if (G.mode === 'online') ON?.t.send('ovr', { roundNo:G.roundNo, key, val:G.overrule[key] });
+  showResults();
+};
 
 // ---------- VAR: Claude prüft Antworten, die nicht in der Datenbank sind ----------
 async function runVar(i, k) {
@@ -469,6 +592,7 @@ async function runVar(i, k) {
   let sample = null;
   try { sample = window.claude?.use ? await window.claude.use('sample') : null; } catch (e) { sample = null; }
   const manual = () => {
+    if (G?.round !== R || $('#results').classList.contains('hidden')) return;
     layer(`<div class="ov"><div class="dlg"><h3>Entscheidet selbst</h3>
       <p>„${esc(txt)}“ steht nicht in der Datenbank und der VAR ist nicht erreichbar. Gilt die Antwort für ${esc(colLabel(col, R))} mit ${esc(R.letter)}?</p>
       <div class="row"><button class="btn ghost" id="vNo">Gilt nicht</button><button class="btn" id="vYes">Gilt</button></div></div></div>`);
@@ -491,6 +615,7 @@ Antwort des Spielers: "${txt.slice(0, 80)}"
 Antworte nur mit JSON: {"valid": true|false, "recognized": "korrekter vollständiger Name oder leer", "reason": "ein kurzer deutscher Satz"}`;
   try {
     const out = await sample.json(prompt, { webSearch: true, modelTier: 'default' });
+    if (G?.round !== R || $('#results').classList.contains('hidden')) return;
     setVar(i, k, !!out?.valid, String(out?.reason || '').slice(0, 160), String(out?.recognized || '').slice(0, 80));
   } catch (e) {
     manual();
@@ -508,6 +633,7 @@ async function varBackend(i, k, txt, col, manual) {
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const out = await res.json();
+    if (G?.round !== R || $('#results').classList.contains('hidden')) return;
     setVar(i, k, !!out.valid, String(out.reason || '').slice(0, 160), String(out.recognized || '').slice(0, 80));
   } catch (e) { manual(); }
 }
@@ -525,7 +651,7 @@ function openRules() {
     <h4>Welcher Buchstabe zählt</h4><p>Spieler und Trainer: der Nachname oder Künstlername (Kaká, Pelé). Vereine und Stadien: jedes Namenswort außer Kürzeln wie FC, SV, AC und Wörtern wie Stadion oder Arena. FC Bayern München gilt für B und M, Allianz Arena für A. Länder: der Anfang des Namens. Es zählt der Name, den du hingeschrieben hast.</p>
     <h4>Joker</h4><p>Ein Spieler mit dem Buchstaben, der zusätzlich ein Kriterium erfüllt, z. B. „spielte für Ajax“. Dieselbe Person darf in einer Runde nicht zweimal punkten.</p>
     <h4>Punkte</h4><p>Allein: 10 je richtige Antwort. Zu mehreren: allein richtig 20, verschiedene richtige Antworten je 10, gleiche Antwort je 5. Dazu bis zu 10 Seltenheitspunkte: Je unbekannter (gemessen an Wikipedia-Sprachversionen), desto mehr.</p>
-    <h4>VAR</h4><p>Steht eine Antwort nicht in der Datenbank, prüft Claude sie auf Wunsch mit Websuche. VAR-Antworten bekommen keinen Seltenheitsbonus. Zu mehreren kann die Runde jede Antwort streichen.</p>
+    <h4>VAR</h4><p>Unbekannte Antworten kannst du per KI prüfen lassen. Ist der VAR nicht erreichbar, entscheidet die Runde. VAR-Antworten bekommen keinen Seltenheitsbonus. Zu mehreren kann die Runde jede Antwort streichen.</p>
     <h4>Daten</h4><p>${esc(META?.source || '')}, Stand ${esc(META?.generatedAt || '')}: ${((D?.persons.length || 0) + EXTRA).toLocaleString('de')} Personen, ${(D?.clubList.length || 0).toLocaleString('de')} Vereine, ${(D?.stadiums.length || 0).toLocaleString('de')} Stadien.</p>
     <div class="row"><button class="btn" id="rOk">Verstanden</button></div></div></div>`);
   $('#rOk').addEventListener('click', closeLayer);
@@ -553,7 +679,7 @@ async function connect(code) {
       while (alive) {
         try {
           const r = await fetch(`${base}?code=${code}&after=${after}`, { cache: 'no-store' });
-          if (r.ok) for (const e of (await r.json()).events || []) { after = Math.max(after, e.s); if (e.from !== ME.id && EVENTS.includes(e.ev)) fire(e.ev, e.p); }
+          if (r.ok) for (const e of (await r.json()).events || []) { if (!alive) break; after = Math.max(after, e.s); if (e.from !== ME.id && EVENTS.includes(e.ev)) fire(e.ev, e.p); }
         } catch (e) { /* kurz offline: nächster Versuch */ }
         await sleep(document.hidden ? 3000 : 1000);
       }
@@ -580,8 +706,14 @@ async function enterRoom(code, create) {
   code = code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
   if (code.length !== 4) return toast('Der Code hat 4 Zeichen.');
   ME.name = myName(); store.set('onName', ME.name);
+  if (menu.dataset.busy) return;
+  menu.dataset.busy = '1';
+  const btn = create ? $('#btnCreate') : $('#btnJoin');
+  btn.disabled = true;
   let t;
   try { t = await connect(code); } catch (e) { return toast('Keine Verbindung: ' + e.message); }
+  finally { btn.disabled = false; delete menu.dataset.busy; }
+  if (!menu.open || $('#onlineCard').classList.contains('hidden')) { t.close(); return; }
   ON = {
     code, t, created: create, secs: 90, peers: new Map(), joinedAt: Date.now(),
     hostId: create ? ME.id : null,
@@ -634,15 +766,17 @@ function renderLobby() {
   if (!ON) return;
   $('#lCode').textContent = ON.code;
   const r = roster();
-  $('#lPlayers').innerHTML = r.map(p => `<li><span>${esc(p.name)}${p.id === ME.id ? ' <small>(du)</small>' : ''}</span><small>${p.id === ON.hostId ? 'Host' : ''}</small></li>`).join('');
+  selectChoice('lTimeSeg',ON.secs);
+  $('#lPlayers').innerHTML = r.map((p,i) => `<li>${icon(i % 2 ? 'guest' : 'portrait')}<span>${esc(p.name)}${p.id === ME.id ? ' <small>(du)</small>' : ''}</span>
+    ${p.id === ON.hostId ? '<b aria-label="Host" class="captain">C</b>' : '<b aria-label="Anwesend">✓</b>'}</li>`).join('');
   const host = ON.isHost();
   $('#lHost').classList.toggle('hidden', !host);
   $('#btnKick').classList.toggle('hidden', !host);
   $('#btnKick').disabled = r.length < 2;
-  $('#lStatus').textContent = r.length < 2 ? 'Warte auf Mitspieler. Teile den Code oder den Link.' : host ? 'Alle da? Dann Anpfiff.' : 'Warte auf den Anpfiff des Hosts…';
+  $('#lStatus').textContent = r.length < 2 ? 'Warte auf Mitspieler. Teile den Code oder den Link.' : host ? '' : 'Warte auf den Anpfiff des Hosts…';
 }
 document.querySelectorAll('#lTimeSeg button').forEach(b => b.addEventListener('click', () => {
-  ON.secs = +b.dataset.s; document.querySelectorAll('#lTimeSeg button').forEach(x => x.classList.toggle('on', x === b));
+  ON.secs = +b.dataset.s; selectChoice('lTimeSeg',ON.secs);
 }));
 $('#btnCreate').addEventListener('click', () => enterRoom(newCode(), true));
 $('#btnJoin').addEventListener('click', () => enterRoom($('#onCode').value, false));
@@ -650,18 +784,14 @@ $('#onCode').addEventListener('keydown', e => { if (e.key === 'Enter') enterRoom
 $('#btnLeave').addEventListener('click', () => leaveRoom());
 $('#btnKick').addEventListener('click', () => onlineStartRound());
 $('#btnShareRoom').addEventListener('click', async () => {
-  const base = CONFIG.webUrl || (location.protocol.startsWith('http') ? location.origin + location.pathname : '');
-  const link = base ? `${base}?raum=${ON.code}` : '';
-  const text = `Spiel mit mir Stadt Land Fußball! Raumcode: ${ON.code}${link ? '\n' + link : ''}`;
-  try {
-    if (ShareP) return await ShareP.share({ title: 'Stadt Land Fußball', text });
-    if (navigator.share) return await navigator.share({ title: 'Stadt Land Fußball', text });
-    await navigator.clipboard.writeText(text); toast('Einladung kopiert');
-  } catch (e) { /* abgebrochen */ }
+  const base = location.protocol.startsWith('http') && !CAP ? location.origin + location.pathname : CONFIG.webUrl;
+  const link = base ? `${base}?raum=${ON.code}${LOCAL ? '&local=1' : ''}` : '';
+  await share(`Spiel mit mir NO LOOK! Raumcode: ${ON.code}${link ? '\n' + link : ''}`);
 });
 function leaveRoom() {
   stopClock();
-  if (ON) { try { ON.t.send('bye', { id: ME.id }); } catch (e) { /* egal */ } clearInterval(ON.hbTimer); setTimeout(() => ON?.t.close(), 300); }
+  if (ON) { try { ON.t.send('bye', { id: ME.id }); } catch (e) { /* egal */ } clearInterval(ON.hbTimer); ON.t.close(); }
+  clearTimeout(G?.waitTimer);
   ON = null; G = null;
   history.replaceState(null, '', location.pathname + (LOCAL ? '?local=1' : ''));
   show('home');
@@ -682,6 +812,7 @@ function onlineStartRound() {
 }
 function onlineRound(p) {
   if (!ON) return;
+  clearTimeout(G?.waitTimer);
   const idx = p.roster.findIndex(x => x.id === ME.id);
   if (idx < 0) { toast('Runde läuft schon. Du bist ab der nächsten dabei.'); return; }
   stopClock();
@@ -699,6 +830,8 @@ function onlineRound(p) {
 function onStop(p) {
   if (!G || G.mode !== 'online' || p.roundNo !== G.roundNo || G.submitted) return;
   G.stopped = true;
+  G.stopBy = Date.now() + 10000;
+  if (!$('#intro').classList.contains('hidden')) { toast(p.name + ' hat abgepfiffen!'); return; }
   const left = endAt - Date.now();
   if (left > 10000) endAt = Date.now() + 10000;
   toast(`${p.name} hat abgepfiffen! Noch ${Math.ceil(Math.min(left, 10000) / 1000)} Sekunden.`);
@@ -733,26 +866,26 @@ function renderWait() {
 
 // Einladungslink: ?raum=CODE füllt den Code aus
 function initOnline() {
-  if (!onlineAvailable()) {
-    $('#onlineHint').textContent = 'Online gegen Freunde: in der App oder in der Web-Version.';
-    $('#onlineHint').classList.toggle('hidden', !CONFIG.webUrl && !CAP);
-    return;
-  }
-  $('#onlineCard').classList.remove('hidden');
-  $('#onName').value = store.get('onName', '');
+  const available = onlineAvailable();
+  $('#joinCode').disabled = !available;
+  $('#newRoom').disabled = !available;
+  $('#onlineHint').textContent = available ? 'Online spielt ihr gleichzeitig. Am selben Handy seid ihr nacheinander dran.' : 'Online-Räume gibt es in der Webversion oder mit verbundenem Server.';
   const code = new URLSearchParams(location.search).get('raum');
-  if (code) { $('#onCode').value = code.toUpperCase().slice(0, 4); $('#onlineCard').scrollIntoView({ block: 'center' }); if (!$('#onName').value) $('#onName').focus(); }
+  if (code && available) {
+    $('#onCode').value = code.toUpperCase().slice(0, 4);
+    roomPanel(true);
+  }
 }
 
 load().then(() => {
-  drawNames();
   $('#dataBadge').textContent = badgeText();
   if (Notif) setupReminder();
-  initOnline();
-  const done = store.get('daily-' + today, null);
-  $('#dailyInfo').textContent = done ? 'Heute schon gespielt. Tippe, um dein Ergebnis zu sehen.' : 'Gleicher Buchstabe für alle, einmal am Tag.';
   show('home');
-}).catch(e => { $('#loadMsg').textContent = 'Daten konnten nicht geladen werden (' + e.message + ').'; });
+  initOnline();
+}).catch(e => {
+  $('#loadMsg').textContent = 'Daten konnten nicht geladen werden (' + e.message + ').';
+  $('#retry').classList.remove('hidden');
+});
 async function setupReminder() {
   $('#remindRow').classList.remove('hidden');
   const btn = $('#btnRemind');
@@ -765,7 +898,7 @@ async function setupReminder() {
       } else {
         const p = await Notif.requestPermissions();
         if (p.display !== 'granted') return toast('Mitteilungen sind in den iOS-Einstellungen aus.');
-        await Notif.schedule({ notifications: [{ id: 1, title: 'Stadt Land Fußball', body: 'Der neue Buchstabe ist da. Schaffst du heute alle sechs?', schedule: { on: { hour: 18, minute: 0 }, allowWhileIdle: true } }] });
+        await Notif.schedule({ notifications: [{ id: 1, title: 'NO LOOK', body: 'Der neue Buchstabe ist da. Schaffst du heute alle sechs?', schedule: { on: { hour: 18, minute: 0 }, allowWhileIdle: true } }] });
         store.set('remind', true);
       }
     } catch (e) { toast('Erinnerung konnte nicht gesetzt werden.'); }
