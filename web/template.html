@@ -37,7 +37,7 @@
 }
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--desk);-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}
-body{margin:0;color:var(--press);font:400 16px/1.4 var(--body);background:var(--desk);overflow-x:clip;min-height:100svh;overscroll-behavior-y:none;
+body{display:flow-root;margin:0;color:var(--press);font:400 16px/1.4 var(--body);background:var(--desk);overflow-x:clip;min-height:100svh;overscroll-behavior-y:none;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 input,.sharebox,.dlg p{-webkit-user-select:text;user-select:text}
 img{-webkit-user-drag:none}
@@ -60,7 +60,7 @@ img{display:block;max-width:100%}
 .ico{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 
 /* Der Bogen: eine Papierkarte mit dünnem Druckrand */
-.wrap{position:relative;max-width:500px;min-height:calc(100svh - 12px);margin:6px auto;
+.wrap{position:relative;max-width:500px;min-height:calc(100svh - max(6px,env(safe-area-inset-top)) - max(6px,env(safe-area-inset-bottom)));margin:6px auto;
   margin-top:max(6px,env(safe-area-inset-top));margin-bottom:max(6px,env(safe-area-inset-bottom));
   padding:0 max(12px,env(safe-area-inset-right)) 14px max(12px,env(safe-area-inset-left));
   background:var(--grain),var(--mottle),radial-gradient(120% 90% at 50% 40%,var(--paper) 55%,var(--paper-2));
@@ -131,7 +131,7 @@ input.t:focus{outline:0;box-shadow:inset 0 0 0 2px var(--red)}
 #home .hd .ib{font-size:40px}
 .coverbox{position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:8px 0 2px;min-height:200px;margin-inline:-8px}
 .coverbox h1{margin:0;width:100%;display:flex;justify-content:center}
-.coverbox img{width:100%;height:auto;max-height:max(240px,calc(100svh - 408px));object-fit:contain;aspect-ratio:590/688}
+.coverbox img{width:100%;height:auto;max-height:max(200px,calc(100svh - 408px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));object-fit:contain;aspect-ratio:590/688}
 .coverbox+.rule{margin:2px 0 18px}
 .menu{display:grid;gap:12px}
 .menu .main{min-height:78px;font-size:clamp(24px,9.2vw,37px);justify-content:center;padding-inline:12px;white-space:nowrap;gap:14px}
@@ -219,7 +219,7 @@ input.t:focus{outline:0;box-shadow:inset 0 0 0 2px var(--red)}
 #sForm label{display:grid;grid-template-columns:56px minmax(0,1fr);gap:6px;align-items:center;padding:4px 8px 4px 2px;border-right:var(--line);margin-block:6px;cursor:text}
 #sForm label img{width:56px;height:50px;object-fit:contain}
 #sForm label b{font:700 clamp(19px,6.2vw,24px)/1.05 var(--label);overflow-wrap:anywhere}
-#sForm label small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font:italic 400 13.5px/1.15 var(--body);color:var(--press);margin-top:2px;overflow-wrap:break-word;hyphens:auto}
+#sForm label small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font:italic 400 13.5px/1.15 var(--body);color:var(--press);margin-top:2px;overflow-wrap:break-word;hyphens:manual}
 #sForm .slot{position:relative;display:flex;align-items:center;padding:5px 2px 5px 8px}
 #sForm input{width:100%;min-height:52px;padding:2px 8px 0;font:400 clamp(30px,10vw,40px)/1.15 var(--hand);color:var(--pen);caret-color:var(--pen);
   background:linear-gradient(var(--faint),var(--faint)) 8px calc(100% - 4px)/calc(100% - 16px) 1px no-repeat;border:2px solid transparent;border-radius:7px}
@@ -327,6 +327,7 @@ dialog::backdrop{background:rgb(20 30 18 / .45)}
 .dlg p{margin:0;font:400 15.5px/1.45 var(--body)}
 .dlg .pair .btn{min-height:58px;font-size:25px}
 .catbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:100%;font:700 19px/1.1 var(--label);color:var(--press);text-decoration:underline;text-underline-offset:4px}
+.joinrow{display:flex;gap:12px}.joinrow>button{flex:1;gap:10px;padding-inline:6px;white-space:nowrap}
 .menu .links{display:flex;justify-content:center;gap:28px;margin-block:-6px}
 .links .catbtn{width:auto}
 .cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -364,9 +365,40 @@ dialog::backdrop{background:rgb(20 30 18 / .45)}
   .row2,.row2.solo-row{grid-template-columns:28px minmax(0,1fr) auto 44px}.row2 .lbl{display:none}.row2 .pts{font-size:20px}.tile{font-size:20px}.tile img{display:none}
   .prof .av{width:44px;height:44px}.rhead{min-height:110px}.plist li{grid-template-columns:48px minmax(0,1fr) 54px}.plist .av{width:44px;height:44px}}
 @media (max-height:700px){
-  .coverbox img{max-height:max(200px,calc(100svh - 390px))}
+  .coverbox img{max-height:max(170px,calc(100svh - 390px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
   .menu .main{min-height:66px}.tile{min-height:60px}
 }
+/* Statusleiste bleibt beim Scrollen frei */
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--desk);z-index:20}
+/* Anpfiff und Spielbogen passen auf einen Bildschirm: Zeilen und Buchstabe geben nach, der Knopf bleibt sichtbar */
+body.fit:not(.kb) .wrap{height:calc(100svh - max(6px,env(safe-area-inset-top)) - max(6px,env(safe-area-inset-bottom)));min-height:0}
+body.fit:not(.kb) #intro,body.fit:not(.kb) #sheet{min-height:0}
+body.fit #introWho{margin-block:min(18px,1.6svh) 4px}
+body.fit .stampwrap{margin:4px 0 8px}
+body.fit .big-letter{font-size:clamp(70px,min(44vw,19svh),210px)}
+body.fit #introCols{flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin:4px 0 10px}
+body.fit #introCols li{flex:1 1 0;min-height:30px;max-height:54px;padding-block:0;overflow:hidden}
+body.fit #introCols li img{height:min(34px,100%)}
+body.fit #intro .btn{flex:none;min-height:clamp(60px,10svh,92px);margin-top:auto}
+body.fit:not(.kb) .sticky .lc{padding:min(14px,1.2svh) 0}
+body.fit:not(.kb) #sLetter{font-size:clamp(60px,min(43.5vw,17svh),172px)}
+body.fit:not(.kb) .fd{font-size:clamp(30px,min(23vw,10svh),98px)}
+body.fit:not(.kb) .colon{font-size:clamp(26px,min(19vw,8svh),82px)}
+body.fit:not(.kb) .clock .panel{padding:min(16px,1.4svh) 2px}
+body.fit:not(.kb) #sForm{flex:1 1 0;min-height:0}
+body.fit:not(.kb) #sForm .field{flex:1 1 0;min-height:44px}
+body.fit:not(.kb) #sForm label{margin-block:min(6px,.5svh);padding-block:0;min-height:0;overflow:hidden}
+body.fit:not(.kb) #sForm label img{height:min(50px,5svh)}
+body.fit:not(.kb) #sForm input{min-height:40px}
+body.fit:not(.kb) #btnStop{flex:none;margin-top:10px;min-height:clamp(60px,10svh,104px)}
+body.fit:not(.kb) #btnStop img{height:clamp(52px,9svh,96px);margin-block:-8px}
+@media (max-height:700px){body.fit:not(.kb) #sForm label{margin-block:0}body.fit:not(.kb) #sForm label b{font-size:18px}body.fit:not(.kb) #sForm label small{font-size:12px;line-height:1.05;margin-top:0;-webkit-line-clamp:2}}
+.card-prev{display:block;width:100%;max-height:52svh;object-fit:contain;margin:4px 0 12px}
+.league{list-style:none;margin:0;padding:0;border-top:var(--line)}
+.league li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:48px;border-bottom:1px solid var(--faint);font:700 21px/1.1 var(--label)}
+.league li small{display:block;font:400 13px/1.3 var(--body);color:var(--muted)}
+.league li.me{background:rgb(190 41 24 / .09)}
+.league li b{font-size:26px;text-align:right;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -405,7 +437,7 @@ dialog::backdrop{background:rgb(20 30 18 / .45)}
       <button class="tile" id="btnDaily"><img src="kurvenheft/art/i-daily.webp" alt=""><span>Daily</span><span class="sub" id="dailyInfo"></span></button>
       <button class="tile" id="btnSolo"><img src="kurvenheft/art/i-solo.webp" alt=""><span>Solo</span></button>
     </div>
-    <button class="codebtn" id="btnCode" aria-haspopup="dialog"><span class="dots" aria-hidden="true"></span>Raumcode eingeben</button>
+    <div class="joinrow"><button class="codebtn" id="btnLeague" aria-haspopup="dialog">Meine Liga</button><button class="codebtn" id="btnCode" aria-haspopup="dialog"><span class="dots" aria-hidden="true"></span>Raumcode</button></div>
     <div class="links"><button class="catbtn" data-cats aria-haspopup="dialog"></button><button class="catbtn hidden" data-ranks>Rangliste</button></div>
   </div>
   <span id="dataBadge"></span>
@@ -491,6 +523,7 @@ dialog::backdrop{background:rgb(20 30 18 / .45)}
     <button class="btn ghost" id="btnShareRes"><svg class="ico"><use href="#i-share"/></svg>Ergebnis teilen</button>
   </div>
   <button class="catbtn" data-cats id="rCats" aria-haspopup="dialog"></button>
+  <button class="btn ghost hidden" id="rLeague"></button>
   <button class="catbtn hidden" id="rRanks">Zur Rangliste</button>
 </section>
 </main>
@@ -530,6 +563,14 @@ dialog::backdrop{background:rgb(20 30 18 / .45)}
     <p class="err" id="cErr" role="alert"></p>
     <p class="hint hidden" id="onlineHint"></p>
     <button class="btn" id="btnJoin">Beitreten</button>
+  </div>
+</dialog>
+
+<!-- Liga mit Freunden -->
+<dialog id="dlgLeague" aria-labelledby="lgTitle">
+  <div class="dlg">
+    <div class="hd"><h2 class="t" id="lgTitle" style="margin:8px 0">Meine Liga</h2><button class="ib" data-close aria-label="Schließen"><svg class="ico"><use href="#i-x"/></svg></button></div>
+    <div id="lgBody" class="stack"></div>
   </div>
 </dialog>
 
@@ -582,7 +623,7 @@ function fit(el, max, min) { let f = max; el.style.fontSize = f + 'px'; while (f
 // ---------- App (iOS über Capacitor): Haptik, Teilen, Erinnerung. Im Browser alles inaktiv. ----------
 const CAP = window.Capacitor?.isNativePlatform?.() ? window.Capacitor : null;
 const plugin = n => { try { return CAP ? (CAP.Plugins?.[n] || CAP.registerPlugin?.(n) || null) : null; } catch (e) { return null; } };
-const Haptics = plugin('Haptics'), ShareP = plugin('Share'), Notif = plugin('LocalNotifications'), GameCenter = plugin('GameCenter');
+const Haptics = plugin('Haptics'), ShareP = plugin('Share'), Notif = plugin('LocalNotifications'), GameCenter = plugin('GameCenter'), ShareCard = plugin('ShareCard');
 function buzz(kind) { try { kind === 'success' ? Haptics?.notification({ type: 'SUCCESS' }) : Haptics?.impact({ style: kind === 'heavy' ? 'HEAVY' : 'LIGHT' }); } catch (e) { /* egal */ } }
 const CONFIG = window.SLF_CONFIG || {};
 const LABEL = { player: 'Spieler', club: 'Verein', stadium: 'Stadion', coach: 'Trainer', country: 'Land', joker: 'Joker' };
@@ -597,6 +638,7 @@ function show(id) {
   for (const s of SCREENS) $('#' + s).classList.toggle('hidden', s !== id);
   $('#loading').setAttribute('aria-busy', id === 'loading');
   document.body.classList.remove('kb');
+  document.body.classList.toggle('fit', id === 'intro' || id === 'sheet');
   scrollTo(0, 0);
 }
 // Dialoge (native <dialog>: Fokusfalle, Esc, Hintergrund inert)
@@ -1083,8 +1125,10 @@ function showResults() {
   btn.querySelector('.ico').classList.toggle('hidden', btn.disabled);
   $('#rCats').classList.toggle('hidden', daily || (G.mode === 'online' && !ON?.isHost()));
   $('#rRanks').classList.toggle('hidden', !daily || !GameCenter);
+  $('#rLeague').classList.toggle('hidden', !daily || !leagueUrl());
+  if (daily) drawLeagueTeaser();
   if (daily) {
-    if (G.day === today) { countStreak(); reportDaily(G.day, S[0].total); }
+    if (G.day === today) { countStreak(); reportDaily(G.day, S[0].total); reportLeague(G.day, S[0].total); }
     store.set('daily-' + G.day, { round: G.round, answers: G.answers, tempo: G.tempo, texts: G.texts });
     $('#rShare').innerHTML = `<div class="sharebox" aria-label="Vorschau des geteilten Ergebnisses">${esc(shareText(S))}</div>`;
   } else $('#rShare').innerHTML = '';
@@ -1093,12 +1137,14 @@ function showResults() {
 // Teilen-Text aus der echten Auswertung. Beim Daily ohne Antworten.
 function shareText(S) {
   const R = G.round;
+  const url = siteUrl();
   if (G.mode === 'daily') {
     const line = R.columns.map((c, k) => { const a = effective(0, k); return a.status === 'ok' || a.status === 'var' ? (S[0].row[k].bonus >= 7 ? '🟪' : '🟩') : '⬜'; }).join('');
-    return `${TITLE} · Daily ${new Date().toLocaleDateString('de-DE')}\nBuchstabe ${R.letter} · ${R.joker.label}\n${line} ${S[0].total} Punkte${streak() > 1 ? `\n${streak()} Tage in Folge` : ''}`;
+    return `${TITLE} · Daily ${new Date().toLocaleDateString('de-DE')}\nBuchstabe ${R.letter} · ${R.joker.label}\n${line} ${S[0].total} Punkte${streak() > 1 ? `\n${streak()} Tage in Folge` : ''}\nSchlägst du das?${url ? ' ' + url : ''}`;
   }
   const rows = G.players.map((p, i) => ({ name: p.name, r: S[i].total, t: p.total + S[i].total })).sort((a, b) => b.t - a.t);
-  return `${TITLE} · ${roundLabel()} · Buchstabe ${R.letter}\n${headline(S)}\n` + rows.map(x => `${x.name}: +${x.r}${G.players.length > 1 ? ` (gesamt ${x.t})` : ''}`).join('\n');
+  const list = rows.map(x => `${x.name}: ${x.r} Punkte${G.players.length > 1 && x.t !== x.r ? ` (gesamt ${x.t})` : ''}`).join('\n');
+  return `${TITLE} · Buchstabe ${R.letter}\n${list}\n${G.players.length > 1 ? 'Revanche?' : 'Schaffst du mehr?'}${url ? ' ' + url : ''}`;
 }
 async function shareOut(text, okMsg) {
   try {
@@ -1108,7 +1154,83 @@ async function shareOut(text, okMsg) {
   try { await navigator.clipboard.writeText(text); toast(okMsg); }
   catch (e) { layer(`<h3>Zum Kopieren</h3><p>Kopieren ist hier nicht erlaubt. Markiere den Text:</p><div class="sharebox" style="user-select:all">${esc(text)}</div><button class="btn" id="cpOk">Fertig</button>`); $('#cpOk').addEventListener('click', closeLayer); }
 }
-$('#btnShareRes').addEventListener('click', () => shareOut(shareText(computeScores()), 'Ergebnis kopiert'));
+$('#btnShareRes').addEventListener('click', async () => {
+  const S = computeScores(), text = shareText(S);
+  try { previewCard(await resultCard(S), text); } catch (e) { shareOut(text, 'Ergebnis kopiert'); }
+});
+
+// ---------- Teilen-Karte: ein Bild im Heft-Look, ohne die Antworten zu verraten ----------
+const siteUrl = () => CONFIG.webUrl || (location.protocol.startsWith('http') ? location.origin + location.pathname : '');
+const PAPER = '#f8ecd0', GREEN = '#063820', RED = '#be2918', RARE = '#5b2a86';
+async function drawCard(paint) {
+  await Promise.all(['700 100px NLTitle', '700 60px NLLabel', '400 40px NLBody'].map(f => document.fonts.load(f)));
+  const cover = new Image(); cover.src = ART + 'cover.webp'; await cover.decode();
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350;
+  const c = cv.getContext('2d');
+  c.fillStyle = PAPER; c.fillRect(0, 0, 1080, 1350);
+  c.strokeStyle = GREEN; c.lineWidth = 6; c.strokeRect(30, 30, 1020, 1290);
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  const text = (t, x, y, size, font, color, max) => { c.fillStyle = color; let s = size; do { c.font = `700 ${s}px ${font}`; s -= 4; } while (max && s > 20 && c.measureText(t).width > max); c.fillText(t, x, y); };
+  paint(c, text, cover);
+  text('Fußball-Stadt-Land-Fluss', 540, 1230, 40, 'NLLabel', GREEN);
+  const url = siteUrl().replace(/^https?:\/\//, '').replace(/\/$/, '');
+  if (url) text(url, 540, 1284, 40, 'NLLabel', RED, 940);
+  return cv.toDataURL('image/png');
+}
+function resultCard(S) {
+  const R = G.round, daily = G.mode === 'daily', multi = G.players.length > 1;
+  return drawCard((c, text, cover) => {
+    c.drawImage(cover, 70, 55, 400, 466);
+    text(daily ? 'DAILY' : 'BUCHSTABE', 760, 160, 70, 'NLTitle', RED);
+    if (daily) text(new Date(G.day + 'T12:00:00').toLocaleDateString('de-DE'), 760, 215, 44, 'NLLabel', GREEN);
+    c.save(); c.translate(760, 370); c.rotate(-0.05);
+    c.strokeStyle = GREEN; c.lineWidth = 10; c.strokeRect(-130, -135, 260, 270);
+    text(R.letter, 0, 85, 230, 'NLTitle', GREEN, 220); c.restore();
+    c.fillStyle = RED; c.fillRect(70, 545, 940, 6); c.fillRect(70, 563, 940, 3);
+    if (multi) {
+      text(headline(S).toUpperCase(), 540, 670, 90, 'NLTitle', GREEN, 920);
+      G.players.map((p, i) => ({ n: p.name, r: S[i].total })).sort((a, b) => b.r - a.r).slice(0, 6).forEach((x, i) => {
+        const y = 770 + i * 70;
+        c.textAlign = 'left'; text(`${i + 1}. ${x.n}`, 140, y, 56, 'NLLabel', i ? GREEN : RED, 640);
+        c.textAlign = 'right'; text(String(x.r), 940, y, 56, 'NLTitle', i ? GREEN : RED); c.textAlign = 'center';
+      });
+    } else {
+      text(String(S[0].total), 540, 840, 280, 'NLTitle', GREEN);
+      text('PUNKTE', 540, 915, 60, 'NLLabel', RED);
+      const n = R.columns.length, w = 130, gap = 22, x0 = 540 - (n * w + (n - 1) * gap) / 2;
+      R.columns.forEach((col, k) => {
+        const a = effective(0, k), hit = a.status === 'ok' || a.status === 'var', x = x0 + k * (w + gap);
+        c.fillStyle = hit ? (S[0].row[k].bonus >= 7 ? RARE : GREEN) : PAPER; c.fillRect(x, 960, w, w);
+        c.strokeStyle = hit ? c.fillStyle : '#d6c8a9'; c.lineWidth = 5; c.strokeRect(x, 960, w, w);
+        if (hit) text('✓', x + w / 2, 1055, 90, 'NLLabel', PAPER);
+        text(LABEL[col], x + w / 2, 1128, 32, 'NLLabel', GREEN, w);
+      });
+      if (daily && streak() > 1) text(`${streak()} Tage in Folge`, 540, 1180, 38, 'NLLabel', RED);
+    }
+  });
+}
+function inviteCard(league, code) {
+  return drawCard((c, text, cover) => {
+    c.drawImage(cover, 260, 50, 560, 653);
+    text('KOMM IN MEINE LIGA', 540, 810, 84, 'NLTitle', GREEN, 940);
+    text(league, 540, 900, 70, 'NLLabel', RED, 900);
+    c.strokeStyle = GREEN; c.lineWidth = 8; c.setLineDash([22, 14]); c.strokeRect(240, 950, 600, 190); c.setLineDash([]);
+    text(code, 540, 1092, 140, 'NLTitle', GREEN, 540);
+  });
+}
+function previewCard(src, text) {
+  layer(`<img class="card-prev" alt="Vorschau deines Bildes" src="${src}"><button class="btn" id="cardGo">Teilen</button>`);
+  $('#cardGo').addEventListener('click', () => shareImage(src, text));
+}
+async function shareImage(src, text) {
+  try {
+    if (ShareCard) { await ShareCard.share({ image: src.split(',')[1], text, title: TITLE }); return; }
+    const bytes = Uint8Array.from(atob(src.split(',')[1]), ch => ch.charCodeAt(0));
+    const files = [new File([bytes], 'no-look.png', { type: 'image/png' })];
+    if (navigator.canShare?.({ files })) { await navigator.share({ files, text }); return; }
+  } catch (e) { if (e?.name === 'AbortError') return; }
+  shareOut(text, 'Text kopiert. Das Bild kannst du gedrückt halten und sichern.');
+}
 
 // ---------- VAR: Claude prüft Antworten, die nicht in der Datenbank sind ----------
 async function runVar(i, k) {
@@ -1414,6 +1536,90 @@ function renderWait() {
     <span class="s">${G.got.has(i) ? '<svg class="ico" role="img" aria-label="fertig"><use href="#i-check"/></svg>' : '<span class="writing" role="img" aria-label="schreibt noch">…</span>'}</span></li>`).join('');
 }
 
+// ---------- Liga mit Freunden ----------
+const leagueUrl = () => CONFIG.leagueUrl || (CONFIG.roomUrl ? CONFIG.roomUrl.replace(/room$/, 'league') : '');
+let LG = null; // letzte Tabelle
+const myLeague = () => store.get('liga', '');
+const LG_ERR = { 'not found': 'Diese Liga gibt es nicht.', full: 'Die Liga ist voll.', 'too many requests': 'Zu viele Versuche, bitte kurz warten.' };
+async function leagueCall(action, extra = {}) {
+  const saved = store.get('dailyScore', null);
+  const res = await fetch(leagueUrl(), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10000),
+    body: JSON.stringify({ action, code: myLeague(), from: ME.id, key: ME.key, day: today, player: profile().name, points: saved?.day === today ? saved.points : undefined, ...extra })
+  });
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(LG_ERR[out.error] || 'Die Liga ist gerade nicht erreichbar.'), { code: out.error });
+  return out;
+}
+// Tabelle holen; meldet dabei das heutige Daily-Ergebnis mit
+async function syncLeague() {
+  if (!leagueUrl() || !myLeague()) return (LG = null);
+  try { LG = await leagueCall('score'); }
+  catch (e) { if (e.code === 'not found' || e.code === 'not a member') { store.set('liga', ''); LG = null; } else throw e; }
+  return LG;
+}
+async function reportLeague(day, points) {
+  store.set('dailyScore', { day, points });
+  try { await syncLeague(); } catch (e) { /* offline: beim nächsten Öffnen der Liga */ }
+  drawLeagueTeaser();
+}
+function drawLeagueTeaser() {
+  const rank = LG ? LG.members.findIndex(m => m.me) + 1 : 0;
+  $('#rLeague').textContent = !myLeague() ? 'Liga gründen und Freunde fordern' : rank ? `Liga: Platz ${rank} von ${LG.members.length}` : 'Zur Liga';
+}
+const inviteUrl = code => { const u = siteUrl(); return u ? `${u}?liga=${code}` : ''; };
+async function invite() {
+  const text = `Komm in meine NO LOOK Liga „${LG.name}“. Jeden Tag ein Buchstabe, montags zählt alles neu.\nCode: ${LG.code}${inviteUrl(LG.code) ? '\n' + inviteUrl(LG.code) : ''}`;
+  try { previewCard(await inviteCard(LG.name, LG.code), text); } catch (e) { shareOut(text, 'Einladung kopiert'); }
+}
+function renderLeague(joinCode, err) {
+  const box = $('#lgBody');
+  if (myLeague() && LG) {
+    box.innerHTML = `<p class="hint"><b>${esc(LG.name)}</b> · Code ${esc(LG.code)} · diese Woche, nur Dailys</p>
+      <ul class="league">${LG.members.map((m, i) => `<li class="${m.me ? 'me' : ''}"><span>${i + 1}.</span><span>${esc(m.name)}<small>${m.today === null ? 'heute noch nicht gespielt' : 'heute ' + esc(m.today)} · ${esc(m.days)} ${m.days === 1 ? 'Tag' : 'Tage'}</small></span><b>${esc(m.points)}</b></li>`).join('')}</ul>
+      ${LG.members.length < 2 ? '<p class="hint">Noch bist du allein. Lade jemanden ein.</p>' : ''}
+      <button class="btn" id="lgInvite">Freunde einladen</button>
+      <button class="catbtn" id="lgLeave">Liga verlassen</button>`;
+    $('#lgInvite').addEventListener('click', invite);
+    $('#lgLeave').addEventListener('click', () => confirmBox('Liga verlassen?', 'Deine Punkte verschwinden aus der Tabelle.', 'Verlassen', async () => {
+      try { await leagueCall('leave'); store.set('liga', ''); LG = null; renderLeague(); } catch (e) { toast(e.message, true); }
+    }));
+    return;
+  }
+  if (myLeague()) { box.innerHTML = `<p class="hint">${esc(err || 'Lade Tabelle…')}</p>`; return; }
+  box.innerHTML = `<p class="hint">Jeden Tag das Daily, die Punkte zählen für die Wochentabelle. Montags geht es von vorn los.</p>
+    <label class="fieldset"><span>Dein Name</span><input class="t" id="lgPlayer" maxlength="14" autocomplete="nickname" value="${esc(profile().name)}"></label>
+    <label class="fieldset"><span>Neue Liga</span><input class="t" id="lgName" maxlength="24" placeholder="z. B. Sonntagskicker" autocomplete="off"></label>
+    <button class="btn" id="lgCreate">Liga gründen</button>
+    <label class="fieldset"><span>Oder mit Code beitreten</span><input class="t codein" id="lgCode" maxlength="6" placeholder="······" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(joinCode || '')}"></label>
+    <p class="err" id="lgErr" role="alert">${esc(err || '')}</p>
+    <button class="btn ghost" id="lgJoin">Beitreten</button>`;
+  const enter = async (action, extra) => {
+    if (!setName($('#lgPlayer').value)) { $('#lgErr').textContent = 'Bitte gib deinen Namen ein.'; return $('#lgPlayer').focus(); }
+    try {
+      LG = await leagueCall(action, extra);
+      store.set('liga', LG.code); buzz('success'); renderLeague(); drawLeagueTeaser();
+    } catch (e) { $('#lgErr').textContent = e.message; }
+  };
+  $('#lgCreate').addEventListener('click', () => { const name = $('#lgName').value.trim(); name ? enter('create', { name }) : $('#lgName').focus(); });
+  $('#lgJoin').addEventListener('click', () => { const code = $('#lgCode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); code.length === 6 ? enter('join', { code }) : ($('#lgErr').textContent = 'Der Liga-Code hat 6 Zeichen.'); });
+}
+async function openLeague(joinCode) {
+  joinCode = String(joinCode || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (!leagueUrl()) return toast('Die Liga geht nur mit Verbindung zum Server.', true);
+  openDlg('dlgLeague'); renderLeague(joinCode);
+  try {
+    await syncLeague();
+    const other = joinCode && LG && LG.code !== joinCode;
+    renderLeague(joinCode);
+    if (other) toast('Du bist schon in einer Liga. Verlasse sie, um zu wechseln.', true);
+  } catch (e) { renderLeague(joinCode, e.message); }
+  // Einladung im Browser geöffnet: wer die App hat, kann dorthin wechseln
+  if (joinCode && !CAP && /iPhone|iPad/.test(navigator.userAgent)) $('#lgBody').insertAdjacentHTML('beforeend', `<a class="catbtn" href="nolook://liga/${esc(joinCode)}">In der App öffnen</a>`);
+}
+$('#btnLeague').addEventListener('click', () => openLeague());
+$('#rLeague').addEventListener('click', () => openLeague());
+
 // Einladungslink: ?raum=CODE öffnet direkt das Codeformular
 function initOnline() {
   const ok = onlineAvailable();
@@ -1421,6 +1627,11 @@ function initOnline() {
   $('#onlineHint').classList.toggle('hidden', ok);
   const code = new URLSearchParams(location.search).get('raum');
   if (code) { openCode(); $('#onCode').value = code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); }
+  const liga = new URLSearchParams(location.search).get('liga');
+  if (liga && ok) openLeague(liga);
+  $('#btnLeague').classList.toggle('hidden', !leagueUrl());
+  // Link nolook://liga/CODE in der iOS-App
+  ShareCard?.addListener?.('link', e => { const m = /liga\/([A-Za-z0-9]{6})/.exec(e?.url || ''); if (m) openLeague(m[1]); });
 }
 function drawDailyInfo() {
   const done = store.get('daily-' + today, null);
