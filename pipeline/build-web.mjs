@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, readdirSync, existsSync
 import { createHash } from 'node:crypto';
 import { addCsp } from './csp.mjs';
 const read = p => readFileSync(p, 'utf8');
-const core = ['src/search.js', 'src/slf.js', 'src/net.js'].map(f => read(f).replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
+const core = ['src/search.js', 'src/slf.js', 'src/net.js', 'src/penalty.js'].map(f => read(f).replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
 const tpl = read('web/template.html');
 if (!tpl.includes('/*__CORE__*/')) throw new Error('Platzhalter /*__CORE__*/ fehlt in web/template.html');
 let html = tpl.replace('/*__CORE__*/', () => core).replace('<!--__STARTUP__-->', () => read('web/pwa/startup-links.html').trim());
