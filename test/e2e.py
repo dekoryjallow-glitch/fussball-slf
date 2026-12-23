@@ -16,7 +16,7 @@ async def main():
         pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
         await pg.goto(URL)
         await pg.wait_for_selector('#home:not(.hidden)', timeout=60000)
-        out = {'title': await pg.title(), 'badge': await pg.inner_text('#dataBadge')}
+        out = {'title': await pg.title()}
         check(out['title'] == 'NO LOOK', 'Seitentitel ohne NO LOOK')
         check('NO LOOK' in await pg.text_content('#homeTitle'), 'h1 ohne Namen NO LOOK')
         # Lokal zu zweit, 60 s
