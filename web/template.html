@@ -162,7 +162,6 @@ input.t:focus{outline:0;box-shadow:inset 0 0 0 2px var(--red)}
 .codebtn{display:flex;align-items:center;justify-content:center;gap:20px;min-height:56px;border:2px solid var(--press);border-radius:var(--r);
   font:700 clamp(22px,7.6vw,30px)/1 var(--label)}
 .dots{width:26px;height:26px;flex:none;background:radial-gradient(circle,var(--press) 3.4px,transparent 3.9px) 0 0/8.67px 8.67px}
-#dataBadge{display:block;text-align:center;margin:22px 6px 4px;font:400 12.5px/1.4 var(--body);color:var(--muted)}
 
 /* ---------- Kabine ---------- */
 .terrace{position:relative;margin:10px -4px 0;overflow:hidden}
@@ -475,7 +474,6 @@ body.fit:not(.kb) #btnStop img{height:clamp(52px,9svh,96px);margin-block:-8px}
     <div class="joinrow"><button class="codebtn" id="btnLeague" aria-haspopup="dialog">Meine Liga</button><button class="codebtn" id="btnCode" aria-haspopup="dialog"><span class="dots" aria-hidden="true"></span>Raumcode</button></div>
     <div class="links"><button class="catbtn" data-cats aria-haspopup="dialog"></button><button class="catbtn hidden" data-ranks>Rangliste</button></div>
   </div>
-  <span id="dataBadge"></span>
 </section>
 
 <!-- 03 Kabine -->
@@ -628,7 +626,6 @@ body.fit:not(.kb) #btnStop img{height:clamp(52px,9svh,96px);margin-block:-8px}
     <div class="optrow hidden" id="remindRow"><b>Daily-Erinnerung um 18 Uhr</b><button class="btn ghost" id="btnRemind" style="width:auto;min-height:44px;padding:0 16px">Aus</button></div>
     <div class="optrow hidden" id="installRow"><b>Als App auf den Home-Bildschirm</b><button class="btn ghost" id="btnInstall" style="width:auto;min-height:44px;padding:0 16px">So geht’s</button></div>
     <div class="optrow"><b>Spielregeln</b><button class="btn ghost" id="btnRules" style="width:auto;min-height:44px;padding:0 16px">Lesen</button></div>
-    <p class="hint" id="setBadge"></p>
   </div>
 </dialog>
 
@@ -666,7 +663,7 @@ const HINT = { player: 'Nachname', club: 'ein Namenswort', stadium: 'ein Namensw
 const ICON = { player: 'i-player', club: 'i-club', stadium: 'i-stadium', coach: 'i-coach', country: 'i-country', joker: 'i-joker' };
 const icon = c => `<img src="${ART}${ICON[c]}.webp" alt="">`;
 const avatar = i => `${ART}av${(i % 2) + 1}.webp`;
-let D = null, I = null, JOKERS = null, META = null;
+let D = null, I = null, JOKERS = null;
 
 const SCREENS = ['loading', 'home', 'intro', 'sheet', 'results', 'lobby', 'wait'];
 function show(id) {
@@ -719,7 +716,6 @@ async function load() {
   for (const c of raw.countries) { const o = { id: c[0], name: c[1], aliases: c[2], fame: c[4] }; D.countries[c[0]] = o; if (c[3]) D.countryList.push(o); }
   I = buildIndex(D);
   JOKERS = jokerOptions(I, D);
-  META = raw.meta;
   loadMore();
 }
 // Weniger bekannte Personen im Hintergrund nachladen (nur für die Prüfung, nicht für die Rundenwahl)
@@ -732,16 +728,8 @@ async function loadMore() {
     await new Promise(r => setTimeout(r, 50));
     const persons = raw.persons.map(p => ({ name: p[0], fam: p[1], aliases: p[2], born: p[3], pos: p[4], nations: p[5], clubs: p[6], fame: p[7], roles: p[8] }));
     IEXT = buildIndex({ persons, clubList: [], stadiums: [], countryList: [], clubs: D.clubs, countries: D.countries });
-    EXTRA = persons.length;
-    drawBadge();
   } catch (e) { /* ohne Zusatzdaten weiterspielen */ }
 }
-let EXTRA = 0;
-function badgeText() {
-  const n = D.persons.length + EXTRA;
-  return `${n.toLocaleString('de')} Spieler und Trainer · ${D.clubList.length.toLocaleString('de')} Vereine · ${D.stadiums.length.toLocaleString('de')} Stadien · Wikidata, Stand ${new Date(META.generatedAt).toLocaleDateString('de-DE')}`;
-}
-function drawBadge() { const t = badgeText(); $('#dataBadge').textContent = t; $('#setBadge').textContent = t; }
 
 // ---------- Profil (nur lokal) ----------
 const profile = () => ({ name: store.get('onName', '') || '', av: store.get('avatar', 1) });
@@ -1359,7 +1347,6 @@ function openRules() {
     <h4>Joker</h4><p>Ein Spieler mit dem Buchstaben, der zusätzlich ein Kriterium erfüllt, z. B. „spielte für Ajax“. Dieselbe Person darf in einer Runde nicht zweimal punkten.</p>
     <h4>Punkte</h4><p>Allein: 10 je richtige Antwort. Zu mehreren: allein richtig 20, verschiedene richtige Antworten je 10, gleiche Antwort je 5. Dazu bis zu 10 Seltenheitspunkte: Je unbekannter (gemessen an Wikipedia-Sprachversionen), desto mehr.</p>
     <h4>VAR und rote Karte</h4><p>Steht eine Antwort nicht in der Datenbank, prüft der VAR sie auf Wunsch mit Websuche. Ist er nicht erreichbar, entscheidet ihr selbst. VAR-Antworten bekommen keinen Seltenheitsbonus. Zu mehreren kann die Runde jede Antwort mit der roten Karte streichen und das wieder zurücknehmen.</p>
-    <h4>Daten</h4><p>${esc(META?.source || '')}, Stand ${esc(META?.generatedAt || '')}: ${((D?.persons.length || 0) + EXTRA).toLocaleString('de')} Personen, ${(D?.clubList.length || 0).toLocaleString('de')} Vereine, ${(D?.stadiums.length || 0).toLocaleString('de')} Stadien.</p>
     <button class="btn" id="rOk">Verstanden</button>`);
   $('#rOk').addEventListener('click', closeLayer);
 }
@@ -1705,7 +1692,7 @@ function drawDailyInfo() {
 }
 
 load().then(() => {
-  drawNames(); drawProfile(); drawBadge(); drawCats(); gcSignIn();
+  drawNames(); drawProfile(); drawCats(); gcSignIn();
   if (Notif) setupReminder();
   show('home');
   drawDailyInfo();
