@@ -1,6 +1,6 @@
 # Stadt Land Fußball
 
-Stadt-Land-Fluss mit Fußball. Ein Buchstabe, sechs Spalten: **Spieler, Verein, Stadion, Trainer, Land** und ein **Joker** (Spieler mit Zusatzkriterium, z. B. „spielte für Ajax“).
+Stadt-Land-Fluss mit Fußball. Ein Buchstabe, sechs Spalten: **Spieler, Verein, Stadion, Trainer, Land** und ein **Joker** (Spieler mit Zusatzkriterium, z. B. „spielte für Ajax“). Kategorien lassen sich abschalten (mindestens drei), nur das Daily hat immer alle sechs.
 
 ## Spielen
 

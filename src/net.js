@@ -51,9 +51,12 @@ export function cleanEvent(ev, p, from) {
     const roster = p.roster.map(x => ({ id: netStr(x?.id, 24), name: netName(x?.name) }));
     const totals = {};
     for (const x of roster) totals[x.id] = netNum(p.totals?.[x.id], 0, 1e6);
+    // Abgewählte Kategorien: nur bekannte Spalten, in fester Reihenfolge. Ohne Angabe (alte Version) alle.
+    const picked = Array.isArray(r.columns) ? NET_COLUMNS.filter(c => r.columns.includes(c)) : [];
+    const columns = picked.length >= 3 ? picked : [...NET_COLUMNS];
     return {
       roundNo, secs: netInt(p.secs, 10, 300) ?? 90, roster, totals,
-      round: { letter: r.letter, columns: [...NET_COLUMNS], joker: { kind: j.kind, id: j.id, label: netStr(j.label, 80) } }
+      round: { letter: r.letter, columns, joker: { kind: j.kind, id: j.id, label: netStr(j.label, 80) } }
     };
   }
   return null;

@@ -63,3 +63,9 @@ test('Nachname zählt nur, wenn er geschrieben wurde', () => {
   assert.ok(M.personLetters({ name: 'Alfredo Di Stéfano', fam: 'Di Stéfano', aliases: [] }).has('D'));
   assert.ok(M.personLetters({ name: 'Alfredo Di Stéfano', fam: 'Di Stéfano', aliases: [] }).has('S'));
 });
+
+test('Kategorien: feste Reihenfolge, Unbekanntes fällt weg, unter drei gilt alles', () => {
+  assert.deepEqual(M.pickColumns(['joker', 'club', 'player', 'quatsch']), ['player', 'club', 'joker']);
+  assert.deepEqual(M.pickColumns(['club', 'player']), M.ROUND_TYPES);
+  assert.deepEqual(M.pickColumns(null), M.ROUND_TYPES);
+});

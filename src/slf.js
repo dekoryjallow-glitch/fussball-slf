@@ -283,19 +283,28 @@ export function jokerOptions(I, D) {
   return opts;
 }
 
-// Erzeugt eine Runde: Buchstabe + Joker so, dass jede Spalte mindestens minKnown bekannte Antworten hat.
+// Abwählbare Spalten: immer in der festen Reihenfolge, unbekannte fallen weg, unter MIN_COLUMNS gilt alles.
+export const MIN_COLUMNS = 3;
+export function pickColumns(list) {
+  const cols = ROUND_TYPES.filter(c => Array.isArray(list) && list.includes(c));
+  return cols.length >= MIN_COLUMNS ? cols : [...ROUND_TYPES];
+}
+
+// Erzeugt eine Runde: Buchstabe + Joker so, dass jede gewählte Spalte mindestens minKnown bekannte Antworten hat.
 export function makeRound(I, D, rng, opts = {}) {
   const minKnown = opts.minKnown ?? 3;
   const letters = 'ABCDEFGHIJKLMNOPRSTUVWZ'.split('');
   const jokers = opts.jokers || jokerOptions(I, D);
+  const columns = pickColumns(opts.columns);
+  const base = columns.filter(c => c !== 'joker');
   for (let t = 0; t < 400; t++) {
     const letter = letters[Math.floor(rng() * letters.length)];
-    const base = ['player', 'club', 'stadium', 'coach', 'country'];
     if (base.some(type => knownCount(I, type, letter) < minKnown)) continue;
     const joker = jokers[Math.floor(rng() * jokers.length)];
     const nJ = knownCount(I, 'player', letter, p => jokerMatches(p, joker, D));
-    if (nJ < Math.max(2, minKnown - 1)) continue;
-    return { letter, columns: [...base, 'joker'], joker };
+    // Ohne Joker-Spalte bleibt das Kriterium ungenutzt
+    if (columns.includes('joker') && nJ < Math.max(2, minKnown - 1)) continue;
+    return { letter, columns, joker };
   }
   return null;
 }

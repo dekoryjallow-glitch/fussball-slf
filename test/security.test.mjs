@@ -63,3 +63,9 @@ test('VAR: Eingaben geprüft, Limit je IP und pro Tag', async t => {
   assert.equal((await call(body, '3.3.3.3')).status, 200); // 12. Aufruf insgesamt
   assert.equal((await call(body, '4.4.4.4')).status, 429); // Tageslimit
 });
+
+test('Runde mit abgewählten Kategorien: nur bekannte Spalten, mindestens drei', () => {
+  const round = columns => cleanEvent('round', roundPayload({ round: { letter: 'A', columns, joker: { kind: 'pos', id: 'GK', label: 'Torwart' } } }), 'a');
+  assert.deepEqual(round(['country', 'player', BAD, 'club']).round.columns, ['player', 'club', 'country']);
+  assert.equal(round(['player', 'club']).round.columns.length, 6);
+});
