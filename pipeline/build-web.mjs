@@ -1,8 +1,9 @@
 // Baut das Spiel: dist/index.html (Code) + dist/kurvenheft/ (Grafiken, Schriften) + dist/data.json (Daten, von build-data.mjs)
 import { readFileSync, writeFileSync, mkdirSync, cpSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { addCsp } from './csp.mjs';
 const read = p => readFileSync(p, 'utf8');
-const core = ['src/search.js', 'src/slf.js'].map(f => read(f).replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
+const core = ['src/search.js', 'src/slf.js', 'src/net.js'].map(f => read(f).replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
 const tpl = read('web/template.html');
 if (!tpl.includes('/*__CORE__*/')) throw new Error('Platzhalter /*__CORE__*/ fehlt in web/template.html');
 let html = tpl.replace('/*__CORE__*/', () => core).replace('<!--__STARTUP__-->', () => read('web/pwa/startup-links.html').trim());
@@ -13,6 +14,7 @@ if (process.env.VERCEL || process.env.SLF_WEB) {
   html = html.replace('<script>', `<script>window.SLF_CONFIG=${JSON.stringify(cfg)};</script>\n<script>`);
   // Die Konfiguration muss vor dem Spielcode stehen
   if (html.indexOf('window.SLF_CONFIG=') > html.indexOf('window.__slf')) throw new Error('SLF_CONFIG steht nach dem Spielcode');
+  html = addCsp(html);
   console.log('Web-Konfiguration:', cfg);
 }
 mkdirSync('dist', { recursive: true });

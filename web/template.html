@@ -751,7 +751,7 @@ function flip(el, str) {
     if (!reduceMotion()) { p.classList.remove('flip'); void p.offsetWidth; p.classList.add('flip'); }
   });
 }
-function tiles(n) { return `<span class="tiles" role="img" aria-label="${n} Punkte">${[...String(n)].map(c => `<span class="panel"><b class="fd" aria-hidden="true">${c}</b></span>`).join('')}</span>`; }
+function tiles(n) { n = Number(n) || 0; return `<span class="tiles" role="img" aria-label="${n} Punkte">${[...String(n)].map(c => `<span class="panel"><b class="fd" aria-hidden="true">${c}</b></span>`).join('')}</span>`; }
 function buildClock() {
   $('#sClock').innerHTML = '<span class="panel" data-p="m"></span><span class="panel" data-p="s"></span><span class="colon" aria-hidden="true">:</span>';
 }
@@ -1081,6 +1081,8 @@ function openRules() {
 // Transport: eigene Vercel-API (POST schickt, GET holt etwa jede Sekunde ab) oder zum Testen BroadcastChannel (?local=1).
 const EVENTS = ['hb', 'bye', 'round', 'stop', 'answers', 'ovr', 'var'];
 const ME = { id: store.get('pid', null) || (() => { const x = Math.random().toString(36).slice(2, 10); store.set('pid', x); return x; })() };
+// Geheimer Geräteschlüssel: bindet die eigene ID auf dem Server, wird nie an andere weitergegeben
+ME.key = store.get('pkey', null) || (() => { const x = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join(''); store.set('pkey', x); return x; })();
 let ON = null;
 const LOCAL = new URLSearchParams(location.search).has('local');
 const onlineAvailable = () => !!CONFIG.roomUrl || (LOCAL && 'BroadcastChannel' in window);
@@ -1088,32 +1090,32 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function connect(code) {
   const handlers = {};
-  const fire = (ev, p) => { try { handlers[ev]?.(p); } catch (e) { console.error(e); } };
+  const fire = (ev, raw, from) => { const p = cleanEvent(ev, raw, from); if (!p) return; try { handlers[ev]?.(p, from); } catch (e) { console.error(e); } };
   if (CONFIG.roomUrl && !LOCAL) {
     const base = CONFIG.roomUrl;
     const first = await fetch(`${base}?code=${code}&after=-1`, { cache: 'no-store' });
-    if (!first.ok) throw new Error(first.status === 503 ? 'Server noch nicht eingerichtet' : 'HTTP ' + first.status);
+    if (!first.ok) throw new Error(first.status === 503 ? 'Server noch nicht eingerichtet' : first.status === 429 ? 'zu viele Versuche, bitte kurz warten' : 'HTTP ' + first.status);
     let after = (await first.json()).seq || 0;
     let alive = true;
     (async () => {
       while (alive) {
         try {
           const r = await fetch(`${base}?code=${code}&after=${after}`, { cache: 'no-store' });
-          if (r.ok) for (const e of (await r.json()).events || []) { after = Math.max(after, e.s); if (e.from !== ME.id && EVENTS.includes(e.ev)) fire(e.ev, e.p); }
+          if (r.ok) for (const e of (await r.json()).events || []) { after = Math.max(after, e.s); if (e.from !== ME.id && EVENTS.includes(e.ev)) fire(e.ev, e.p, e.from); }
         } catch (e) { /* kurz offline: nächster Versuch */ }
         await sleep(document.hidden ? 3000 : 1000);
       }
     })();
     return {
-      send: (ev, p) => fetch(base, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, ev, p, from: ME.id }) }).catch(() => {}),
+      send: (ev, p) => fetch(base, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, ev, p, from: ME.id, key: ME.key }) }).catch(() => {}),
       on: (ev, fn) => { handlers[ev] = fn; },
       close: () => { alive = false; }
     };
   }
   if (LOCAL && 'BroadcastChannel' in window) {
     const bc = new BroadcastChannel('slf-' + code);
-    bc.onmessage = e => fire(e.data.ev, e.data.p);
-    return { send: (ev, p) => bc.postMessage({ ev, p }), on: (ev, fn) => { handlers[ev] = fn; }, close: () => bc.close() };
+    bc.onmessage = e => { if (EVENTS.includes(e.data?.ev)) fire(e.data.ev, e.data.p, e.data.from); };
+    return { send: (ev, p) => bc.postMessage({ ev, p, from: ME.id }), on: (ev, fn) => { handlers[ev] = fn; }, close: () => bc.close() };
   }
   throw new Error('Online-Modus ist hier nicht verfügbar');
 }
@@ -1137,11 +1139,11 @@ async function enterRoom(code, create) {
   G = null;
   t.on('hb', onHeartbeat);
   t.on('bye', p => { ON.peers.delete(p.id); electHost(); renderLobby(); });
-  t.on('round', p => onlineRound(p));
+  t.on('round', (p, from) => { if (from === ON.hostId) onlineRound(p); }); // Runden startet nur der Host
   t.on('stop', p => onStop(p));
   t.on('answers', p => onAnswers(p));
   t.on('ovr', p => { if (G?.mode === 'online' && p.roundNo === G.roundNo) { G.overrule[p.key] = p.val; if (!$('#results').classList.contains('hidden')) showResults(); } });
-  t.on('var', p => { if (G?.mode === 'online' && p.roundNo === G.roundNo) { G.answers[p.i][p.k] = { status: p.valid ? 'var' : 'varNo', reason: p.reason, name: p.name || undefined, fame: 1 }; if (!$('#results').classList.contains('hidden')) showResults(); } });
+  t.on('var', p => { if (G?.mode === 'online' && p.roundNo === G.roundNo && G.answers[p.i]) { G.answers[p.i][p.k] = { status: p.valid ? 'var' : 'varNo', reason: p.reason, name: p.name || undefined, fame: 1 }; if (!$('#results').classList.contains('hidden')) showResults(); } });
   heartbeat(); ON.hbTimer = setInterval(() => { heartbeat(); prune(); }, 4000);
   closeDlg('dlgCode'); closeDlg('dlgFriends');
   show('lobby'); renderLobby();
@@ -1155,8 +1157,11 @@ function heartbeat() {
 function onHeartbeat(p) {
   if (!ON || !p?.id || p.id === ME.id) return;
   const isNew = !ON.peers.has(p.id);
-  ON.peers.set(p.id, { name: String(p.name || '?').slice(0, 14), seen: Date.now(), since: p.since || 0 });
-  if (p.host) ON.hostId = p.id;
+  if (isNew && ON.peers.size >= NET_MAX_PLAYERS - 1) return;
+  ON.peers.set(p.id, { name: p.name, seen: Date.now(), since: p.since });
+  // Host-Anspruch nur annehmen, wenn kein Host da ist: wer den Raum erstellt hat, gibt ihn nie ab
+  const free = !ON.hostId || (ON.hostId === ME.id ? !ON.created && p.since < ON.joinedAt : !ON.peers.has(ON.hostId));
+  if (p.host && free) ON.hostId = p.id;
   if (isNew) heartbeat(); // Neuankömmling sieht uns sofort
   electHost();
   if (!$('#lobby').classList.contains('hidden')) renderLobby();
@@ -1292,9 +1297,9 @@ function onAnswers(p) {
   const i = G.players.findIndex(x => x.id === p.id);
   if (i < 0) return;
   // Fremde Bewertungen übernehmen (jedes Gerät prüft seine eigenen Antworten)
-  G.texts[i] = (p.texts || []).map(x => String(x || '').slice(0, 80));
-  G.answers[i] = (p.answers || []).map(a => ({ status: String(a?.status || 'empty'), k: a?.k, uid: a?.uid, name: a?.name ? String(a.name).slice(0, 80) : undefined, typed: a?.typed, fame: Number(a?.fame) || 0, reason: a?.reason ? String(a.reason).slice(0, 160) : undefined }));
-  G.tempo[i] = Math.max(0, Math.min(15, Number(p.tempo) || 0));
+  G.texts[i] = p.texts; // schon geprüft in cleanEvent
+  G.answers[i] = p.answers;
+  G.tempo[i] = p.tempo;
   G.got.add(i);
   if (G.submitted) renderWait();
 }
