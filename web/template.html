@@ -691,7 +691,7 @@ $$('.avpick button').forEach(b => b.addEventListener('click', () => { store.set(
 const cats = () => pickColumns(store.get('cols', null));
 function drawCats() {
   const on = cats(), all = on.length === ROUND_TYPES.length;
-  $$('.catbtn').forEach(b => { b.textContent = `Kategorien: ${all ? 'alle ' + on.length : on.length + ' von ' + ROUND_TYPES.length}`; });
+  $$('[data-cats]').forEach(b => { b.textContent = `Kategorien: ${all ? 'alle ' + on.length : on.length + ' von ' + ROUND_TYPES.length}`; });
   $('#catList').innerHTML = ROUND_TYPES.map(c => `<button type="button" data-col="${c}" aria-pressed="${on.includes(c)}">${icon(c)}<span>${LABEL[c]}</span></button>`).join('');
 }
 $('#catList').addEventListener('click', e => {
