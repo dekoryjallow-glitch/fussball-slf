@@ -69,3 +69,23 @@ test('Runde mit abgewählten Kategorien: nur bekannte Spalten, mindestens drei',
   assert.deepEqual(round(['country', 'player', BAD, 'club']).round.columns, ['player', 'club', 'country']);
   assert.equal(round(['player', 'club']).round.columns.length, 6);
 });
+
+test('Liga: gründen, beitreten, Punkte zählen; fremde ID und erfundene Werte gehen nicht', async () => {
+  const league = await import('../api/league.js');
+  const day = new Date().toISOString().slice(0, 10);
+  const call = async body => {
+    const res = await league.POST(new Request('http://x/api/league', { method: 'POST', headers: { 'x-real-ip': '9.9.9.9' }, body: JSON.stringify({ day, key: 'k'.repeat(32), ...body }) }));
+    return { status: res.status, body: await res.json() };
+  };
+  const made = await call({ action: 'create', from: 'a1', player: 'A', name: 'Sonntagskicker', points: 50 });
+  assert.equal(made.status, 200);
+  const code = made.body.code;
+  const joined = await call({ action: 'join', code, from: 'b1', key: 'b'.repeat(32), player: 'B', points: 70 });
+  assert.deepEqual(joined.body.members.map(m => [m.name, m.points, m.me]), [['B', 70, true], ['A', 50, false]]);
+  assert.equal((await call({ action: 'score', code, from: 'a1', key: 'x'.repeat(32), points: 150 })).status, 403);
+  assert.equal((await call({ action: 'score', code, from: 'c1', points: 10 })).status, 403);
+  const cheat = await call({ action: 'score', code, from: 'a1', points: 99999 });
+  assert.equal(cheat.body.members.find(m => m.name === 'A').points, 50);
+  assert.equal((await call({ action: 'score', code, from: 'a1', day: '2020-01-01', points: 10 })).status, 400);
+  assert.equal((await call({ action: 'join', code: 'ZZZZZZ', from: 'a1', player: 'A' })).status, 404);
+});

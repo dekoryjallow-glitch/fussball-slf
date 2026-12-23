@@ -28,6 +28,14 @@ const upstash = {
     return current;
   },
   async read(key) { return (await pipeline([['GET', key]]))[0]; },
+  async hsetnx(key, f, v) { return (await pipeline([['HSETNX', key, f, v]]))[0] === 1; },
+  async hset(key, f, v) { await pipeline([['HSET', key, f, v]]); },
+  async hdel(key, f) { await pipeline([['HDEL', key, f]]); },
+  async hgetall(key) {
+    const flat = (await pipeline([['HGETALL', key]]))[0] || [];
+    return Object.fromEntries(flat.flatMap((x, i) => i % 2 ? [] : [[x, flat[i + 1]]]));
+  },
+  async expire(key, ttl) { await pipeline([['EXPIRE', key, ttl]]); },
   async append(room, make) {
     const [seq] = await pipeline([['INCR', `slf:${room}:seq`]]);
     await pipeline([
@@ -48,12 +56,18 @@ const upstash = {
   }
 };
 
+const hashes = new Map();
 const mem = new Map();
 const vals = new Map();
 const memory = {
   async hit(key) { const n = (vals.get(key) || 0) + 1; vals.set(key, n); return n; },
   async claim(key, value) { if (!vals.has(key)) vals.set(key, value); return vals.get(key); },
   async read(key) { return vals.get(key) ?? null; },
+  async hsetnx(key, f, v) { const h = hashes.get(key) || {}; if (f in h) return false; h[f] = v; hashes.set(key, h); return true; },
+  async hset(key, f, v) { const h = hashes.get(key) || {}; h[f] = v; hashes.set(key, h); },
+  async hdel(key, f) { delete hashes.get(key)?.[f]; },
+  async hgetall(key) { return { ...hashes.get(key) }; },
+  async expire() {},
   async append(room, make) {
     const r = mem.get(room) || { seq: 0, list: [] };
     r.seq++; r.list.push(make(r.seq)); if (r.list.length > KEEP) r.list.shift();
@@ -96,6 +110,11 @@ const tcp = {
     return c.get(key);
   },
   async read(key) { return (await redisClient()).get(key); },
+  async hsetnx(key, f, v) { return Boolean(await (await redisClient()).hSetNX(key, f, v)); },
+  async hset(key, f, v) { await (await redisClient()).hSet(key, f, v); },
+  async hdel(key, f) { await (await redisClient()).hDel(key, f); },
+  async hgetall(key) { return { ...await (await redisClient()).hGetAll(key) }; },
+  async expire(key, ttl) { await (await redisClient()).expire(key, ttl); },
   async append(room, make) {
     const c = await redisClient();
     const seq = await c.incr(`slf:${room}:seq`);

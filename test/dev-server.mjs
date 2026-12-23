@@ -4,9 +4,10 @@ import { readFile } from 'node:fs/promises';
 import { join, extname } from 'node:path';
 import * as room from '../api/room.js';
 import * as vr from '../api/var.js';
+import * as league from '../api/league.js';
 
 const port = Number(process.argv[2] || 8790);
-const routes = { '/api/room': room, '/api/var': vr };
+const routes = { '/api/room': room, '/api/var': vr, '/api/league': league };
 const types = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8' };
 
 createServer(async (req, res) => {
