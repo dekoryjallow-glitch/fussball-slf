@@ -132,6 +132,14 @@ input.t:focus{outline:0;box-shadow:inset 0 0 0 2px var(--red)}
 .coverbox{position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:8px 0 2px;min-height:200px;margin-inline:-8px}
 .coverbox h1{margin:0;width:100%;display:flex;justify-content:center}
 .coverbox img{width:100%;height:auto;max-height:max(200px,calc(100svh - 408px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));object-fit:contain;aspect-ratio:590/688}
+.coverbox h1 img{cursor:pointer}
+.pk-go{position:absolute;right:8px;bottom:12px;min-height:44px;padding:0 14px;font:700 19px/1 var(--label);color:var(--paper);background:var(--red);border-radius:8px;transform:rotate(-3deg);box-shadow:0 2px 0 rgb(0 0 0 / .18)}
+.pk{position:absolute;inset:0;margin:0 8px}
+.pk canvas{width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none}
+.pk .pk-score{position:absolute;left:4px;top:4px;font:700 19px/1.2 var(--label);pointer-events:none}
+.pk .pk-x{position:absolute;right:0;top:0;width:44px;height:40px;font-size:24px}
+.pk .pk-hint{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:400 13px/1.3 var(--body);color:var(--muted);pointer-events:none}
+.coverbox.playing h1{visibility:hidden}.coverbox.playing .pk-go{display:none}
 .coverbox+.rule{margin:2px 0 18px}
 .menu{display:grid;gap:12px}
 .menu .main{min-height:78px;font-size:clamp(24px,9.2vw,37px);justify-content:center;padding-inline:12px;white-space:nowrap;gap:14px}
@@ -429,6 +437,13 @@ body.fit:not(.kb) #btnStop img{height:clamp(52px,9svh,96px);margin-block:-8px}
   </div>
   <div class="coverbox">
     <h1 id="homeTitle"><img src="kurvenheft/art/cover.webp" alt="NO LOOK" width="590" height="688"></h1>
+    <button class="pk-go" id="btnPk">Elfmeter!</button>
+    <div class="pk hidden" id="pk">
+      <canvas id="pkCanvas" role="img" aria-label="Elfmeter: tippe oder wische ins Tor"></canvas>
+      <div class="pk-score" id="pkScore" aria-live="polite"></div>
+      <button class="ib pk-x" id="pkClose" aria-label="Elfmeter beenden"><svg class="ico"><use href="#i-x"/></svg></button>
+      <div class="pk-hint">Tipp ins Tor oder wisch den Ball</div>
+    </div>
   </div>
   <div class="rule notch r" aria-hidden="true"></div>
   <div class="menu">
@@ -635,6 +650,7 @@ let D = null, I = null, JOKERS = null, META = null;
 
 const SCREENS = ['loading', 'home', 'intro', 'sheet', 'results', 'lobby', 'wait'];
 function show(id) {
+  if (id !== 'home') closePk();
   for (const s of SCREENS) $('#' + s).classList.toggle('hidden', s !== id);
   $('#loading').setAttribute('aria-busy', id === 'loading');
   document.body.classList.remove('kb');
@@ -793,6 +809,35 @@ if (GameCenter) {
   $$('[data-ranks]').forEach(b => b.classList.remove('hidden'));
   $$('[data-ranks], #rRanks').forEach(b => b.addEventListener('click', showRanks));
 }
+
+// ---------- Elfmeter zum Zeitvertreib: Serie und Rekord bleiben auf dem Gerät ----------
+let PK = null, pkRun = 0;
+function drawPkScore() { $('#pkScore').textContent = `Serie ${pkRun} · Rekord ${store.get('pkBest', 0)}`; }
+function pkShot(result) {
+  pkRun = result === 'goal' ? pkRun + 1 : 0;
+  if (pkRun > store.get('pkBest', 0)) store.set('pkBest', pkRun);
+  buzz(result === 'goal' ? 'success' : result === 'post' ? 'heavy' : undefined);
+  drawPkScore();
+}
+async function openPk() {
+  if (PK) return;
+  const load = name => { const i = new Image(); i.src = ART + name + '.webp'; return i.decode().then(() => i); };
+  let keeper, ball;
+  try { [keeper, ball] = await Promise.all([load('keeper'), load('pkball')]); } catch (e) { return; }
+  if (PK || $('#home').classList.contains('hidden')) return;
+  $('.coverbox').classList.add('playing'); $('#pk').classList.remove('hidden');
+  pkRun = 0; drawPkScore();
+  PK = startPenalty($('#pkCanvas'), { keeper, ball, onShot: pkShot, reduced: reduceMotion() });
+}
+function closePk() {
+  if (!PK) return;
+  PK.stop(); PK = null;
+  $('.coverbox').classList.remove('playing'); $('#pk').classList.add('hidden');
+}
+$('#btnPk').addEventListener('click', openPk);
+$('#homeTitle img').addEventListener('click', openPk);
+$('#pkClose').addEventListener('click', closePk);
+addEventListener('resize', () => { if (PK) { closePk(); openPk(); } });
 
 // ---------- Start ----------
 const setup = { n: 2, secs: 90, names: store.get('names', ['Spieler 1', 'Spieler 2', 'Spieler 3', 'Spieler 4', 'Spieler 5', 'Spieler 6']) };
@@ -1706,7 +1751,7 @@ function maybeInstallBar() {
 const swOn = 'serviceWorker' in navigator && !CAP && (location.protocol === 'https:' || new URLSearchParams(location.search).has('sw'));
 if (swOn) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
-window.__slf = { get G() { return G; }, get I() { return I; }, get D() { return D; } };
+window.__slf = { get PK() { return PK; }, get G() { return G; }, get I() { return I; }, get D() { return D; } };
 }
 </script>
 </body>
