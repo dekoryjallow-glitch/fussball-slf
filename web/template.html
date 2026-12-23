@@ -327,7 +327,8 @@ dialog::backdrop{background:rgb(20 30 18 / .45)}
 .dlg p{margin:0;font:400 15.5px/1.45 var(--body)}
 .dlg .pair .btn{min-height:58px;font-size:25px}
 .catbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:100%;font:700 19px/1.1 var(--label);color:var(--press);text-decoration:underline;text-underline-offset:4px}
-.menu .catbtn{margin-block:-6px}
+.menu .links{display:flex;justify-content:center;gap:28px;margin-block:-6px}
+.links .catbtn{width:auto}
 .cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cats button{display:flex;align-items:center;gap:10px;min-height:58px;padding:6px 10px;border:2px solid var(--red);border-radius:var(--r);font:700 22px/1 var(--label);color:var(--press);text-align:left}
 .cats button img{height:34px;width:34px;object-fit:contain;flex:none}
@@ -405,7 +406,7 @@ dialog::backdrop{background:rgb(20 30 18 / .45)}
       <button class="tile" id="btnSolo"><img src="kurvenheft/art/i-solo.webp" alt=""><span>Solo</span></button>
     </div>
     <button class="codebtn" id="btnCode" aria-haspopup="dialog"><span class="dots" aria-hidden="true"></span>Raumcode eingeben</button>
-    <button class="catbtn" data-cats aria-haspopup="dialog"></button>
+    <div class="links"><button class="catbtn" data-cats aria-haspopup="dialog"></button><button class="catbtn hidden" data-ranks>Rangliste</button></div>
   </div>
   <span id="dataBadge"></span>
 </section>
@@ -490,6 +491,7 @@ dialog::backdrop{background:rgb(20 30 18 / .45)}
     <button class="btn ghost" id="btnShareRes"><svg class="ico"><use href="#i-share"/></svg>Ergebnis teilen</button>
   </div>
   <button class="catbtn" data-cats id="rCats" aria-haspopup="dialog"></button>
+  <button class="catbtn hidden" id="rRanks">Zur Rangliste</button>
 </section>
 </main>
 
@@ -568,7 +570,8 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('slf.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('slf.' + k, JSON.stringify(v)); } catch (e) { /* kein Speicher */ } }
 };
-const today = new Date().toLocaleDateString('sv-SE');
+const localDay = () => new Date().toLocaleDateString('sv-SE');
+let today = localDay();
 const TITLE = 'NO LOOK';
 const ART = 'kurvenheft/art/';
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -579,7 +582,7 @@ function fit(el, max, min) { let f = max; el.style.fontSize = f + 'px'; while (f
 // ---------- App (iOS über Capacitor): Haptik, Teilen, Erinnerung. Im Browser alles inaktiv. ----------
 const CAP = window.Capacitor?.isNativePlatform?.() ? window.Capacitor : null;
 const plugin = n => { try { return CAP ? (CAP.Plugins?.[n] || CAP.registerPlugin?.(n) || null) : null; } catch (e) { return null; } };
-const Haptics = plugin('Haptics'), ShareP = plugin('Share'), Notif = plugin('LocalNotifications');
+const Haptics = plugin('Haptics'), ShareP = plugin('Share'), Notif = plugin('LocalNotifications'), GameCenter = plugin('GameCenter');
 function buzz(kind) { try { kind === 'success' ? Haptics?.notification({ type: 'SUCCESS' }) : Haptics?.impact({ style: kind === 'heavy' ? 'HEAVY' : 'LIGHT' }); } catch (e) { /* egal */ } }
 const CONFIG = window.SLF_CONFIG || {};
 const LABEL = { player: 'Spieler', club: 'Verein', stadium: 'Stadion', coach: 'Trainer', country: 'Land', joker: 'Joker' };
@@ -710,6 +713,45 @@ function countStreak() {
   if (store.get('streak', null)?.last !== today) store.set('streak', { last: today, n: streak() + 1 });
 }
 
+// ---------- Game Center (nur iOS-App): Daily-Punkte und Wochensumme ----------
+const BOARD = { daily: 'nolook.daily', week: 'nolook.week' };
+let gcIn = false;
+async function gcSignIn() {
+  if (!GameCenter) return false;
+  try {
+    const r = await GameCenter.signIn();
+    gcIn = !!r?.signedIn;
+    if (gcIn && !profile().name) setName(r.name);
+  } catch (e) { gcIn = false; }
+  return gcIn;
+}
+// Wochensumme Montag bis Sonntag, aus den Daily-Ergebnissen dieses Geräts
+function weekTotal(day, points) {
+  const monday = new Date(day + 'T12:00:00'); monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+  const key = monday.toLocaleDateString('sv-SE'), saved = store.get('week', null);
+  const days = saved?.key === key ? saved.days : {};
+  days[day] = points;
+  store.set('week', { key, days });
+  return Object.values(days).reduce((a, b) => a + b, 0);
+}
+// Nur das heutige Daily zählt. Erneutes Melden ist harmlos, Game Center behält den besten Wert.
+async function reportDaily(day, points) {
+  const week = weekTotal(day, points);
+  if (!gcIn && !await gcSignIn()) return;
+  try {
+    await GameCenter.submitScore({ leaderboard: BOARD.daily, score: points });
+    await GameCenter.submitScore({ leaderboard: BOARD.week, score: week });
+  } catch (e) { /* offline: beim nächsten Ansehen des Ergebnisses noch einmal */ }
+}
+async function showRanks() {
+  if (!gcIn && !await gcSignIn()) return toast('Melde dich in den iOS-Einstellungen bei Game Center an.', true);
+  try { await GameCenter.showLeaderboard({ leaderboard: BOARD.daily }); } catch (e) { toast('Rangliste gerade nicht erreichbar.', true); }
+}
+if (GameCenter) {
+  $$('[data-ranks]').forEach(b => b.classList.remove('hidden'));
+  $$('[data-ranks], #rRanks').forEach(b => b.addEventListener('click', showRanks));
+}
+
 // ---------- Start ----------
 const setup = { n: 2, secs: 90, names: store.get('names', ['Spieler 1', 'Spieler 2', 'Spieler 3', 'Spieler 4', 'Spieler 5', 'Spieler 6']) };
 function pressSeg(sel, b) { $$(sel + ' button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); }
@@ -739,7 +781,7 @@ $('#btnSolo').addEventListener('click', () => {
 });
 $('#btnDaily').addEventListener('click', () => {
   const saved = store.get('daily-' + today, null);
-  G = { mode: 'daily', secs: 120, players: [{ name: 'Du', total: 0 }], roundNo: 0 };
+  G = { mode: 'daily', day: today, secs: 120, players: [{ name: 'Du', total: 0 }], roundNo: 0 };
   if (saved) { G.round = saved.round; G.answers = saved.answers; G.tempo = saved.tempo; G.texts = saved.texts; G.overrule = {}; G.done = true; G.roundNo = 1; return showResults(); }
   newRound(mulberry32(hashString('slf-' + today)));
 });
@@ -830,14 +872,22 @@ function startSheet() {
     <div class="slot"><input id="f${i}" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="${i < R.columns.length - 1 ? 'next' : 'done'}" placeholder="${esc(c === 'joker' ? 'mit ' + R.letter : HINT[c])}" aria-describedby="r${i}"><div class="rec" id="r${i}" aria-live="off"></div></div></div>`).join('');
   R.columns.forEach((c, i) => {
     const inp = $('#f' + i);
-    inp.addEventListener('input', drawProg);
+    inp.addEventListener('input', () => {
+      drawProg();
+      if (G.mode === 'daily') store.set('dailyRun', { day: G.day, endAt, texts: R.columns.map((_, k) => $('#f' + k).value) });
+    });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const nx = $('#f' + (i + 1)); nx ? nx.focus() : inp.blur(); } });
   });
   drawProg();
   buildClock();
   fitLetter();
   endAt = Date.now() + G.secs * 1000;
-  tick(); stopClock(); clock = setInterval(tick, 250);
+  if (G.mode === 'daily') {
+    const run = store.get('dailyRun', null);
+    if (run?.day === G.day) { endAt = run.endAt; run.texts.forEach((t, i) => { const f = $('#f' + i); if (f) f.value = t; }); drawProg(); }
+    else store.set('dailyRun', { day: G.day, endAt, texts: [] });
+  }
+  stopClock(); clock = setInterval(tick, 250); tick();
   $('#sheet').style.setProperty('--stick', ($('#sTop').offsetHeight + 8) + 'px');
   setTimeout(() => { if (!document.activeElement?.closest('#sForm')) $('#f0')?.focus({ preventScroll: true }); }, 50);
 }
@@ -881,7 +931,7 @@ if (window.visualViewport) {
 // X während der Runde
 $$('[data-quit]').forEach(b => b.addEventListener('click', () => {
   if (G?.mode === 'online') return confirmBox('Runde verlassen?', 'Du verlässt den Raum. Deine Antworten dieser Runde werden nicht abgegeben.', 'Raum verlassen', () => leaveRoom());
-  confirmBox('Runde abbrechen?', G?.mode === 'daily' ? 'Das Daily wird nicht gespeichert. Du kannst es heute später neu beginnen.' : 'Die Runde endet ohne Wertung. Der Gesamtstand bleibt verloren.', 'Abbrechen', () => { stopClock(); G = null; show('home'); drawDailyInfo(); });
+  confirmBox('Runde abbrechen?', G?.mode === 'daily' ? 'Die Daily-Uhr läuft weiter. Du kannst nur mit der restlichen Zeit zurückkehren.' : 'Die Runde endet ohne Wertung. Der Gesamtstand bleibt verloren.', 'Abbrechen', () => { stopClock(); G = null; show('home'); drawDailyInfo(); });
 }));
 function confirmBox(title, text, yes, fn) {
   layer(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="pair"><button class="btn ghost" id="cNo">Weiterspielen</button><button class="btn" id="cYes">${esc(yes)}</button></div>`);
@@ -1032,9 +1082,10 @@ function showResults() {
   }
   btn.querySelector('.ico').classList.toggle('hidden', btn.disabled);
   $('#rCats').classList.toggle('hidden', daily || (G.mode === 'online' && !ON?.isHost()));
+  $('#rRanks').classList.toggle('hidden', !daily || !GameCenter);
   if (daily) {
-    countStreak();
-    store.set('daily-' + today, { round: G.round, answers: G.answers, tempo: G.tempo, texts: G.texts });
+    if (G.day === today) { countStreak(); reportDaily(G.day, S[0].total); }
+    store.set('daily-' + G.day, { round: G.round, answers: G.answers, tempo: G.tempo, texts: G.texts });
     $('#rShare').innerHTML = `<div class="sharebox" aria-label="Vorschau des geteilten Ergebnisses">${esc(shareText(S))}</div>`;
   } else $('#rShare').innerHTML = '';
   if (wasShown) scrollTo(0, y);
@@ -1065,6 +1116,7 @@ async function runVar(i, k) {
   let sample = null;
   try { sample = window.claude?.use ? await window.claude.use('sample') : null; } catch (e) { sample = null; }
   const manual = () => {
+    if (G.mode === 'daily') { closeLayer(); return toast('VAR gerade nicht erreichbar. Versuch es später noch einmal.', true); }
     layer(`<h3>Entscheidet selbst</h3>
       <p>„${esc(txt)}“ steht nicht in der Datenbank und der VAR ist nicht erreichbar. Gilt die Antwort für ${esc(colLabel(col, R))} mit ${esc(R.letter)}?</p>
       <div class="pair"><button class="btn ghost" id="vNo">Gilt nicht</button><button class="btn" id="vYes">Gilt</button></div>`);
@@ -1378,7 +1430,7 @@ function drawDailyInfo() {
 }
 
 load().then(() => {
-  drawNames(); drawProfile(); drawBadge(); drawCats();
+  drawNames(); drawProfile(); drawBadge(); drawCats(); gcSignIn();
   if (Notif) setupReminder();
   show('home');
   drawDailyInfo();
@@ -1386,6 +1438,12 @@ load().then(() => {
   drawInstall();
   setTimeout(maybeInstallBar, 2500);
 }).catch(e => { $('#loadMsg').textContent = 'Daten konnten nicht geladen werden (' + e.message + '). Prüfe die Verbindung und lade neu.'; });
+// Zurück aus dem Hintergrund: neuer Tag, neues Daily
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || localDay() === today) return;
+  today = localDay();
+  if (I) drawDailyInfo();
+});
 async function setupReminder() {
   $('#remindRow').classList.remove('hidden');
   const btn = $('#btnRemind');
