@@ -64,6 +64,24 @@ test('VAR: Eingaben geprüft, Limit je IP und pro Tag', async t => {
   assert.equal((await call(body, '4.4.4.4')).status, 429); // Tageslimit
 });
 
+test('VAR: mit Websuche, bei Fehler der Suche ohne', async t => {
+  const bodies = [];
+  t.mock.method(globalThis, 'fetch', async (_, o) => {
+    const body = JSON.parse(o.body); bodies.push(body);
+    if (body.tools) return new Response('nein', { status: 400 });
+    return new Response(JSON.stringify({ choices: [{ message: { content: '{"valid":true,"recognized":"Gerd Müller"}' } }] }));
+  });
+  t.mock.method(console, 'error', () => {});
+  process.env.VAR_DAILY_LIMIT = '1000';
+  const res = await post(vr, '/api/var', { letter: 'M', column: 'player', answer: 'Müller' }, { 'x-real-ip': '7.7.7.7' });
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).recognized, 'Gerd Müller');
+  assert.equal(bodies.length, 2);
+  assert.equal(bodies[0].tools[0].type, 'vercel:parallel_search');
+  assert.ok(bodies[0].tools[0].config.objective.includes('Müller'));
+  assert.equal(bodies[1].tools, undefined);
+});
+
 test('Runde mit abgewählten Kategorien: nur bekannte Spalten, mindestens drei', () => {
   const round = columns => cleanEvent('round', roundPayload({ round: { letter: 'A', columns, joker: { kind: 'pos', id: 'GK', label: 'Torwart' } } }), 'a');
   assert.deepEqual(round(['country', 'player', BAD, 'club']).round.columns, ['player', 'club', 'country']);
