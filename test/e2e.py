@@ -18,7 +18,7 @@ async def main():
         await pg.wait_for_selector('#home:not(.hidden)', timeout=60000)
         out = {'title': await pg.title(), 'badge': await pg.inner_text('#dataBadge')}
         check(out['title'] == 'NO LOOK', 'Seitentitel ohne NO LOOK')
-        check(await pg.get_attribute('#homeTitle img', 'alt') == 'NO LOOK', 'h1 ohne zugänglichen Namen NO LOOK')
+        check('NO LOOK' in await pg.text_content('#homeTitle'), 'h1 ohne Namen NO LOOK')
         # Lokal zu zweit, 60 s
         await pg.click('#btnFriends')
         await pg.wait_for_selector('#dlgFriends[open]')
