@@ -18,6 +18,16 @@ async function pipeline(cmds) {
 }
 
 const upstash = {
+  async hit(key, ttl) {
+    const [n] = await pipeline([['INCR', key], ['EXPIRE', key, ttl]]);
+    return n;
+  },
+  // Erster Absender legt den Schlüssel fest; liefert den gültigen Wert
+  async claim(key, value) {
+    const [, current] = await pipeline([['SET', key, value, 'NX', 'EX', TTL], ['GET', key]]);
+    return current;
+  },
+  async read(key) { return (await pipeline([['GET', key]]))[0]; },
   async append(room, make) {
     const [seq] = await pipeline([['INCR', `slf:${room}:seq`]]);
     await pipeline([
@@ -39,7 +49,11 @@ const upstash = {
 };
 
 const mem = new Map();
+const vals = new Map();
 const memory = {
+  async hit(key) { const n = (vals.get(key) || 0) + 1; vals.set(key, n); return n; },
+  async claim(key, value) { if (!vals.has(key)) vals.set(key, value); return vals.get(key); },
+  async read(key) { return vals.get(key) ?? null; },
   async append(room, make) {
     const r = mem.get(room) || { seq: 0, list: [] };
     r.seq++; r.list.push(make(r.seq)); if (r.list.length > KEEP) r.list.shift();
@@ -71,6 +85,17 @@ async function redisClient() {
 }
 
 const tcp = {
+  async hit(key, ttl) {
+    const c = await redisClient();
+    const [n] = await c.multi().incr(key).expire(key, ttl).exec();
+    return Number(n);
+  },
+  async claim(key, value) {
+    const c = await redisClient();
+    await c.set(key, value, { NX: true, EX: TTL });
+    return c.get(key);
+  },
+  async read(key) { return (await redisClient()).get(key); },
   async append(room, make) {
     const c = await redisClient();
     const seq = await c.incr(`slf:${room}:seq`);

@@ -43,3 +43,11 @@ Siehe [`app/README.md`](app/README.md): Capacitor-Projekt für Xcode 26, Schritt
 - `api/room.js`: Online-Räume mit 4-stelligem Code. Geräte schicken Ereignisse per POST und holen neue etwa jede Sekunde per GET. Speicher: Upstash Redis aus dem Vercel Marketplace (`KV_REST_API_URL`, `KV_REST_API_TOKEN`). Räume verfallen nach 6 Stunden.
 - `api/var.js`: VAR über das Vercel AI Gateway (Modell `VAR_MODEL`, Standard `anthropic/claude-haiku-5.5`).
 - Lokal testen: `SLF_WEB=1 node pipeline/build-web.mjs && SLF_DEV=1 node test/dev-server.mjs 8790`, dann `python3 test/e2e-online.py`.
+
+## Sicherheit
+
+- **Online-Räume:** Alles, was aus einem Raum kommt, wird in `src/net.js` geprüft. Jedes Gerät bindet seine ID mit einem geheimen Schlüssel, Runden startet nur der Host. Wer den Raumcode kennt, gehört zum Raum: Er sieht Namen und Antworten.
+- **API:** Limits je IP, Aufrufe fremder Webseiten werden abgewiesen. VAR zusätzlich 500 Aufrufe pro Tag für alle zusammen (`VAR_DAILY_LIMIT`). Weitere erlaubte Herkünfte: `ALLOWED_ORIGINS` (kommagetrennt).
+- **Seite:** Content-Security-Policy mit Hashes der eigenen Skripte (`pipeline/csp.mjs`, Web-Version und iOS-App), übrige Header in `vercel.json`.
+- Tests: `node --test test/security.test.mjs`
+
