@@ -131,7 +131,7 @@ input.t:focus{outline:0;box-shadow:inset 0 0 0 2px var(--red)}
 #home .hd .ib{font-size:40px}
 .coverbox{position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:8px 0 2px;min-height:200px;margin-inline:-8px}
 .coverbox h1{margin:0;width:100%;display:flex;justify-content:center}
-.coverbox img{width:100%;height:auto;max-height:max(240px,calc(100svh - 368px));object-fit:contain;aspect-ratio:590/688}
+.coverbox img{width:100%;height:auto;max-height:max(240px,calc(100svh - 408px));object-fit:contain;aspect-ratio:590/688}
 .coverbox+.rule{margin:2px 0 18px}
 .menu{display:grid;gap:12px}
 .menu .main{min-height:78px;font-size:clamp(24px,9.2vw,37px);justify-content:center;padding-inline:12px;white-space:nowrap;gap:14px}
@@ -326,6 +326,14 @@ dialog::backdrop{background:rgb(20 30 18 / .45)}
 .dlg h4{font:700 20px/1.1 var(--label);margin:6px 0 -6px}
 .dlg p{margin:0;font:400 15.5px/1.45 var(--body)}
 .dlg .pair .btn{min-height:58px;font-size:25px}
+.catbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:100%;font:700 19px/1.1 var(--label);color:var(--press);text-decoration:underline;text-underline-offset:4px}
+.menu .links{display:flex;justify-content:center;gap:28px;margin-block:-6px}
+.links .catbtn{width:auto}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cats button{display:flex;align-items:center;gap:10px;min-height:58px;padding:6px 10px;border:2px solid var(--red);border-radius:var(--r);font:700 22px/1 var(--label);color:var(--press);text-align:left}
+.cats button img{height:34px;width:34px;object-fit:contain;flex:none}
+.cats button[aria-pressed=false]{border-style:dashed;border-color:var(--faint);color:var(--muted);text-decoration:line-through}
+.cats button[aria-pressed=false] img{filter:grayscale(1);opacity:.4}
 .optrow{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--faint)}
 .optrow b{font:700 20px/1.1 var(--label)}
 .avpick{display:flex;gap:12px}
@@ -356,7 +364,7 @@ dialog::backdrop{background:rgb(20 30 18 / .45)}
   .row2,.row2.solo-row{grid-template-columns:28px minmax(0,1fr) auto 44px}.row2 .lbl{display:none}.row2 .pts{font-size:20px}.tile{font-size:20px}.tile img{display:none}
   .prof .av{width:44px;height:44px}.rhead{min-height:110px}.plist li{grid-template-columns:48px minmax(0,1fr) 54px}.plist .av{width:44px;height:44px}}
 @media (max-height:700px){
-  .coverbox img{max-height:max(200px,calc(100svh - 350px))}
+  .coverbox img{max-height:max(200px,calc(100svh - 390px))}
   .menu .main{min-height:66px}.tile{min-height:60px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -398,6 +406,7 @@ dialog::backdrop{background:rgb(20 30 18 / .45)}
       <button class="tile" id="btnSolo"><img src="kurvenheft/art/i-solo.webp" alt=""><span>Solo</span></button>
     </div>
     <button class="codebtn" id="btnCode" aria-haspopup="dialog"><span class="dots" aria-hidden="true"></span>Raumcode eingeben</button>
+    <div class="links"><button class="catbtn" data-cats aria-haspopup="dialog"></button><button class="catbtn hidden" data-ranks>Rangliste</button></div>
   </div>
   <span id="dataBadge"></span>
 </section>
@@ -417,6 +426,7 @@ dialog::backdrop{background:rgb(20 30 18 / .45)}
   <ul class="plist" id="lPlayers" aria-label="Anwesend"></ul>
   <div id="lHost">
     <div class="seg" id="lTimeSeg" role="group" aria-label="Zeit pro Runde"><button data-s="60" aria-pressed="false">60 s</button><button data-s="90" class="on" aria-pressed="true">90 s</button><button data-s="150" aria-pressed="false">150 s</button></div>
+    <button class="catbtn" data-cats aria-haspopup="dialog"></button>
   </div>
   <p class="hint" id="lStatus" role="status"></p>
   <div class="lobbyact">
@@ -480,6 +490,8 @@ dialog::backdrop{background:rgb(20 30 18 / .45)}
     <button class="btn" id="btnNext"><svg class="ico"><use href="#i-redo"/></svg><span>Revanche!</span></button>
     <button class="btn ghost" id="btnShareRes"><svg class="ico"><use href="#i-share"/></svg>Ergebnis teilen</button>
   </div>
+  <button class="catbtn" data-cats id="rCats" aria-haspopup="dialog"></button>
+  <button class="catbtn hidden" id="rRanks">Zur Rangliste</button>
 </section>
 </main>
 
@@ -496,6 +508,7 @@ dialog::backdrop{background:rgb(20 30 18 / .45)}
       <div class="fieldset"><span id="cntLbl">Personen</span><div class="seg" id="countSeg" role="group" aria-labelledby="cntLbl"><button data-n="2" class="on" aria-pressed="true">2</button><button data-n="3" aria-pressed="false">3</button><button data-n="4" aria-pressed="false">4</button><button data-n="5" aria-pressed="false">5</button><button data-n="6" aria-pressed="false">6</button></div></div>
       <div class="fieldset"><span>Namen</span><div class="pair" id="names"></div></div>
       <div class="fieldset"><span id="tmLbl">Zeit pro Person</span><div class="seg" id="timeSeg" role="group" aria-labelledby="tmLbl"><button data-s="60" aria-pressed="false">60 s</button><button data-s="90" class="on" aria-pressed="true">90 s</button><button data-s="150" aria-pressed="false">150 s</button></div></div>
+      <button class="catbtn" data-cats aria-haspopup="dialog"></button>
       <button class="btn hero" id="btnPlay"><img src="kurvenheft/art/ball.webp" alt="">Anpfiff!</button>
     </div>
     <div id="panOnline" role="tabpanel" aria-labelledby="tabOnline" class="stack hidden">
@@ -517,6 +530,16 @@ dialog::backdrop{background:rgb(20 30 18 / .45)}
     <p class="err" id="cErr" role="alert"></p>
     <p class="hint hidden" id="onlineHint"></p>
     <button class="btn" id="btnJoin">Beitreten</button>
+  </div>
+</dialog>
+
+<!-- Kategorien an- und ausschalten -->
+<dialog id="dlgCats" aria-labelledby="kTitle">
+  <div class="dlg">
+    <div class="hd"><h2 class="t" id="kTitle" style="margin:8px 0">Kategorien</h2><button class="ib" data-close aria-label="Schließen"><svg class="ico"><use href="#i-x"/></svg></button></div>
+    <p class="hint">Tippe an, was abgefragt werden soll. Mindestens drei. Das Daily hat immer alle sechs, damit alle das Gleiche spielen.</p>
+    <div class="cats" id="catList" role="group" aria-label="Kategorien"></div>
+    <button class="btn" data-close>Fertig</button>
   </div>
 </dialog>
 
@@ -547,7 +570,8 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('slf.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('slf.' + k, JSON.stringify(v)); } catch (e) { /* kein Speicher */ } }
 };
-const today = new Date().toLocaleDateString('sv-SE');
+const localDay = () => new Date().toLocaleDateString('sv-SE');
+let today = localDay();
 const TITLE = 'NO LOOK';
 const ART = 'kurvenheft/art/';
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -558,7 +582,7 @@ function fit(el, max, min) { let f = max; el.style.fontSize = f + 'px'; while (f
 // ---------- App (iOS über Capacitor): Haptik, Teilen, Erinnerung. Im Browser alles inaktiv. ----------
 const CAP = window.Capacitor?.isNativePlatform?.() ? window.Capacitor : null;
 const plugin = n => { try { return CAP ? (CAP.Plugins?.[n] || CAP.registerPlugin?.(n) || null) : null; } catch (e) { return null; } };
-const Haptics = plugin('Haptics'), ShareP = plugin('Share'), Notif = plugin('LocalNotifications');
+const Haptics = plugin('Haptics'), ShareP = plugin('Share'), Notif = plugin('LocalNotifications'), GameCenter = plugin('GameCenter');
 function buzz(kind) { try { kind === 'success' ? Haptics?.notification({ type: 'SUCCESS' }) : Haptics?.impact({ style: kind === 'heavy' ? 'HEAVY' : 'LIGHT' }); } catch (e) { /* egal */ } }
 const CONFIG = window.SLF_CONFIG || {};
 const LABEL = { player: 'Spieler', club: 'Verein', stadium: 'Stadion', coach: 'Trainer', country: 'Land', joker: 'Joker' };
@@ -663,6 +687,71 @@ $('#profName').addEventListener('keydown', e => { if (e.key === 'Enter') { setNa
 $('#dlgSettings').addEventListener('close', () => setName($('#profName').value));
 $$('.avpick button').forEach(b => b.addEventListener('click', () => { store.set('avatar', +b.dataset.av); drawProfile(); }));
 
+// ---------- Kategorien (gilt für Solo, ein Handy und als Host online; nie fürs Daily) ----------
+const cats = () => pickColumns(store.get('cols', null));
+function drawCats() {
+  const on = cats(), all = on.length === ROUND_TYPES.length;
+  $$('[data-cats]').forEach(b => { b.textContent = `Kategorien: ${all ? 'alle ' + on.length : on.length + ' von ' + ROUND_TYPES.length}`; });
+  $('#catList').innerHTML = ROUND_TYPES.map(c => `<button type="button" data-col="${c}" aria-pressed="${on.includes(c)}">${icon(c)}<span>${LABEL[c]}</span></button>`).join('');
+}
+$('#catList').addEventListener('click', e => {
+  const b = e.target.closest('[data-col]'); if (!b) return;
+  const c = b.dataset.col, on = cats();
+  if (on.includes(c) && on.length <= MIN_COLUMNS) return toast(`Mindestens ${MIN_COLUMNS} Kategorien.`, true);
+  store.set('cols', on.includes(c) ? on.filter(x => x !== c) : [...on, c]);
+  buzz(); drawCats(); $(`#catList [data-col="${c}"]`).focus();
+});
+$$('[data-cats]').forEach(b => b.addEventListener('click', () => openDlg('dlgCats')));
+
+// ---------- Daily-Serie: Tage in Folge, nur auf diesem Gerät ----------
+const dayBefore = d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() - 1); return x.toLocaleDateString('sv-SE'); };
+function streak() {
+  const s = store.get('streak', null);
+  return s && (s.last === today || s.last === dayBefore(today)) ? s.n : 0;
+}
+function countStreak() {
+  if (store.get('streak', null)?.last !== today) store.set('streak', { last: today, n: streak() + 1 });
+}
+
+// ---------- Game Center (nur iOS-App): Daily-Punkte und Wochensumme ----------
+const BOARD = { daily: 'nolook.daily', week: 'nolook.week' };
+let gcIn = false;
+async function gcSignIn() {
+  if (!GameCenter) return false;
+  try {
+    const r = await GameCenter.signIn();
+    gcIn = !!r?.signedIn;
+    if (gcIn && !profile().name) setName(r.name);
+  } catch (e) { gcIn = false; }
+  return gcIn;
+}
+// Wochensumme Montag bis Sonntag, aus den Daily-Ergebnissen dieses Geräts
+function weekTotal(day, points) {
+  const monday = new Date(day + 'T12:00:00'); monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+  const key = monday.toLocaleDateString('sv-SE'), saved = store.get('week', null);
+  const days = saved?.key === key ? saved.days : {};
+  days[day] = points;
+  store.set('week', { key, days });
+  return Object.values(days).reduce((a, b) => a + b, 0);
+}
+// Nur das heutige Daily zählt. Erneutes Melden ist harmlos, Game Center behält den besten Wert.
+async function reportDaily(day, points) {
+  const week = weekTotal(day, points);
+  if (!gcIn && !await gcSignIn()) return;
+  try {
+    await GameCenter.submitScore({ leaderboard: BOARD.daily, score: points });
+    await GameCenter.submitScore({ leaderboard: BOARD.week, score: week });
+  } catch (e) { /* offline: beim nächsten Ansehen des Ergebnisses noch einmal */ }
+}
+async function showRanks() {
+  if (!gcIn && !await gcSignIn()) return toast('Melde dich in den iOS-Einstellungen bei Game Center an.', true);
+  try { await GameCenter.showLeaderboard({ leaderboard: BOARD.daily }); } catch (e) { toast('Rangliste gerade nicht erreichbar.', true); }
+}
+if (GameCenter) {
+  $$('[data-ranks]').forEach(b => b.classList.remove('hidden'));
+  $$('[data-ranks], #rRanks').forEach(b => b.addEventListener('click', showRanks));
+}
+
 // ---------- Start ----------
 const setup = { n: 2, secs: 90, names: store.get('names', ['Spieler 1', 'Spieler 2', 'Spieler 3', 'Spieler 4', 'Spieler 5', 'Spieler 6']) };
 function pressSeg(sel, b) { $$(sel + ' button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); }
@@ -692,7 +781,7 @@ $('#btnSolo').addEventListener('click', () => {
 });
 $('#btnDaily').addEventListener('click', () => {
   const saved = store.get('daily-' + today, null);
-  G = { mode: 'daily', secs: 120, players: [{ name: 'Du', total: 0 }], roundNo: 0 };
+  G = { mode: 'daily', day: today, secs: 120, players: [{ name: 'Du', total: 0 }], roundNo: 0 };
   if (saved) { G.round = saved.round; G.answers = saved.answers; G.tempo = saved.tempo; G.texts = saved.texts; G.overrule = {}; G.done = true; G.roundNo = 1; return showResults(); }
   newRound(mulberry32(hashString('slf-' + today)));
 });
@@ -706,7 +795,7 @@ $('#btnHome').addEventListener('click', () => {
 // ---------- Ablauf ----------
 let G = null;
 function newRound(rng) {
-  G.round = makeRound(I, D, rng || Math.random, { jokers: JOKERS });
+  G.round = makeRound(I, D, rng || Math.random, { jokers: JOKERS, columns: G.mode === 'daily' ? null : cats() });
   if (!G.round) return toast('Keine passende Runde gefunden.', true);
   G.roundNo++; G.cur = 0;
   G.answers = G.players.map(() => G.round.columns.map(() => null)); // je Spieler und Spalte: Bewertung
@@ -783,14 +872,22 @@ function startSheet() {
     <div class="slot"><input id="f${i}" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="${i < R.columns.length - 1 ? 'next' : 'done'}" placeholder="${esc(c === 'joker' ? 'mit ' + R.letter : HINT[c])}" aria-describedby="r${i}"><div class="rec" id="r${i}" aria-live="off"></div></div></div>`).join('');
   R.columns.forEach((c, i) => {
     const inp = $('#f' + i);
-    inp.addEventListener('input', drawProg);
+    inp.addEventListener('input', () => {
+      drawProg();
+      if (G.mode === 'daily') store.set('dailyRun', { day: G.day, endAt, texts: R.columns.map((_, k) => $('#f' + k).value) });
+    });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const nx = $('#f' + (i + 1)); nx ? nx.focus() : inp.blur(); } });
   });
   drawProg();
   buildClock();
   fitLetter();
   endAt = Date.now() + G.secs * 1000;
-  tick(); stopClock(); clock = setInterval(tick, 250);
+  if (G.mode === 'daily') {
+    const run = store.get('dailyRun', null);
+    if (run?.day === G.day) { endAt = run.endAt; run.texts.forEach((t, i) => { const f = $('#f' + i); if (f) f.value = t; }); drawProg(); }
+    else store.set('dailyRun', { day: G.day, endAt, texts: [] });
+  }
+  stopClock(); clock = setInterval(tick, 250); tick();
   $('#sheet').style.setProperty('--stick', ($('#sTop').offsetHeight + 8) + 'px');
   setTimeout(() => { if (!document.activeElement?.closest('#sForm')) $('#f0')?.focus({ preventScroll: true }); }, 50);
 }
@@ -834,7 +931,7 @@ if (window.visualViewport) {
 // X während der Runde
 $$('[data-quit]').forEach(b => b.addEventListener('click', () => {
   if (G?.mode === 'online') return confirmBox('Runde verlassen?', 'Du verlässt den Raum. Deine Antworten dieser Runde werden nicht abgegeben.', 'Raum verlassen', () => leaveRoom());
-  confirmBox('Runde abbrechen?', G?.mode === 'daily' ? 'Das Daily wird nicht gespeichert. Du kannst es heute später neu beginnen.' : 'Die Runde endet ohne Wertung. Der Gesamtstand bleibt verloren.', 'Abbrechen', () => { stopClock(); G = null; show('home'); drawDailyInfo(); });
+  confirmBox('Runde abbrechen?', G?.mode === 'daily' ? 'Die Daily-Uhr läuft weiter. Du kannst nur mit der restlichen Zeit zurückkehren.' : 'Die Runde endet ohne Wertung. Der Gesamtstand bleibt verloren.', 'Abbrechen', () => { stopClock(); G = null; show('home'); drawDailyInfo(); });
 }));
 function confirmBox(title, text, yes, fn) {
   layer(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="pair"><button class="btn ghost" id="cNo">Weiterspielen</button><button class="btn" id="cYes">${esc(yes)}</button></div>`);
@@ -894,7 +991,7 @@ const hostIndex = () => G.mode === 'online' && ON ? Math.max(0, G.players.findIn
 // Schlagzeile nach Ergebnis. „Heimsieg!“ nur bei eindeutigem Sieg des Hosts.
 function headline(S) {
   const n = G.players.length;
-  if (n === 1) { const t = S[0].total; return t === 0 ? 'Nullnummer!' : t >= 70 ? 'Weltklasse!' : t >= 40 ? 'Starke Runde!' : 'Rundenbericht'; }
+  if (n === 1) { const t = S[0].total * ROUND_TYPES.length / G.round.columns.length; return t === 0 ? 'Nullnummer!' : t >= 70 ? 'Weltklasse!' : t >= 40 ? 'Starke Runde!' : 'Rundenbericht'; }
   const best = Math.max(...S.map(s => s.total)), top = S.map((s, i) => s.total === best ? i : -1).filter(i => i >= 0);
   if (top.length > 1) return n === 2 ? 'Remis!' : 'Rundenbericht';
   if (n === 2) return top[0] === hostIndex() ? 'Heimsieg!' : 'Auswärtssieg!';
@@ -984,8 +1081,11 @@ function showResults() {
     btn.onclick = () => { if (G.mode === 'daily') { G.mode = 'party'; G.secs = setup.secs; G.roundNo = 0; G.players[0].name = profile().name || 'Du'; } G.players[0].total = 0; newRound(); };
   }
   btn.querySelector('.ico').classList.toggle('hidden', btn.disabled);
+  $('#rCats').classList.toggle('hidden', daily || (G.mode === 'online' && !ON?.isHost()));
+  $('#rRanks').classList.toggle('hidden', !daily || !GameCenter);
   if (daily) {
-    store.set('daily-' + today, { round: G.round, answers: G.answers, tempo: G.tempo, texts: G.texts });
+    if (G.day === today) { countStreak(); reportDaily(G.day, S[0].total); }
+    store.set('daily-' + G.day, { round: G.round, answers: G.answers, tempo: G.tempo, texts: G.texts });
     $('#rShare').innerHTML = `<div class="sharebox" aria-label="Vorschau des geteilten Ergebnisses">${esc(shareText(S))}</div>`;
   } else $('#rShare').innerHTML = '';
   if (wasShown) scrollTo(0, y);
@@ -995,7 +1095,7 @@ function shareText(S) {
   const R = G.round;
   if (G.mode === 'daily') {
     const line = R.columns.map((c, k) => { const a = effective(0, k); return a.status === 'ok' || a.status === 'var' ? (S[0].row[k].bonus >= 7 ? '🟪' : '🟩') : '⬜'; }).join('');
-    return `${TITLE} · Daily ${new Date().toLocaleDateString('de-DE')}\nBuchstabe ${R.letter} · ${R.joker.label}\n${line} ${S[0].total} Punkte`;
+    return `${TITLE} · Daily ${new Date().toLocaleDateString('de-DE')}\nBuchstabe ${R.letter} · ${R.joker.label}\n${line} ${S[0].total} Punkte${streak() > 1 ? `\n${streak()} Tage in Folge` : ''}`;
   }
   const rows = G.players.map((p, i) => ({ name: p.name, r: S[i].total, t: p.total + S[i].total })).sort((a, b) => b.t - a.t);
   return `${TITLE} · ${roundLabel()} · Buchstabe ${R.letter}\n${headline(S)}\n` + rows.map(x => `${x.name}: +${x.r}${G.players.length > 1 ? ` (gesamt ${x.t})` : ''}`).join('\n');
@@ -1016,6 +1116,7 @@ async function runVar(i, k) {
   let sample = null;
   try { sample = window.claude?.use ? await window.claude.use('sample') : null; } catch (e) { sample = null; }
   const manual = () => {
+    if (G.mode === 'daily') { closeLayer(); return toast('VAR gerade nicht erreichbar. Versuch es später noch einmal.', true); }
     layer(`<h3>Entscheidet selbst</h3>
       <p>„${esc(txt)}“ steht nicht in der Datenbank und der VAR ist nicht erreichbar. Gilt die Antwort für ${esc(colLabel(col, R))} mit ${esc(R.letter)}?</p>
       <div class="pair"><button class="btn ghost" id="vNo">Gilt nicht</button><button class="btn" id="vYes">Gilt</button></div>`);
@@ -1067,7 +1168,7 @@ function setVar(i, k, valid, reason, name, remote) {
 
 function openRules() {
   layer(`<h3>Spielregeln</h3>
-    <h4>Ablauf</h4><p>Ein Buchstabe wird gezogen. Zu jeder Spalte schreibst du etwas, das mit diesem Buchstaben beginnt. Die Zeit läuft. Mit „Abpfiff!“ beendest du früher und bekommst 1 Punkt je 10 Sekunden Restzeit, wenn alle Felder ausgefüllt sind.</p>
+    <h4>Ablauf</h4><p>Ein Buchstabe wird gezogen. Welche Spalten abgefragt werden, stellst du unter „Kategorien“ ein. Zu jeder Spalte schreibst du etwas, das mit diesem Buchstaben beginnt. Die Zeit läuft. Mit „Abpfiff!“ beendest du früher und bekommst 1 Punkt je 10 Sekunden Restzeit, wenn alle Felder ausgefüllt sind.</p>
     <h4>Welcher Buchstabe zählt</h4><p>Spieler und Trainer: der Nachname oder Künstlername (Kaká, Pelé). Vereine und Stadien: jedes Namenswort außer Kürzeln wie FC, SV, AC und Wörtern wie Stadion oder Arena. FC Bayern München gilt für B und M, Allianz Arena für A. Länder: der Anfang des Namens. Es zählt der Name, den du hingeschrieben hast.</p>
     <h4>Joker</h4><p>Ein Spieler mit dem Buchstaben, der zusätzlich ein Kriterium erfüllt, z. B. „spielte für Ajax“. Dieselbe Person darf in einer Runde nicht zweimal punkten.</p>
     <h4>Punkte</h4><p>Allein: 10 je richtige Antwort. Zu mehreren: allein richtig 20, verschiedene richtige Antworten je 10, gleiche Antwort je 5. Dazu bis zu 10 Seltenheitspunkte: Je unbekannter (gemessen an Wikipedia-Sprachversionen), desto mehr.</p>
@@ -1252,7 +1353,7 @@ function onlineStartRound() {
   const totals = {};
   if (G?.mode === 'online' && G.lastScores) G.players.forEach((p, i) => { totals[p.id] = p.total + (G.lastScores[i]?.total || 0); });
   else r.forEach(p => { totals[p.id] = 0; });
-  const round = makeRound(I, D, Math.random, { jokers: JOKERS });
+  const round = makeRound(I, D, Math.random, { jokers: JOKERS, columns: cats() });
   const payload = { roundNo: (G?.roundNo || 0) + 1, round, secs: ON.secs, roster: r, totals };
   ON.t.send('round', payload);
   onlineRound(payload);
@@ -1323,12 +1424,13 @@ function initOnline() {
 }
 function drawDailyInfo() {
   const done = store.get('daily-' + today, null);
-  $('#dailyInfo').textContent = done ? 'gespielt' : '';
+  const n = streak();
+  $('#dailyInfo').textContent = done ? (n > 1 ? `✓ ${n} Tage` : 'gespielt') : (n > 0 ? `Serie: ${n}` : '');
   $('#btnDaily').setAttribute('aria-label', done ? 'Daily: heute schon gespielt, Ergebnis ansehen' : 'Daily: heutige Runde, gleicher Buchstabe für alle');
 }
 
 load().then(() => {
-  drawNames(); drawProfile(); drawBadge();
+  drawNames(); drawProfile(); drawBadge(); drawCats(); gcSignIn();
   if (Notif) setupReminder();
   show('home');
   drawDailyInfo();
@@ -1336,6 +1438,12 @@ load().then(() => {
   drawInstall();
   setTimeout(maybeInstallBar, 2500);
 }).catch(e => { $('#loadMsg').textContent = 'Daten konnten nicht geladen werden (' + e.message + '). Prüfe die Verbindung und lade neu.'; });
+// Zurück aus dem Hintergrund: neuer Tag, neues Daily
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || localDay() === today) return;
+  today = localDay();
+  if (I) drawDailyInfo();
+});
 async function setupReminder() {
   $('#remindRow').classList.remove('hidden');
   const btn = $('#btnRemind');

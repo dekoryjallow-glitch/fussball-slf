@@ -3,8 +3,8 @@
 Capacitor 8 (läuft mit Xcode 26), Swift Package Manager, iPhone, Hochformat. Spiel, 220.000 Personen und Schriften sind in der App: Sie läuft komplett offline.
 
 - Bundle-ID: `com.dekoryjallow.stadtlandfussball` (änderbar, siehe unten)
-- Name unter dem Icon: „SLF Fußball“ (in `ios/App/App/Info.plist`, `CFBundleDisplayName`)
-- Extras: Haptik, iOS-Teilen-Menü für das Daily-Ergebnis, tägliche Erinnerung um 18 Uhr (Opt-in auf der Startseite)
+- Name unter dem Icon: „NO LOOK“ (in `ios/App/App/Info.plist`, `CFBundleDisplayName`)
+- Extras: Haptik, iOS-Teilen-Menü für das Daily-Ergebnis, tägliche Erinnerung um 18 Uhr (Opt-in in den Einstellungen), Game Center mit zwei Ranglisten
 
 ## Erstes TestFlight-Build (ca. 30 Minuten)
 
@@ -28,6 +28,8 @@ Xcode lädt beim ersten Öffnen die Swift-Pakete. Kurz warten, bis oben „Ready
 2. **Automatically manage signing** anhaken, bei **Team** deinen Developer-Account wählen.
 3. Meldet Xcode, die Bundle-ID sei vergeben: unter **Bundle Identifier** eine eigene eintragen (z. B. `de.deinname.stadtlandfussball`) und dieselbe in `app/capacitor.config.json` bei `appId` setzen.
 
+4. Unter **Signing & Capabilities** muss **Game Center** stehen (kommt aus `App/App.entitlements`). Fehlt es: **+ Capability** › Game Center.
+
 Testlauf: iPhone per Kabel anschließen (oder Simulator wählen) und oben auf ▶︎ drücken.
 
 ### 3. App in App Store Connect anlegen
@@ -36,6 +38,17 @@ Testlauf: iPhone per Kabel anschließen (oder Simulator wählen) und oben auf �
 - Plattform iOS, Name „Stadt Land Fußball“ (falls vergeben: Variante wählen), Primärsprache Deutsch
 - Bundle-ID: die aus Schritt 2 (erscheint in der Liste, nachdem Xcode einmal signiert hat)
 - SKU: z. B. `slf-001`
+
+### Game Center einrichten
+
+In App Store Connect bei der App: **Game Center** aktivieren und zwei **wiederkehrende Ranglisten** (Recurring Leaderboard) anlegen. Die IDs müssen genau stimmen:
+
+| ID | Name | Dauer / Wiederholung | Start | Punkte |
+|---|---|---|---|---|
+| `nolook.daily` | Daily | 1 Tag, täglich | 00:00 deutscher Zeit | Ganzzahl, höher ist besser, bester Wert |
+| `nolook.week` | Spielwoche | 7 Tage, wöchentlich | Montag 00:00 deutscher Zeit | Ganzzahl, höher ist besser, bester Wert |
+
+Beide Ranglisten der App-Version hinzufügen. Die App meldet nach dem Daily den Tageswert und die Summe der Daily-Punkte seit Montag.
 
 ### 4. Hochladen
 

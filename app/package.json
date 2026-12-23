@@ -7,7 +7,7 @@
     "build": "node scripts/build-www.mjs",
     "sync": "npm run build && npx cap sync ios",
     "open": "npx cap open ios",
-    "assets": "npx @capacitor/assets generate --ios --iconBackgroundColor '#0f9a4b' --splashBackgroundColor '#ffffff' --splashBackgroundColorDark '#1c2a23'"
+    "assets": "npx @capacitor/assets generate --ios --iconBackgroundColor '#f8ecd0' --splashBackgroundColor '#f8ecd0' --splashBackgroundColorDark '#f8ecd0'"
   },
   "dependencies": {
     "@capacitor/core": "8.7.1",
