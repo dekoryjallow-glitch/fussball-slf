@@ -7,7 +7,7 @@ Stadt-Land-Fluss mit Fußball. Ein Buchstabe, sechs Spalten: **Spieler, Verein, 
 
 - **Daily:** gleicher Buchstabe für alle, einmal am Tag, Ergebnis zum Teilen.
 - **Zu mehreren / Solo:** ein Handy, reihum mit Zeitlimit. Allein richtig 20, verschiedene richtige Antworten 10, gleiche Antwort 5, dazu bis zu 10 Seltenheitspunkte. „Abpfiff!“ gibt Tempo-Bonus.
-- **VAR:** Antworten, die nicht in der Datenbank stehen, prüft Claude mit Websuche (nur im Claude-Artifact). Sonst entscheidet die Runde.
+- **VAR:** Antworten, die nicht in der Datenbank stehen, prüft Claude mit Websuche. Ist der VAR nicht erreichbar, entscheidet die Runde.
 
 ## Daten
 
@@ -42,7 +42,7 @@ Siehe [`app/README.md`](app/README.md): Capacitor-Projekt für Xcode 26, Schritt
 
 - Live: https://stadt-land-fussball.vercel.app (baut bei jedem Push auf `main` neu)
 - `api/room.js`: Online-Räume mit 4-stelligem Code. Geräte schicken Ereignisse per POST und holen neue etwa jede Sekunde per GET. Speicher: Upstash Redis aus dem Vercel Marketplace (`KV_REST_API_URL`, `KV_REST_API_TOKEN`). Räume verfallen nach 6 Stunden.
-- `api/var.js`: VAR über das Vercel AI Gateway (Modell `VAR_MODEL`, Standard `anthropic/claude-haiku-5.5`).
+- `api/var.js`: VAR über das Vercel AI Gateway (Modell `VAR_MODEL`, Standard `anthropic/claude-haiku-5.5`) mit Parallel-Websuche (Modus `fast`, laut Vercel bis 31.01.2027 kostenlos, danach 5 $ je 1.000 Suchen).
 - Lokal testen: `SLF_WEB=1 node pipeline/build-web.mjs && SLF_DEV=1 node test/dev-server.mjs 8790`, dann `python3 test/e2e-online.py`.
 
 ## Sicherheit
