@@ -142,16 +142,23 @@ input.t:focus{outline:0;box-shadow:inset 0 0 0 2px var(--red)}
 .how ol{margin:0;padding:0;list-style:none;counter-reset:how;display:grid;gap:min(6px,.7svh)}
 .how li{counter-increment:how;display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:baseline;font:400 clamp(13px,min(4vw,2svh),16px)/1.3 var(--body)}
 .how li::before{content:counter(how);font:700 19px/1 var(--title);color:var(--red)}
-.pk-go{align-self:center;min-height:38px;padding:0 18px;font:700 19px/1 var(--label);color:var(--red);border:2px solid var(--red);border-radius:8px}
-@media (max-height:700px){.how{gap:4px}.how h1 span{display:none}.how dt:last-of-type,.how dd:last-of-type{display:none}.how dt,.how dd{min-height:0}.how ol{gap:1px}.pk-go{min-height:34px}}
-.pk{position:absolute;inset:0;margin:0 8px}
-.pk canvas{width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none}
-.pk .pk-score{position:absolute;left:4px;top:4px;font:700 19px/1.2 var(--label);pointer-events:none}
-.pk .pk-x{position:absolute;right:0;top:0;width:44px;height:40px;font-size:24px}
-.pk .pk-hint{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:400 13px/1.3 var(--body);color:var(--muted);pointer-events:none}
-.coverbox.playing .how{visibility:hidden}
+@media (max-height:700px){.how{gap:4px}.how h1 span{display:none}.how dt:last-of-type,.how dd:last-of-type{display:none}.how dt,.how dd{min-height:0}.how ol{gap:1px}}
+.menu .penbtn{width:100%;min-height:52px}.penbtn img{width:28px;height:28px}
+.pen-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:var(--line);min-height:62px}
+.pen-hd h1{margin:0;font:700 clamp(26px,8.4vw,36px)/1 var(--title);text-transform:uppercase}
+.pen-score{display:grid;gap:4px;margin-top:10px}
+.pen-row{display:flex;align-items:center;gap:8px;font:700 20px/1 var(--label)}
+.pen-row b{width:76px}.pen-row i{width:18px;height:18px;border-radius:50%;border:2px solid var(--faint)}
+.pen-row i.goal{background:var(--press);border-color:var(--press)}.pen-row i.miss{background:var(--red);border-color:var(--red)}
+.pen-row span{margin-left:auto;font-size:30px;font-variant-numeric:tabular-nums}
+.pen-role{margin:8px 0 0;text-align:center;font:700 clamp(24px,7.4vw,32px)/1.1 var(--title);text-transform:uppercase;color:var(--red)}
+.pen-field{position:relative;flex:1 1 0;min-height:250px;max-height:520px}
+.pen-field canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none}
+.pen-hint{margin:0;min-height:34px;text-align:center;font:400 13px/1.3 var(--body);color:var(--muted)}
+.pen-record{margin:auto 0 6px;text-align:center;font:700 17px/1.2 var(--label);color:var(--muted)}
+#penAgain{flex:none;margin-bottom:8px}
 .coverbox+.rule{margin:2px 0 18px}
-.menu{display:grid;gap:12px}
+.menu{display:grid;gap:10px}
 .menu .main{min-height:78px;font-size:clamp(24px,9.2vw,37px);justify-content:center;padding-inline:12px;white-space:nowrap;gap:14px}
 .menu .main .ico{font-size:1.05em;stroke-width:3}
 .tile{display:flex;align-items:center;justify-content:center;gap:10px;min-height:70px;padding:6px 10px;border:2px solid var(--red);border-radius:var(--r);
@@ -455,13 +462,6 @@ body.fit:not(.kb) #btnStop img{height:clamp(52px,9svh,96px);margin-block:-8px}
         <li>Füll jede Spalte, bevor die Zeit abläuft.</li>
         <li>Abpfiff! Seltene Antworten bringen mehr Punkte.</li>
       </ol>
-      <button class="pk-go" id="btnPk">Elfmeter schießen</button>
-    </div>
-    <div class="pk hidden" id="pk">
-      <canvas id="pkCanvas" role="img" aria-label="Elfmeter: tippe oder wische ins Tor"></canvas>
-      <div class="pk-score" id="pkScore" aria-live="polite"></div>
-      <button class="ib pk-x" id="pkClose" aria-label="Elfmeter beenden"><svg class="ico"><use href="#i-x"/></svg></button>
-      <div class="pk-hint">Tipp ins Tor oder wisch den Ball</div>
     </div>
   </div>
   <div class="rule notch r" aria-hidden="true"></div>
@@ -471,9 +471,21 @@ body.fit:not(.kb) #btnStop img{height:clamp(52px,9svh,96px);margin-block:-8px}
       <button class="tile" id="btnDaily"><img src="kurvenheft/art/i-daily.webp" alt=""><span>Daily</span><span class="sub" id="dailyInfo"></span></button>
       <button class="tile" id="btnSolo"><img src="kurvenheft/art/i-solo.webp" alt=""><span>Solo</span></button>
     </div>
+    <button class="codebtn penbtn" id="btnPk"><img src="kurvenheft/art/pkball.webp" alt="">Elfmeterschießen</button>
     <div class="joinrow"><button class="codebtn" id="btnLeague" aria-haspopup="dialog">Meine Liga</button><button class="codebtn" id="btnCode" aria-haspopup="dialog"><span class="dots" aria-hidden="true"></span>Raumcode</button></div>
     <div class="links"><button class="catbtn" data-cats aria-haspopup="dialog"></button><button class="catbtn hidden" data-ranks>Rangliste</button></div>
   </div>
+</section>
+
+<!-- Elfmeterschießen -->
+<section id="pen" class="screen hidden" aria-labelledby="penTitle">
+  <div class="pen-hd"><h1 id="penTitle">Elfmeterschießen</h1><button class="ib" id="pkClose" aria-label="Elfmeterschießen beenden"><svg class="ico"><use href="#i-x"/></svg></button></div>
+  <div class="pen-score" id="penScore" aria-live="polite"></div>
+  <p class="pen-role" id="penRole" aria-live="polite"></p>
+  <div class="pen-field"><canvas id="pkCanvas" role="img" aria-label="Elfmeter: tippe oder wische ins Tor"></canvas></div>
+  <p class="pen-hint" id="penHint"></p>
+  <button class="btn hidden" id="penAgain">Revanche!</button>
+  <p class="pen-record" id="penRecord"></p>
 </section>
 
 <!-- 03 Kabine -->
@@ -676,13 +688,13 @@ const icon = c => `<img src="${ART}${ICON[c]}.webp" alt="">`;
 const avatar = i => `${ART}av${(i % 2) + 1}.webp`;
 let D = null, I = null, JOKERS = null;
 
-const SCREENS = ['loading', 'home', 'intro', 'sheet', 'results', 'lobby', 'wait'];
+const SCREENS = ['loading', 'home', 'pen', 'intro', 'sheet', 'results', 'lobby', 'wait'];
 function show(id) {
-  if (id !== 'home') closePk();
+  if (id !== 'pen') closePk();
   for (const s of SCREENS) $('#' + s).classList.toggle('hidden', s !== id);
   $('#loading').setAttribute('aria-busy', id === 'loading');
   document.body.classList.remove('kb');
-  document.body.classList.toggle('fit', id === 'intro' || id === 'sheet');
+  document.body.classList.toggle('fit', id === 'intro' || id === 'sheet' || id === 'pen');
   scrollTo(0, 0);
 }
 // Dialoge (native <dialog>: Fokusfalle, Esc, Hintergrund inert)
@@ -829,33 +841,43 @@ if (GameCenter) {
   $$('[data-ranks], #rRanks').forEach(b => b.addEventListener('click', showRanks));
 }
 
-// ---------- Elfmeter zum Zeitvertreib: Serie und Rekord bleiben auf dem Gerät ----------
-let PK = null, pkRun = 0;
-function drawPkScore() { $('#pkScore').textContent = `Serie ${pkRun} · Rekord ${store.get('pkBest', 0)}`; }
-function pkShot(result) {
-  pkRun = result === 'goal' ? pkRun + 1 : 0;
-  if (pkRun > store.get('pkBest', 0)) store.set('pkBest', pkRun);
-  buzz(result === 'goal' ? 'success' : result === 'post' ? 'heavy' : undefined);
-  drawPkScore();
+// ---------- Elfmeterschießen: abwechselnd Schütze und Torwart, die Bilanz bleibt auf dem Gerät ----------
+let PK = null, penShots = { shoot: [], keep: [] };
+function drawPen() {
+  const st = shootout(penShots.shoot, penShots.keep);
+  // Fünf Punkte je Seite, im Stechen die letzten fünf
+  const from = Math.max(0, Math.max(penShots.shoot.length, penShots.keep.length + (st.next === 'keep' ? 1 : 0)) - 5);
+  const row = (name, list, goals) => `<div class="pen-row"><b>${name}</b>${[0, 1, 2, 3, 4].map(n => { const v = list[from + n]; return `<i class="${v === undefined ? '' : v ? 'goal' : 'miss'}"></i>`; }).join('')}<span>${goals}</span></div>`;
+  $('#penScore').innerHTML = row('Du', penShots.shoot, st.you) + row('Gegner', penShots.keep, st.cpu);
+  $('#penRole').textContent = st.over ? (st.won ? 'Gewonnen!' : 'Verloren!') : `${st.sudden ? 'Stechen: ' : ''}${st.next === 'shoot' ? 'Du schießt' : 'Du bist im Tor'}`;
+  $('#penAgain').classList.toggle('hidden', !st.over);
+  const rec = store.get('penRecord', { w: 0, l: 0 });
+  $('#penRecord').textContent = `Siege ${rec.w} · Niederlagen ${rec.l}`;
 }
+function penShot(role, result) {
+  penShots[role].push(result === 'goal');
+  const st = shootout(penShots.shoot, penShots.keep);
+  if (st.over) { const rec = store.get('penRecord', { w: 0, l: 0 }); rec[st.won ? 'w' : 'l']++; store.set('penRecord', rec); }
+  const good = role === 'shoot' ? result === 'goal' : result !== 'goal';
+  buzz(st.over && st.won ? 'success' : good ? 'success' : result === 'post' ? 'heavy' : undefined);
+  drawPen();
+}
+function newShootout() { penShots = { shoot: [], keep: [] }; drawPen(); PK?.setRole('shoot'); }
 async function openPk() {
   if (PK) return;
-  const load = name => { const i = new Image(); i.src = ART + name + '.webp'; return i.decode().then(() => i); };
-  let keeper, ball;
-  try { [keeper, ball] = await Promise.all([load('keeper'), load('pkball')]); } catch (e) { return; }
+  const ball = new Image(); ball.src = ART + 'pkball.webp';
+  try { await ball.decode(); } catch (e) { return; }
   if (PK || $('#home').classList.contains('hidden')) return;
-  $('.coverbox').classList.add('playing'); $('#pk').classList.remove('hidden');
-  pkRun = 0; drawPkScore();
-  PK = startPenalty($('#pkCanvas'), { keeper, ball, onShot: pkShot, reduced: reduceMotion() });
+  show('pen');
+  penShots = { shoot: [], keep: [] }; drawPen();
+  PK = startPenalty($('#pkCanvas'), { ball, onShot: penShot, onNext: () => shootout(penShots.shoot, penShots.keep).next,
+    onState: t => { $('#penHint').textContent = t; }, reduced: reduceMotion() });
 }
-function closePk() {
-  if (!PK) return;
-  PK.stop(); PK = null;
-  $('.coverbox').classList.remove('playing'); $('#pk').classList.add('hidden');
-}
+function closePk() { PK?.stop(); PK = null; }
 $('#btnPk').addEventListener('click', openPk);
-$('#pkClose').addEventListener('click', closePk);
-addEventListener('resize', () => { if (PK) { closePk(); openPk(); } });
+$('#pkClose').addEventListener('click', () => show('home'));
+$('#penAgain').addEventListener('click', newShootout);
+addEventListener('resize', () => PK?.resize());
 
 // ---------- Start ----------
 const setup = { n: 2, secs: 90, names: store.get('names', ['Spieler 1', 'Spieler 2', 'Spieler 3', 'Spieler 4', 'Spieler 5', 'Spieler 6']) };
