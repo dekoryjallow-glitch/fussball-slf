@@ -635,6 +635,7 @@ body.fit:not(.kb) #btnStop img{height:clamp(52px,9svh,96px);margin-block:-8px}
     <div class="hd"><h2 class="t" id="gTitle" style="margin:8px 0">Einstellungen</h2><button class="ib" data-close aria-label="Schließen"><svg class="ico"><use href="#i-x"/></svg></button></div>
     <label class="fieldset"><span>Dein Name</span><input class="t" id="profName" maxlength="14" placeholder="Name" autocomplete="nickname" enterkeyhint="done"></label>
     <div class="fieldset"><span id="avLbl">Dein Bild</span><div class="avpick" role="group" aria-labelledby="avLbl"><button data-av="1" aria-label="Bild 1"><img src="kurvenheft/art/av1.webp" alt=""></button><button data-av="2" aria-label="Bild 2"><img src="kurvenheft/art/av2.webp" alt=""></button></div></div>
+    <div class="fieldset" id="langRow"><span id="langLbl">Sprache / Language</span><div class="seg" id="langSeg" role="group" aria-labelledby="langLbl"><button data-lang="de" lang="de">Deutsch</button><button data-lang="en" lang="en">English</button></div></div>
     <div class="optrow hidden" id="remindRow"><b>Daily-Erinnerung um 18 Uhr</b><button class="btn ghost" id="btnRemind" style="width:auto;min-height:44px;padding:0 16px">Aus</button></div>
     <div class="optrow hidden" id="installRow"><b>Als App auf den Home-Bildschirm</b><button class="btn ghost" id="btnInstall" style="width:auto;min-height:44px;padding:0 16px">So geht’s</button></div>
     <div class="optrow"><b>Spielregeln</b><button class="btn ghost" id="btnRules" style="width:auto;min-height:44px;padding:0 16px">Lesen</button></div>
@@ -657,6 +658,11 @@ const store = {
 };
 const localDay = () => new Date().toLocaleDateString('sv-SE');
 let today = localDay();
+// Sprache: gewählt in den Einstellungen, sonst nach der Gerätesprache
+setLang(store.get('lang', null) || (/^de\b/i.test(navigator.language || 'de') ? 'de' : 'en'));
+document.documentElement.lang = LANG;
+translateDom(document.body);
+const LOC = LANG === 'en' ? 'en-GB' : 'de-DE';
 const TITLE = 'NO LOOK';
 const ART = 'kurvenheft/art/';
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -681,8 +687,8 @@ const plugin = n => { try { return CAP ? (CAP.Plugins?.[n] || CAP.registerPlugin
 const Haptics = plugin('Haptics'), ShareP = plugin('Share'), Notif = plugin('LocalNotifications'), GameCenter = plugin('GameCenter'), ShareCard = plugin('ShareCard');
 function buzz(kind) { try { kind === 'success' ? Haptics?.notification({ type: 'SUCCESS' }) : Haptics?.impact({ style: kind === 'heavy' ? 'HEAVY' : 'LIGHT' }); } catch (e) { /* egal */ } }
 const CONFIG = window.SLF_CONFIG || {};
-const LABEL = { player: 'Spieler', club: 'Verein', stadium: 'Stadion', coach: 'Trainer', country: 'Land', joker: 'Joker' };
-const HINT = { player: 'Nachname', club: 'ein Namenswort', stadium: 'ein Namenswort', coach: 'Nachname', country: 'mit Nationalteam', joker: '' };
+const LABEL = { player: T('Spieler'), club: T('Verein'), stadium: T('Stadion'), coach: T('Trainer'), country: T('Land'), joker: 'Joker' };
+const HINT = { player: T('Nachname'), club: T('ein Namenswort'), stadium: T('ein Namenswort'), coach: T('Nachname'), country: T('mit Nationalteam'), joker: '' };
 const ICON = { player: 'i-player', club: 'i-club', stadium: 'i-stadium', coach: 'i-coach', country: 'i-country', joker: 'i-joker' };
 const icon = c => `<img src="${ART}${ICON[c]}.webp" alt="">`;
 const avatar = i => `${ART}av${(i % 2) + 1}.webp`;
@@ -727,16 +733,17 @@ async function load() {
   for (;;) {
     const { done, value } = await reader.read(); if (done) break;
     chunks.push(value); got += value.length;
-    $('#loadMsg').textContent = `Lade Fußball-Datenbank… ${(got / 1048576).toFixed(1)} MB`;
+    $('#loadMsg').textContent = T('Lade Fußball-Datenbank… {mb} MB', { mb: (got / 1048576).toFixed(1) });
   }
   const raw = JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));
-  $('#loadMsg').textContent = 'Baue Index…';
+  $('#loadMsg').textContent = T('Baue Index…');
   await new Promise(r => setTimeout(r, 30));
   D = { persons: raw.persons.map(p => ({ name: p[0], fam: p[1], aliases: p[2], born: p[3], pos: p[4], nations: p[5], clubs: p[6], fame: p[7], roles: p[8] })),
         clubs: {}, clubList: [], stadiums: [], countries: {}, countryList: [] };
   for (const c of raw.clubs) { const o = { id: c[0], name: c[1], aliases: c[2], country: c[3], fame: c[4] }; D.clubs[c[0]] = o; D.clubList.push(o); }
   for (const s of raw.stadiums) D.stadiums.push({ id: s[0], name: s[1], aliases: s[2], country: s[3], fame: s[4] });
   for (const c of raw.countries) { const o = { id: c[0], name: c[1], aliases: c[2], fame: c[4] }; D.countries[c[0]] = o; if (c[3]) D.countryList.push(o); }
+  if (LANG === 'en') englishCountries(Object.values(D.countries));
   I = buildIndex(D);
   JOKERS = jokerOptions(I, D);
   loadMore();
@@ -758,12 +765,21 @@ async function loadMore() {
 const profile = () => ({ name: store.get('onName', '') || '', av: store.get('avatar', 1) });
 function drawProfile() {
   const p = profile();
-  $('#homeName').textContent = p.name || 'Dein Name';
+  $('#homeName').textContent = p.name || T('Dein Name');
   $('#homeAv').src = `${ART}av${p.av}.webp`;
   $$('.avpick button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.av === p.av)));
 }
 function setName(v) { v = String(v || '').trim().slice(0, 14); if (v) { store.set('onName', v); drawProfile(); } return v; }
+// Sprachwechsel lädt neu. Im Online-Raum ausgeblendet, sonst flöge man raus.
+$$('#langSeg button').forEach(b => {
+  b.setAttribute('aria-pressed', String(b.dataset.lang === LANG));
+  b.addEventListener('click', () => {
+    if (b.dataset.lang === LANG) return;
+    setName($('#profName').value); store.set('lang', b.dataset.lang); location.reload();
+  });
+});
 function openSettings(focusName) {
+  $('#langRow').classList.toggle('hidden', !!ON || !$('#sheet').classList.contains('hidden'));
   $('#profName').value = profile().name;
   openDlg('dlgSettings');
   if (focusName) $('#profName').focus();
@@ -780,13 +796,13 @@ $$('.avpick button').forEach(b => b.addEventListener('click', () => { store.set(
 const cats = () => pickColumns(store.get('cols', null));
 function drawCats() {
   const on = cats(), all = on.length === ROUND_TYPES.length;
-  $$('[data-cats]').forEach(b => { b.textContent = `Kategorien: ${all ? 'alle ' + on.length : on.length + ' von ' + ROUND_TYPES.length}`; });
+  $$('[data-cats]').forEach(b => { b.textContent = all ? T('Kategorien: alle {n}', { n: on.length }) : T('Kategorien: {n} von {all}', { n: on.length, all: ROUND_TYPES.length }); });
   $('#catList').innerHTML = ROUND_TYPES.map(c => `<button type="button" data-col="${c}" aria-pressed="${on.includes(c)}">${icon(c)}<span>${LABEL[c]}</span></button>`).join('');
 }
 $('#catList').addEventListener('click', e => {
   const b = e.target.closest('[data-col]'); if (!b) return;
   const c = b.dataset.col, on = cats();
-  if (on.includes(c) && on.length <= MIN_COLUMNS) return toast(`Mindestens ${MIN_COLUMNS} Kategorien.`, true);
+  if (on.includes(c) && on.length <= MIN_COLUMNS) return toast(T('Mindestens {n} Kategorien.', { n: MIN_COLUMNS }), true);
   store.set('cols', on.includes(c) ? on.filter(x => x !== c) : [...on, c]);
   buzz(); drawCats(); $(`#catList [data-col="${c}"]`).focus();
 });
@@ -833,8 +849,8 @@ async function reportDaily(day, points) {
   } catch (e) { /* offline: beim nächsten Ansehen des Ergebnisses noch einmal */ }
 }
 async function showRanks() {
-  if (!gcIn && !await gcSignIn()) return toast('Melde dich in den iOS-Einstellungen bei Game Center an.', true);
-  try { await GameCenter.showLeaderboard({ leaderboard: BOARD.daily }); } catch (e) { toast('Rangliste gerade nicht erreichbar.', true); }
+  if (!gcIn && !await gcSignIn()) return toast(T('Melde dich in den iOS-Einstellungen bei Game Center an.'), true);
+  try { await GameCenter.showLeaderboard({ leaderboard: BOARD.daily }); } catch (e) { toast(T('Rangliste gerade nicht erreichbar.'), true); }
 }
 if (GameCenter) {
   $$('[data-ranks]').forEach(b => b.classList.remove('hidden'));
@@ -848,11 +864,11 @@ function drawPen() {
   // Fünf Punkte je Seite, im Stechen die letzten fünf
   const from = Math.max(0, Math.max(penShots.shoot.length, penShots.keep.length + (st.next === 'keep' ? 1 : 0)) - 5);
   const row = (name, list, goals) => `<div class="pen-row"><b>${name}</b>${[0, 1, 2, 3, 4].map(n => { const v = list[from + n]; return `<i class="${v === undefined ? '' : v ? 'goal' : 'miss'}"></i>`; }).join('')}<span>${goals}</span></div>`;
-  $('#penScore').innerHTML = row('Du', penShots.shoot, st.you) + row('Gegner', penShots.keep, st.cpu);
-  $('#penRole').textContent = st.over ? (st.won ? 'Gewonnen!' : 'Verloren!') : `${st.sudden ? 'Stechen: ' : ''}${st.next === 'shoot' ? 'Du schießt' : 'Du bist im Tor'}`;
+  $('#penScore').innerHTML = row(T('Du'), penShots.shoot, st.you) + row(T('Gegner'), penShots.keep, st.cpu);
+  $('#penRole').textContent = st.over ? T(st.won ? 'Gewonnen!' : 'Verloren!') : `${st.sudden ? T('Stechen: ') : ''}${T(st.next === 'shoot' ? 'Du schießt' : 'Du bist im Tor')}`;
   $('#penAgain').classList.toggle('hidden', !st.over);
   const rec = store.get('penRecord', { w: 0, l: 0 });
-  $('#penRecord').textContent = `Siege ${rec.w} · Niederlagen ${rec.l}`;
+  $('#penRecord').textContent = T('Siege {w} · Niederlagen {l}', rec);
 }
 function penShot(role, result) {
   penShots[role].push(result === 'goal');
@@ -881,10 +897,10 @@ $('#penAgain').addEventListener('click', newShootout);
 addEventListener('resize', () => PK?.resize());
 
 // ---------- Start ----------
-const setup = { n: 2, secs: 90, names: store.get('names', ['Spieler 1', 'Spieler 2', 'Spieler 3', 'Spieler 4', 'Spieler 5', 'Spieler 6']) };
+const setup = { n: 2, secs: 90, names: store.get('names', [1, 2, 3, 4, 5, 6].map(n => T('Spieler {n}', { n }))) };
 function pressSeg(sel, b) { $$(sel + ' button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); }
 function drawNames() {
-  $('#names').innerHTML = Array.from({ length: setup.n }, (_, i) => `<input class="t" id="nm${i}" maxlength="14" aria-label="Name ${i + 1}" value="${esc(setup.names[i])}" enterkeyhint="${i < setup.n - 1 ? 'next' : 'done'}">`).join('');
+  $('#names').innerHTML = Array.from({ length: setup.n }, (_, i) => `<input class="t" id="nm${i}" maxlength="14" aria-label="${T('Name {n}', { n: i + 1 })}" value="${esc(setup.names[i])}" enterkeyhint="${i < setup.n - 1 ? 'next' : 'done'}">`).join('');
 }
 $$('#countSeg button').forEach(b => b.addEventListener('click', () => { setup.n = +b.dataset.n; pressSeg('#countSeg', b); drawNames(); }));
 $$('#timeSeg button').forEach(b => b.addEventListener('click', () => { setup.secs = +b.dataset.s; pressSeg('#timeSeg', b); }));
@@ -897,26 +913,26 @@ $('#tabLocal').addEventListener('click', () => friendsTab(false));
 $('#tabOnline').addEventListener('click', () => friendsTab(true));
 $('#btnFriends').addEventListener('click', () => { $('#onNameF').value = profile().name; $('#fErr').textContent = ''; openDlg('dlgFriends'); });
 $('#btnPlay').addEventListener('click', () => {
-  const names = Array.from({ length: setup.n }, (_, i) => ($('#nm' + i).value.trim() || `Spieler ${i + 1}`).slice(0, 14));
+  const names = Array.from({ length: setup.n }, (_, i) => ($('#nm' + i).value.trim() || T('Spieler {n}', { n: i + 1 })).slice(0, 14));
   setup.names = [...names, ...setup.names.slice(names.length)]; store.set('names', setup.names);
   closeDlg('dlgFriends');
   G = { mode: 'party', secs: setup.secs, players: names.map(n => ({ name: n, total: 0 })), roundNo: 0 };
   newRound();
 });
 $('#btnSolo').addEventListener('click', () => {
-  G = { mode: 'party', secs: setup.secs, players: [{ name: profile().name || 'Du', total: 0 }], roundNo: 0 };
+  G = { mode: 'party', secs: setup.secs, players: [{ name: profile().name || T('Du'), total: 0 }], roundNo: 0 };
   newRound();
 });
 $('#btnDaily').addEventListener('click', () => {
   const saved = store.get('daily-' + today, null);
-  G = { mode: 'daily', day: today, secs: 120, players: [{ name: 'Du', total: 0 }], roundNo: 0 };
+  G = { mode: 'daily', day: today, secs: 120, players: [{ name: T('Du'), total: 0 }], roundNo: 0 };
   if (saved) { G.round = saved.round; G.answers = saved.answers; G.tempo = saved.tempo; G.texts = saved.texts; G.overrule = {}; G.done = true; G.roundNo = 1; return showResults(); }
   newRound(mulberry32(hashString('slf-' + today)));
 });
 $('#btnRules').addEventListener('click', openRules);
 $('#btnHome').addEventListener('click', () => {
   stopClock();
-  if (G?.mode === 'online') return confirmBox('Raum verlassen?', 'Du verlässt die Kabine. Die anderen spielen ohne dich weiter.', 'Verlassen', () => leaveRoom());
+  if (G?.mode === 'online') return confirmBox(T('Raum verlassen?'), T('Du verlässt die Kabine. Die anderen spielen ohne dich weiter.'), T('Verlassen'), () => leaveRoom());
   show('home'); drawDailyInfo();
 });
 
@@ -924,7 +940,7 @@ $('#btnHome').addEventListener('click', () => {
 let G = null;
 function newRound(rng) {
   G.round = makeRound(I, D, rng || Math.random, { jokers: JOKERS, columns: G.mode === 'daily' ? null : cats() });
-  if (!G.round) return toast('Keine passende Runde gefunden.', true);
+  if (!G.round) return toast(T('Keine passende Runde gefunden.'), true);
   G.roundNo++; G.cur = 0;
   G.answers = G.players.map(() => G.round.columns.map(() => null)); // je Spieler und Spalte: Bewertung
   G.texts = G.players.map(() => G.round.columns.map(() => ''));
@@ -934,10 +950,10 @@ function newRound(rng) {
   intro();
 }
 
-function colLabel(c, round) { return c === 'joker' ? `Joker: ${round.joker.label}` : LABEL[c]; }
-function roundLabel() { return G.mode === 'daily' ? 'Daily' : `Runde ${G.roundNo}`; }
+function colLabel(c, round) { return c === 'joker' ? `Joker: ${jokerText(round.joker, D)}` : LABEL[c]; }
+function roundLabel() { return G.mode === 'daily' ? 'Daily' : T('Runde {n}', { n: G.roundNo }); }
 function colList() {
-  return G.round.columns.map(c => `<li>${icon(c)}<span><b>${esc(LABEL[c])}</b><small>${esc(c === 'joker' ? G.round.joker.label : HINT[c])}</small></span></li>`).join('');
+  return G.round.columns.map(c => `<li>${icon(c)}<span><b>${esc(LABEL[c])}</b><small>${esc(c === 'joker' ? jokerText(G.round.joker, D) : HINT[c])}</small></span></li>`).join('');
 }
 
 function intro() {
@@ -946,7 +962,7 @@ function intro() {
   $('#introRound').textContent = roundLabel();
   if (G.mode === 'online') setTimeout(() => { if (G && G.mode === 'online' && !$('#intro').classList.contains('hidden')) startSheet(); }, 2600);
   const multi = G.players.length > 1;
-  $('#introWho').textContent = G.mode === 'online' ? 'Gleich geht’s los. Alle schreiben gleichzeitig.' : multi ? `${G.players[G.cur].name} ist dran. Die anderen schauen weg.` : (G.mode === 'daily' ? `Daily vom ${new Date().toLocaleDateString('de-DE')}` : 'Neue Runde');
+  $('#introWho').textContent = G.mode === 'online' ? T('Gleich geht’s los. Alle schreiben gleichzeitig.') : multi ? T('{name} ist dran. Die anderen schauen weg.', { name: G.players[G.cur].name }) : (G.mode === 'daily' ? T('Daily vom {d}', { d: new Date().toLocaleDateString(LOC) }) : T('Neue Runde'));
   $('#introCols').innerHTML = colList();
   const el = $('#introLetter');
   el.textContent = G.round.letter;
@@ -968,7 +984,7 @@ function flip(el, str) {
     if (!reduceMotion()) { p.classList.remove('flip'); void p.offsetWidth; p.classList.add('flip'); }
   });
 }
-function tiles(n) { n = Number(n) || 0; return `<span class="tiles" role="img" aria-label="${n} Punkte">${[...String(n)].map(c => `<span class="panel"><b class="fd" aria-hidden="true">${c}</b></span>`).join('')}</span>`; }
+function tiles(n) { n = Number(n) || 0; return `<span class="tiles" role="img" aria-label="${T('{n} Punkte', { n })}">${[...String(n)].map(c => `<span class="panel"><b class="fd" aria-hidden="true">${c}</b></span>`).join('')}</span>`; }
 function buildClock() {
   $('#sClock').innerHTML = '<span class="panel" data-p="m"></span><span class="panel" data-p="s"></span><span class="colon" aria-hidden="true">:</span>';
 }
@@ -978,10 +994,10 @@ function drawClock(secs) {
   c.dataset.seconds = secs; c.dataset.drawn = '1';
   const mm = String(Math.floor(secs / 60)).padStart(2, '0'), ss = String(secs % 60).padStart(2, '0');
   flip(c.querySelector('[data-p=m]'), mm); flip(c.querySelector('[data-p=s]'), ss);
-  c.setAttribute('aria-label', `Restzeit ${Math.floor(secs / 60)} Minuten ${secs % 60} Sekunden`);
+  c.setAttribute('aria-label', T('Restzeit {m} Minuten {s} Sekunden', { m: Math.floor(secs / 60), s: secs % 60 }));
   const colon = c.querySelector('.colon'), m = c.querySelector('[data-p=m]');
   colon.style.right = (c.clientWidth - m.offsetLeft - m.offsetWidth - 1.5) + 'px';
-  if ([60, 30, 10].includes(secs)) $('#sLive').textContent = `Noch ${secs} Sekunden`;
+  if ([60, 30, 10].includes(secs)) $('#sLive').textContent = T('Noch {s} Sekunden', { s: secs });
 }
 
 let clock = null, endAt = 0;
@@ -991,13 +1007,13 @@ function startSheet() {
   const R = G.round, p = G.players[G.cur];
   $('#sRound').textContent = G.players.length > 1 && G.mode !== 'online' ? `${p.name} · ${roundLabel()}` : roundLabel();
   $('#sLetter').innerHTML = `<span>${esc(R.letter)}</span>`;
-  $('#sLetter').setAttribute('aria-label', 'Buchstabe ' + R.letter);
-  $('#sWho').textContent = G.players.length > 1 ? `${p.name} schreibt` : '';
-  $('#sSub').textContent = `Alles mit ${R.letter}`;
+  $('#sLetter').setAttribute('aria-label', T('Buchstabe {l}', { l: R.letter }));
+  $('#sWho').textContent = G.players.length > 1 ? T('{name} schreibt', { name: p.name }) : '';
+  $('#sSub').textContent = T('Alles mit {l}', { l: R.letter });
   $('#sLive').textContent = '';
   $('#sForm').innerHTML = R.columns.map((c, i) => `<div class="field">
-    <label for="f${i}">${icon(c)}<span><b>${esc(LABEL[c])}</b>${c === 'joker' ? `<small>${esc(cap(R.joker.label))}</small>` : ''}</span></label>
-    <div class="slot"><input id="f${i}" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="${i < R.columns.length - 1 ? 'next' : 'done'}" placeholder="${esc(c === 'joker' ? 'mit ' + R.letter : HINT[c])}" aria-describedby="r${i}"><div class="rec" id="r${i}" aria-live="off"></div></div></div>`).join('');
+    <label for="f${i}">${icon(c)}<span><b>${esc(LABEL[c])}</b>${c === 'joker' ? `<small>${esc(cap(jokerText(R.joker, D)))}</small>` : ''}</span></label>
+    <div class="slot"><input id="f${i}" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="${i < R.columns.length - 1 ? 'next' : 'done'}" placeholder="${esc(c === 'joker' ? T('mit {l}', { l: R.letter }) : HINT[c])}" aria-describedby="r${i}"><div class="rec" id="r${i}" aria-live="off"></div></div></div>`).join('');
   R.columns.forEach((c, i) => {
     const inp = $('#f' + i);
     inp.addEventListener('input', () => {
@@ -1030,7 +1046,7 @@ addEventListener('resize', () => { if (!$('#sheet').classList.contains('hidden')
 // Fortschritt: ausgefüllte Felder, nicht richtige Antworten
 function drawProg() {
   const n = G.round.columns.length, f = G.round.columns.filter((_, i) => ($('#f' + i)?.value || '').trim()).length;
-  $('#sProg').textContent = `${f}/${n}`; $('#sProg').setAttribute('aria-label', `${f} von ${n} Feldern ausgefüllt`);
+  $('#sProg').textContent = `${f}/${n}`; $('#sProg').setAttribute('aria-label', T('{f} von {n} Feldern ausgefüllt', { f, n }));
 }
 function tick() {
   const left = Math.max(0, endAt - Date.now());
@@ -1058,11 +1074,11 @@ if (window.visualViewport) {
 }
 // X während der Runde
 $$('[data-quit]').forEach(b => b.addEventListener('click', () => {
-  if (G?.mode === 'online') return confirmBox('Runde verlassen?', 'Du verlässt den Raum. Deine Antworten dieser Runde werden nicht abgegeben.', 'Raum verlassen', () => leaveRoom());
-  confirmBox('Runde abbrechen?', G?.mode === 'daily' ? 'Die Daily-Uhr läuft weiter. Du kannst nur mit der restlichen Zeit zurückkehren.' : 'Die Runde endet ohne Wertung. Der Gesamtstand bleibt verloren.', 'Abbrechen', () => { stopClock(); G = null; show('home'); drawDailyInfo(); });
+  if (G?.mode === 'online') return confirmBox(T('Runde verlassen?'), T('Du verlässt den Raum. Deine Antworten dieser Runde werden nicht abgegeben.'), T('Raum verlassen'), () => leaveRoom());
+  confirmBox(T('Runde abbrechen?'), T(G?.mode === 'daily' ? 'Die Daily-Uhr läuft weiter. Du kannst nur mit der restlichen Zeit zurückkehren.' : 'Die Runde endet ohne Wertung. Der Gesamtstand bleibt verloren.'), T('Abbrechen'), () => { stopClock(); G = null; show('home'); drawDailyInfo(); });
 }));
 function confirmBox(title, text, yes, fn) {
-  layer(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="pair"><button class="btn ghost" id="cNo">Weiterspielen</button><button class="btn" id="cYes">${esc(yes)}</button></div>`);
+  layer(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="pair"><button class="btn ghost" id="cNo">${T('Weiterspielen')}</button><button class="btn" id="cYes">${esc(yes)}</button></div>`);
   $('#cNo').addEventListener('click', closeLayer);
   $('#cYes').addEventListener('click', () => { closeLayer(); fn(); });
 }
@@ -1092,13 +1108,13 @@ function handover() {
   show('intro');
   $('#btnStart').classList.remove('hidden');
   $('#introRound').textContent = roundLabel();
-  $('#introWho').textContent = `Handy an ${G.players[G.cur].name} weitergeben. Nicht spicken!`;
+  $('#introWho').textContent = T('Handy an {name} weitergeben. Nicht spicken!', { name: G.players[G.cur].name });
   const el = $('#introLetter'); el.classList.remove('stamp'); el.textContent = G.round.letter;
   $('#introCols').innerHTML = colList();
 }
 
 // ---------- Auswertung ----------
-const VERDICT = { ok: 'gültig', var: 'VAR: gültig', wrongLetter: 'falscher Buchstabe', wrongCriterion: 'passt nicht zum Joker', unknown: 'nicht in der Datenbank', empty: 'leer', duplicate: 'schon in einer anderen Spalte genutzt', varNo: 'VAR: ungültig', overruled: 'von der Runde gestrichen' };
+const VERDICT = { ok: T('gültig'), var: T('VAR: gültig'), wrongLetter: T('falscher Buchstabe'), wrongCriterion: T('passt nicht zum Joker'), unknown: T('nicht in der Datenbank'), empty: T('leer'), duplicate: T('schon in einer anderen Spalte genutzt'), varNo: T('VAR: ungültig'), overruled: T('von der Runde gestrichen') };
 
 function effective(i, k) {
   const a = G.answers[i][k];
@@ -1119,11 +1135,11 @@ const hostIndex = () => G.mode === 'online' && ON ? Math.max(0, G.players.findIn
 // Schlagzeile nach Ergebnis. „Heimsieg!“ nur bei eindeutigem Sieg des Hosts.
 function headline(S) {
   const n = G.players.length;
-  if (n === 1) { const t = S[0].total * ROUND_TYPES.length / G.round.columns.length; return t === 0 ? 'Nullnummer!' : t >= 70 ? 'Weltklasse!' : t >= 40 ? 'Starke Runde!' : 'Rundenbericht'; }
+  if (n === 1) { const t = S[0].total * ROUND_TYPES.length / G.round.columns.length; return T(t === 0 ? 'Nullnummer!' : t >= 70 ? 'Weltklasse!' : t >= 40 ? 'Starke Runde!' : 'Rundenbericht'); }
   const best = Math.max(...S.map(s => s.total)), top = S.map((s, i) => s.total === best ? i : -1).filter(i => i >= 0);
-  if (top.length > 1) return n === 2 ? 'Remis!' : 'Rundenbericht';
-  if (n === 2) return top[0] === hostIndex() ? 'Heimsieg!' : 'Auswärtssieg!';
-  return `${G.players[top[0]].name} siegt!`;
+  if (top.length > 1) return T(n === 2 ? 'Remis!' : 'Rundenbericht');
+  if (n === 2) return T(top[0] === hostIndex() ? 'Heimsieg!' : 'Auswärtssieg!');
+  return T('{name} siegt!', { name: G.players[top[0]].name });
 }
 
 function showResults() {
@@ -1136,57 +1152,57 @@ function showResults() {
   const h = headline(S);
   $('#rTitle').textContent = h;
   fit($('#rTitle'), 86, 34);
-  $('#rArt').classList.toggle('hidden', h === 'Nullnummer!');
+  $('#rArt').classList.toggle('hidden', h === T('Nullnummer!'));
   // Tafel: Rundenpunkte und Gesamtstand getrennt
   const gesamt = i => G.players[i].total + S[i].total;
   if (n === 2) {
     const host = hostIndex(), order = [host, 1 - host];
-    $('#rBoard').innerHTML = `<div class="duel">${order.map(i => `<div class="${S[i].total > S[1 - i].total ? 'lead' : ''}"><span class="nm">${esc(G.players[i].name)}</span>${tiles(S[i].total)}<span class="tot">Gesamt ${gesamt(i)}${G.tempo[i] ? ` · Tempo +${G.tempo[i]}` : ''}</span></div>`).join('')}</div>`;
+    $('#rBoard').innerHTML = `<div class="duel">${order.map(i => `<div class="${S[i].total > S[1 - i].total ? 'lead' : ''}"><span class="nm">${esc(G.players[i].name)}</span>${tiles(S[i].total)}<span class="tot">${T('Gesamt {n}', { n: gesamt(i) })}${G.tempo[i] ? ' · ' + T('Tempo +{n}', { n: G.tempo[i] }) : ''}</span></div>`).join('')}</div>`;
     $('#rTotal').innerHTML = '';
   } else if (multi) {
     const list = G.players.map((p, i) => ({ i, name: p.name, round: S[i].total, total: gesamt(i) })).sort((a, b) => b.total - a.total || b.round - a.round);
     let rank = 0, prev = null;
     $('#rBoard').innerHTML = `<ol class="rk">${list.map((r, pos) => { if (r.total !== prev) { rank = pos + 1; prev = r.total; }
-      return `<li><span class="no" aria-label="Platz ${rank}">${rank}</span><img class="av" src="${avatar(r.i)}" alt=""><span class="nm">${esc(r.name)}<span class="tot">Runde +${r.round}${G.tempo[r.i] ? ` (Tempo +${G.tempo[r.i]})` : ''}</span></span>${tiles(r.total)}</li>`; }).join('')}</ol>`;
+      return `<li><span class="no" aria-label="${T('Platz {n}', { n: rank })}">${rank}</span><img class="av" src="${avatar(r.i)}" alt=""><span class="nm">${esc(r.name)}<span class="tot">${T('Runde +{n}', { n: r.round })}${G.tempo[r.i] ? ` (${T('Tempo +{n}', { n: G.tempo[r.i] })})` : ''}</span></span>${tiles(r.total)}</li>`; }).join('')}</ol>`;
     $('#rTotal').innerHTML = '';
   } else {
     $('#rBoard').innerHTML = '';
-    $('#rTotal').innerHTML = `<div class="solo"><span class="lbl">Punkte</span>${tiles(S[0].total)}${G.tempo[0] ? `<span class="tot">davon Tempo +${G.tempo[0]}</span>` : ''}</div>`;
+    $('#rTotal').innerHTML = `<div class="solo"><span class="lbl">${T('Punkte')}</span>${tiles(S[0].total)}${G.tempo[0] ? `<span class="tot">${T('davon Tempo +{n}', { n: G.tempo[0] })}</span>` : ''}</div>`;
   }
   // Wessen Bogen? Online der eigene, lokal umschaltbar
   if (G.view == null || G.view >= n) G.view = G.mode === 'online' ? G.cur : 0;
   const v = G.view;
   $('#rWho').classList.toggle('hidden', !multi);
   if (multi) {
-    $('#rWho').innerHTML = `<span class="lbl">Bogen:</span>` + G.players.map((p, i) => `<button data-view="${i}" aria-pressed="${i === v}">${esc(p.name)}${G.mode === 'online' && i === G.cur ? ' (du)' : ''}</button>`).join('')
-      + `<button class="cards" id="btnCards" aria-pressed="${!!G.cards}"><span class="card"></span>Streichen</button>`;
+    $('#rWho').innerHTML = `<span class="lbl">${T('Bogen:')}</span>` + G.players.map((p, i) => `<button data-view="${i}" aria-pressed="${i === v}">${esc(p.name)}${G.mode === 'online' && i === G.cur ? ' ' + T('(du)') : ''}</button>`).join('')
+      + `<button class="cards" id="btnCards" aria-pressed="${!!G.cards}"><span class="card"></span>${T('Streichen')}</button>`;
     $$('#rWho [data-view]').forEach(b => b.addEventListener('click', () => { G.view = +b.dataset.view; showResults(); }));
     $('#btnCards').addEventListener('click', () => { G.cards = !G.cards; showResults(); });
   }
-  $('#rSub').textContent = multi && G.cards ? 'Rote Karte streicht eine Antwort für die ganze Runde. Nochmal tippen nimmt es zurück.' : '';
+  $('#rSub').textContent = multi && G.cards ? T('Rote Karte streicht eine Antwort für die ganze Runde. Nochmal tippen nimmt es zurück.') : '';
   const daily = G.mode === 'daily';
   $('#rList').innerHTML = R.columns.map((c, k) => {
     const a = effective(v, k), x = S[v].row[k], txt = G.texts?.[v]?.[k] ?? a.typed ?? '';
     const good = a.status === 'ok' || a.status === 'var';
     const notes = [];
-    if (a.status !== 'empty' && !good) notes.push((VERDICT[a.status] || a.status) + (a.status === 'wrongCriterion' ? ` (${R.joker.label})` : ''));
-    if (a.reason) notes.push(a.reason);
-    if (multi && good) { const same = G.players.map((p, i) => i !== v && effective(i, k).uid && effective(i, k).uid === a.uid ? p.name : '').filter(Boolean); if (same.length) notes.push(`wie ${same.join(', ')}`); }
+    if (a.status !== 'empty' && !good) notes.push((VERDICT[a.status] || a.status) + (a.status === 'wrongCriterion' ? ` (${jokerText(R.joker, D)})` : ''));
+    if (a.reason) notes.push(T(a.reason));
+    if (multi && good) { const same = G.players.map((p, i) => i !== v && effective(i, k).uid && effective(i, k).uid === a.uid ? p.name : '').filter(Boolean); if (same.length) notes.push(T('wie {names}', { names: same.join(', ') })); }
     const acts = [];
-    if (a.status === 'unknown') acts.push(`<button class="mini varbtn" data-var="${v}:${k}" aria-label="VAR prüfen: ${esc(txt)}">VAR</button>`);
-    if (multi && good && G.cards) acts.push(`<button class="mini" data-ovr="${v}:${k}" aria-label="${esc(txt)} streichen"><span class="card"></span></button>`);
-    if (multi && a.status === 'overruled') acts.push(`<button class="mini undo" data-ovr="${v}:${k}" aria-label="${esc(txt)} doch gelten lassen"><svg class="ico"><use href="#i-undo"/></svg></button>`);
+    if (a.status === 'unknown') acts.push(`<button class="mini varbtn" data-var="${v}:${k}" aria-label="${esc(T('VAR prüfen: {t}', { t: txt }))}">VAR</button>`);
+    if (multi && good && G.cards) acts.push(`<button class="mini" data-ovr="${v}:${k}" aria-label="${esc(T('{t} streichen', { t: txt }))}"><span class="card"></span></button>`);
+    if (multi && a.status === 'overruled') acts.push(`<button class="mini undo" data-ovr="${v}:${k}" aria-label="${esc(T('{t} doch gelten lassen', { t: txt }))}"><svg class="ico"><use href="#i-undo"/></svg></button>`);
     const stamp = a.status === 'var' ? '<span class="vstamp ok">VAR ✓</span>' : a.status === 'varNo' ? '<span class="vstamp">VAR ✗</span>' : '';
     const val = good ? x.base + x.bonus : 0;
     return `<div class="row2${multi || acts.length ? '' : ' solo-row'}">${icon(c)}<span class="lbl">${esc(LABEL[c])}</span>
       <span class="ans"><span class="txt ${a.status === 'empty' ? 'none' : good ? '' : 'bad'}">${esc(txt || '–')}</span>${notes.length ? `<span class="meta ${good ? '' : 'bad'}">${esc(notes.join(' · '))}</span>` : ''}${stamp}</span>
       ${multi || acts.length ? `<span class="act">${acts.join('')}</span>` : ''}
-      <span class="pts ${val ? '' : 'zero'}">${val ? '+' + val : '0'}${good && x.bonus ? `<small>${x.base}&nbsp;+&nbsp;${x.bonus} selten</small>` : ''}</span></div>`;
+      <span class="pts ${val ? '' : 'zero'}">${val ? '+' + val : '0'}${good && x.bonus ? `<small>${x.base}&nbsp;+&nbsp;${x.bonus} ${T('selten')}</small>` : ''}</span></div>`;
   }).join('');
   $$('#rList .txt').forEach(fitWords);
   // Nachmessen, falls die Handschrift erst jetzt geladen wird
   document.fonts?.ready.then(() => $$('#rList .txt').forEach(fitWords));
-  $('#rTempo').innerHTML = `<div class="rule"></div><div class="tempo"><img src="${ART}i-tempo.webp" alt=""><b>Tempo</b><span class="pts">${G.tempo[v] ? '+' + G.tempo[v] : '0'}</span></div><div class="rule tempo-r"></div>`;
+  $('#rTempo').innerHTML = `<div class="rule"></div><div class="tempo"><img src="${ART}i-tempo.webp" alt=""><b>${T('Tempo')}</b><span class="pts">${G.tempo[v] ? '+' + G.tempo[v] : '0'}</span></div><div class="rule tempo-r"></div>`;
   $$('#rList [data-var]').forEach(b => b.addEventListener('click', () => runVar(...b.dataset.var.split(':').map(Number))));
   $$('#rList [data-ovr]').forEach(b => b.addEventListener('click', () => {
     const key = b.dataset.ovr; G.overrule[key] = !G.overrule[key];
@@ -1199,17 +1215,17 @@ function showResults() {
     if (G.mode === 'online') {
       G.lastScores = S;
       const host = ON && ON.isHost();
-      lbl.textContent = host ? 'Revanche!' : 'Warte auf Host…';
+      lbl.textContent = T(host ? 'Revanche!' : 'Warte auf Host…');
       btn.disabled = !host;
       btn.onclick = () => onlineStartRound();
     } else {
-      btn.disabled = false; lbl.textContent = 'Revanche!';
+      btn.disabled = false; lbl.textContent = T('Revanche!');
       btn.onclick = () => { G.players.forEach((p, i) => { p.total += S[i].total; }); newRound(); };
     }
   } else {
     btn.disabled = false;
-    lbl.textContent = daily ? 'Training: neue Runde' : 'Nächste Runde';
-    btn.onclick = () => { if (G.mode === 'daily') { G.mode = 'party'; G.secs = setup.secs; G.roundNo = 0; G.players[0].name = profile().name || 'Du'; } G.players[0].total = 0; newRound(); };
+    lbl.textContent = T(daily ? 'Training: neue Runde' : 'Nächste Runde');
+    btn.onclick = () => { if (G.mode === 'daily') { G.mode = 'party'; G.secs = setup.secs; G.roundNo = 0; G.players[0].name = profile().name || T('Du'); } G.players[0].total = 0; newRound(); };
   }
   btn.querySelector('.ico').classList.toggle('hidden', btn.disabled);
   $('#rCats').classList.toggle('hidden', daily || (G.mode === 'online' && !ON?.isHost()));
@@ -1219,7 +1235,7 @@ function showResults() {
   if (daily) {
     if (G.day === today) { countStreak(); reportDaily(G.day, S[0].total); reportLeague(G.day, S[0].total); }
     store.set('daily-' + G.day, { round: G.round, answers: G.answers, tempo: G.tempo, texts: G.texts });
-    $('#rShare').innerHTML = `<div class="sharebox" aria-label="Vorschau des geteilten Ergebnisses">${esc(shareText(S))}</div>`;
+    $('#rShare').innerHTML = `<div class="sharebox" aria-label="${T('Vorschau des geteilten Ergebnisses')}">${esc(shareText(S))}</div>`;
   } else $('#rShare').innerHTML = '';
   if (wasShown) scrollTo(0, y);
 }
@@ -1229,11 +1245,11 @@ function shareText(S) {
   const url = siteUrl();
   if (G.mode === 'daily') {
     const line = R.columns.map((c, k) => { const a = effective(0, k); return a.status === 'ok' || a.status === 'var' ? (S[0].row[k].bonus >= 7 ? '🟪' : '🟩') : '⬜'; }).join('');
-    return `${TITLE} · Daily ${new Date().toLocaleDateString('de-DE')}\nBuchstabe ${R.letter} · ${R.joker.label}\n${line} ${S[0].total} Punkte${streak() > 1 ? `\n${streak()} Tage in Folge` : ''}\nSchlägst du das?${url ? ' ' + url : ''}`;
+    return `${TITLE} · Daily ${new Date().toLocaleDateString(LOC)}\n${T('Buchstabe {l}', { l: R.letter })} · ${jokerText(R.joker, D)}\n${line} ${T('{n} Punkte', { n: S[0].total })}${streak() > 1 ? '\n' + T('{n} Tage in Folge', { n: streak() }) : ''}\n${T('Schlägst du das?')}${url ? ' ' + url : ''}`;
   }
   const rows = G.players.map((p, i) => ({ name: p.name, r: S[i].total, t: p.total + S[i].total })).sort((a, b) => b.t - a.t);
-  const list = rows.map(x => `${x.name}: ${x.r} Punkte${G.players.length > 1 && x.t !== x.r ? ` (gesamt ${x.t})` : ''}`).join('\n');
-  return `${TITLE} · Buchstabe ${R.letter}\n${list}\n${G.players.length > 1 ? 'Revanche?' : 'Schaffst du mehr?'}${url ? ' ' + url : ''}`;
+  const list = rows.map(x => `${x.name}: ${T('{n} Punkte', { n: x.r })}${G.players.length > 1 && x.t !== x.r ? ' ' + T('(gesamt {n})', { n: x.t }) : ''}`).join('\n');
+  return `${TITLE} · ${T('Buchstabe {l}', { l: R.letter })}\n${list}\n${T(G.players.length > 1 ? 'Revanche?' : 'Schaffst du mehr?')}${url ? ' ' + url : ''}`;
 }
 async function shareOut(text, okMsg) {
   try {
@@ -1241,11 +1257,11 @@ async function shareOut(text, okMsg) {
     if (navigator.share) { await navigator.share({ title: TITLE, text }); return; }
   } catch (e) { if (e?.name === 'AbortError' || /cancel/i.test(e?.message || '')) return; } // abgebrochen: zurück ins Spiel
   try { await navigator.clipboard.writeText(text); toast(okMsg); }
-  catch (e) { layer(`<h3>Zum Kopieren</h3><p>Kopieren ist hier nicht erlaubt. Markiere den Text:</p><div class="sharebox" style="user-select:all">${esc(text)}</div><button class="btn" id="cpOk">Fertig</button>`); $('#cpOk').addEventListener('click', closeLayer); }
+  catch (e) { layer(`<h3>${T('Zum Kopieren')}</h3><p>${T('Kopieren ist hier nicht erlaubt. Markiere den Text:')}</p><div class="sharebox" style="user-select:all">${esc(text)}</div><button class="btn" id="cpOk">${T('Fertig')}</button>`); $('#cpOk').addEventListener('click', closeLayer); }
 }
 $('#btnShareRes').addEventListener('click', async () => {
   const S = computeScores(), text = shareText(S);
-  try { previewCard(await resultCard(S), text); } catch (e) { shareOut(text, 'Ergebnis kopiert'); }
+  try { previewCard(await resultCard(S), text); } catch (e) { shareOut(text, T('Ergebnis kopiert')); }
 });
 
 // ---------- Teilen-Karte: ein Bild im Heft-Look, ohne die Antworten zu verraten ----------
@@ -1261,7 +1277,7 @@ async function drawCard(paint) {
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   const text = (t, x, y, size, font, color, max) => { c.fillStyle = color; let s = size; do { c.font = `700 ${s}px ${font}`; s -= 4; } while (max && s > 20 && c.measureText(t).width > max); c.fillText(t, x, y); };
   paint(c, text, cover);
-  text('Fußball-Stadt-Land-Fluss', 540, 1230, 40, 'NLLabel', GREEN);
+  text(T('Fußball-Stadt-Land-Fluss'), 540, 1230, 40, 'NLLabel', GREEN);
   const url = siteUrl().replace(/^https?:\/\//, '').replace(/\/$/, '');
   if (url) text(url, 540, 1284, 40, 'NLLabel', RED, 940);
   return cv.toDataURL('image/png');
@@ -1270,8 +1286,8 @@ function resultCard(S) {
   const R = G.round, daily = G.mode === 'daily', multi = G.players.length > 1;
   return drawCard((c, text, cover) => {
     c.drawImage(cover, 70, 55, 400, 466);
-    text(daily ? 'DAILY' : 'BUCHSTABE', 760, 160, 70, 'NLTitle', RED);
-    if (daily) text(new Date(G.day + 'T12:00:00').toLocaleDateString('de-DE'), 760, 215, 44, 'NLLabel', GREEN);
+    text(T(daily ? 'DAILY' : 'BUCHSTABE'), 760, 160, 70, 'NLTitle', RED);
+    if (daily) text(new Date(G.day + 'T12:00:00').toLocaleDateString(LOC), 760, 215, 44, 'NLLabel', GREEN);
     c.save(); c.translate(760, 370); c.rotate(-0.05);
     c.strokeStyle = GREEN; c.lineWidth = 10; c.strokeRect(-130, -135, 260, 270);
     text(R.letter, 0, 85, 230, 'NLTitle', GREEN, 220); c.restore();
@@ -1285,7 +1301,7 @@ function resultCard(S) {
       });
     } else {
       text(String(S[0].total), 540, 840, 280, 'NLTitle', GREEN);
-      text('PUNKTE', 540, 915, 60, 'NLLabel', RED);
+      text(T('PUNKTE'), 540, 915, 60, 'NLLabel', RED);
       const n = R.columns.length, w = 130, gap = 22, x0 = 540 - (n * w + (n - 1) * gap) / 2;
       R.columns.forEach((col, k) => {
         const a = effective(0, k), hit = a.status === 'ok' || a.status === 'var', x = x0 + k * (w + gap);
@@ -1294,21 +1310,21 @@ function resultCard(S) {
         if (hit) text('✓', x + w / 2, 1055, 90, 'NLLabel', PAPER);
         text(LABEL[col], x + w / 2, 1128, 32, 'NLLabel', GREEN, w);
       });
-      if (daily && streak() > 1) text(`${streak()} Tage in Folge`, 540, 1180, 38, 'NLLabel', RED);
+      if (daily && streak() > 1) text(T('{n} Tage in Folge', { n: streak() }), 540, 1180, 38, 'NLLabel', RED);
     }
   });
 }
 function inviteCard(league, code) {
   return drawCard((c, text, cover) => {
     c.drawImage(cover, 260, 50, 560, 653);
-    text('KOMM IN MEINE LIGA', 540, 810, 84, 'NLTitle', GREEN, 940);
+    text(T('KOMM IN MEINE LIGA'), 540, 810, 84, 'NLTitle', GREEN, 940);
     text(league, 540, 900, 70, 'NLLabel', RED, 900);
     c.strokeStyle = GREEN; c.lineWidth = 8; c.setLineDash([22, 14]); c.strokeRect(240, 950, 600, 190); c.setLineDash([]);
     text(code, 540, 1092, 140, 'NLTitle', GREEN, 540);
   });
 }
 function previewCard(src, text) {
-  layer(`<img class="card-prev" alt="Vorschau deines Bildes" src="${src}"><button class="btn" id="cardGo">Teilen</button>`);
+  layer(`<img class="card-prev" alt="${T('Vorschau deines Bildes')}" src="${src}"><button class="btn" id="cardGo">${T('Teilen')}</button>`);
   $('#cardGo').addEventListener('click', () => shareImage(src, text));
 }
 async function shareImage(src, text) {
@@ -1318,7 +1334,7 @@ async function shareImage(src, text) {
     const files = [new File([bytes], 'no-look.png', { type: 'image/png' })];
     if (navigator.canShare?.({ files })) { await navigator.share({ files, text }); return; }
   } catch (e) { if (e?.name === 'AbortError') return; }
-  shareOut(text, 'Text kopiert. Das Bild kannst du gedrückt halten und sichern.');
+  shareOut(text, T('Text kopiert. Das Bild kannst du gedrückt halten und sichern.'));
 }
 
 // ---------- VAR: Claude prüft Antworten, die nicht in der Datenbank sind ----------
@@ -1327,16 +1343,16 @@ async function runVar(i, k) {
   let sample = null;
   try { sample = window.claude?.use ? await window.claude.use('sample') : null; } catch (e) { sample = null; }
   const manual = () => {
-    if (G.mode === 'daily') { closeLayer(); return toast('VAR gerade nicht erreichbar. Versuch es später noch einmal.', true); }
-    layer(`<h3>Entscheidet selbst</h3>
-      <p>„${esc(txt)}“ steht nicht in der Datenbank und der VAR ist nicht erreichbar. Gilt die Antwort für ${esc(colLabel(col, R))} mit ${esc(R.letter)}?</p>
-      <div class="pair"><button class="btn ghost" id="vNo">Gilt nicht</button><button class="btn" id="vYes">Gilt</button></div>`);
+    if (G.mode === 'daily') { closeLayer(); return toast(T('VAR gerade nicht erreichbar. Versuch es später noch einmal.'), true); }
+    layer(`<h3>${T('Entscheidet selbst')}</h3>
+      <p>${esc(T('„{t}“ steht nicht in der Datenbank und der VAR ist nicht erreichbar. Gilt die Antwort für {c} mit {l}?', { t: txt, c: colLabel(col, R), l: R.letter }))}</p>
+      <div class="pair"><button class="btn ghost" id="vNo">${T('Gilt nicht')}</button><button class="btn" id="vYes">${T('Gilt')}</button></div>`);
     $('#vYes').addEventListener('click', () => setVar(i, k, true, 'von der Runde bestätigt'));
     $('#vNo').addEventListener('click', () => setVar(i, k, false, 'von der Runde abgelehnt'));
   };
   if (!sample && CONFIG.varUrl) return varBackend(i, k, txt, col, manual);
   if (!sample) return manual();
-  layer(`<h3>VAR prüft…</h3><p>„${esc(txt)}“ als ${esc(colLabel(col, R))} mit ${esc(R.letter)}</p>`);
+  layer(`<h3>${T('VAR prüft…')}</h3><p>${esc(T('„{t}“ als {c} mit {l}', { t: txt, c: colLabel(col, R), l: R.letter }))}</p>`);
   const rule = { player: 'ein Fußballspieler (aktiv oder ehemalig), dessen Nachname oder Künstlername mit dem Buchstaben beginnt',
     club: 'ein Fußballverein, bei dem ein Namenswort (nicht FC, SV, AC usw.) mit dem Buchstaben beginnt',
     stadium: 'ein Fußballstadion, bei dem ein Namenswort (nicht Stadion, Arena, Park usw.) mit dem Buchstaben beginnt',
@@ -1347,7 +1363,7 @@ async function runVar(i, k) {
 Buchstabe: ${R.letter}
 Gesucht: ${rule}
 Antwort des Spielers: "${txt.slice(0, 80)}"
-Antworte nur mit JSON: {"valid": true|false, "recognized": "korrekter vollständiger Name oder leer", "reason": "ein kurzer deutscher Satz"}`;
+Antworte nur mit JSON: {"valid": true|false, "recognized": "korrekter vollständiger Name oder leer", "reason": "ein kurzer Satz auf ${LANG === 'en' ? 'Englisch' : 'Deutsch'}"}`;
   try {
     const out = await sample.json(prompt, { webSearch: true, modelTier: 'default' });
     setVar(i, k, !!out?.valid, String(out?.reason || '').slice(0, 160), String(out?.recognized || '').slice(0, 80));
@@ -1358,11 +1374,11 @@ Antworte nur mit JSON: {"valid": true|false, "recognized": "korrekter vollständ
 // Web und App: eigener VAR-Server (Vercel-Funktion), der Schlüssel liegt nur dort
 async function varBackend(i, k, txt, col, manual) {
   const R = G.round;
-  layer(`<h3>VAR prüft…</h3><p>„${esc(txt)}“ als ${esc(colLabel(col, R))} mit ${esc(R.letter)}</p>`);
+  layer(`<h3>${T('VAR prüft…')}</h3><p>${esc(T('„{t}“ als {c} mit {l}', { t: txt, c: colLabel(col, R), l: R.letter }))}</p>`);
   try {
     const res = await fetch(CONFIG.varUrl, {
       method: 'POST', headers: { 'Content-Type': 'application/json', ...(CONFIG.varKey ? { Authorization: 'Bearer ' + CONFIG.varKey, apikey: CONFIG.varKey } : {}) },
-      body: JSON.stringify({ letter: R.letter, column: col, joker: col === 'joker' ? R.joker.label : '', answer: txt.slice(0, 80) }),
+      body: JSON.stringify({ letter: R.letter, column: col, joker: col === 'joker' ? R.joker.label : '', answer: txt.slice(0, 80), lang: LANG }),
       signal: AbortSignal.timeout(25000)
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1378,13 +1394,13 @@ function setVar(i, k, valid, reason, name, remote) {
 }
 
 function openRules() {
-  layer(`<h3>Spielregeln</h3>
-    <h4>Ablauf</h4><p>Ein Buchstabe wird gezogen. Welche Spalten abgefragt werden, stellst du unter „Kategorien“ ein. Zu jeder Spalte schreibst du etwas, das mit diesem Buchstaben beginnt. Die Zeit läuft. Mit „Abpfiff!“ beendest du früher und bekommst 1 Punkt je 10 Sekunden Restzeit, wenn alle Felder ausgefüllt sind.</p>
-    <h4>Welcher Buchstabe zählt</h4><p>Spieler und Trainer: der Nachname oder Künstlername (Kaká, Pelé). Vereine und Stadien: jedes Namenswort außer Kürzeln wie FC, SV, AC und Wörtern wie Stadion oder Arena. FC Bayern München gilt für B und M, Allianz Arena für A. Länder: der Anfang des Namens. Es zählt der Name, den du hingeschrieben hast.</p>
-    <h4>Joker</h4><p>Ein Spieler mit dem Buchstaben, der zusätzlich ein Kriterium erfüllt, z. B. „spielte für Ajax“. Dieselbe Person darf in einer Runde nicht zweimal punkten.</p>
-    <h4>Punkte</h4><p>Allein: 10 je richtige Antwort. Zu mehreren: allein richtig 20, verschiedene richtige Antworten je 10, gleiche Antwort je 5. Dazu bis zu 10 Seltenheitspunkte: Je unbekannter (gemessen an Wikipedia-Sprachversionen), desto mehr.</p>
-    <h4>VAR und rote Karte</h4><p>Steht eine Antwort nicht in der Datenbank, prüft der VAR sie auf Wunsch mit Websuche. Ist er nicht erreichbar, entscheidet ihr selbst. VAR-Antworten bekommen keinen Seltenheitsbonus. Zu mehreren kann die Runde jede Antwort mit der roten Karte streichen und das wieder zurücknehmen.</p>
-    <button class="btn" id="rOk">Verstanden</button>`);
+  layer(`<h3>${T('Spielregeln')}</h3>
+    <h4>${T('Ablauf')}</h4><p>${T('Ein Buchstabe wird gezogen. Welche Spalten abgefragt werden, stellst du unter „Kategorien“ ein. Zu jeder Spalte schreibst du etwas, das mit diesem Buchstaben beginnt. Die Zeit läuft. Mit „Abpfiff!“ beendest du früher und bekommst 1 Punkt je 10 Sekunden Restzeit, wenn alle Felder ausgefüllt sind.')}</p>
+    <h4>${T('Welcher Buchstabe zählt')}</h4><p>${T('Spieler und Trainer: der Nachname oder Künstlername (Kaká, Pelé). Vereine und Stadien: jedes Namenswort außer Kürzeln wie FC, SV, AC und Wörtern wie Stadion oder Arena. FC Bayern München gilt für B und M, Allianz Arena für A. Länder: der Anfang des Namens. Es zählt der Name, den du hingeschrieben hast.')}</p>
+    <h4>${T('Joker')}</h4><p>${T('Ein Spieler mit dem Buchstaben, der zusätzlich ein Kriterium erfüllt, z. B. „spielte für Ajax“. Dieselbe Person darf in einer Runde nicht zweimal punkten.')}</p>
+    <h4>${T('Punkte')}</h4><p>${T('Allein: 10 je richtige Antwort. Zu mehreren: allein richtig 20, verschiedene richtige Antworten je 10, gleiche Antwort je 5. Dazu bis zu 10 Seltenheitspunkte: Je unbekannter (gemessen an Wikipedia-Sprachversionen), desto mehr.')}</p>
+    <h4>${T('VAR und rote Karte')}</h4><p>${T('Steht eine Antwort nicht in der Datenbank, prüft der VAR sie auf Wunsch mit Websuche. Ist er nicht erreichbar, entscheidet ihr selbst. VAR-Antworten bekommen keinen Seltenheitsbonus. Zu mehreren kann die Runde jede Antwort mit der roten Karte streichen und das wieder zurücknehmen.')}</p>
+    <button class="btn" id="rOk">${T('Verstanden')}</button>`);
   $('#rOk').addEventListener('click', closeLayer);
 }
 
@@ -1405,7 +1421,7 @@ async function connect(code) {
   if (CONFIG.roomUrl && !LOCAL) {
     const base = CONFIG.roomUrl;
     const first = await fetch(`${base}?code=${code}&after=-1`, { cache: 'no-store' });
-    if (!first.ok) throw new Error(first.status === 503 ? 'Server noch nicht eingerichtet' : first.status === 429 ? 'zu viele Versuche, bitte kurz warten' : 'HTTP ' + first.status);
+    if (!first.ok) throw new Error(first.status === 503 ? T('Server noch nicht eingerichtet') : first.status === 429 ? T('zu viele Versuche, bitte kurz warten') : 'HTTP ' + first.status);
     let after = (await first.json()).seq || 0;
     let alive = true;
     (async () => {
@@ -1428,7 +1444,7 @@ async function connect(code) {
     bc.onmessage = e => { if (EVENTS.includes(e.data?.ev)) fire(e.data.ev, e.data.p, e.data.from); };
     return { send: (ev, p) => bc.postMessage({ ev, p, from: ME.id }), on: (ev, fn) => { handlers[ev] = fn; }, close: () => bc.close() };
   }
-  throw new Error('Online-Modus ist hier nicht verfügbar');
+  throw new Error(T('Online-Modus ist hier nicht verfügbar'));
 }
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1438,10 +1454,10 @@ const myName = () => (store.get('onName', '') || 'Ich').slice(0, 14);
 // Gibt bei Fehlern den Text zurück (für die Anzeige im Dialog)
 async function enterRoom(code, create) {
   code = code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
-  if (code.length !== 4) return 'Der Code hat 4 Zeichen.';
+  if (code.length !== 4) return T('Der Code hat 4 Zeichen.');
   ME.name = myName();
   let t;
-  try { t = await connect(code); } catch (e) { return 'Keine Verbindung: ' + e.message; }
+  try { t = await connect(code); } catch (e) { return T('Keine Verbindung: {e}', { e: e.message }); }
   ON = {
     code, t, created: create, secs: 90, peers: new Map(), joinedAt: Date.now(),
     hostId: create ? ME.id : null,
@@ -1499,21 +1515,21 @@ function renderLobby() {
   if (!ON) return;
   $('#lCode').textContent = ON.code;
   fit($('#lCode'), Math.min(112, innerWidth * .27), 50);
-  $('#lCode').setAttribute('aria-label', 'Raumcode ' + [...ON.code].join(' '));
+  $('#lCode').setAttribute('aria-label', T('Raumcode {c}', { c: [...ON.code].join(' ') }));
   const r = roster();
   // Kapitänsbinde für den Host, Haken für Anwesenheit
-  $('#lPlayers').innerHTML = r.map((p, i) => `<li><img class="av" src="${avatar(i)}" alt=""><span class="n">${esc(p.name)}${p.id === ME.id ? '<small>du</small>' : ''}</span>
-    <span class="s">${p.id === ON.hostId ? '<span class="cap" role="img" aria-label="Host">C</span>' : '<svg class="ico" role="img" aria-label="anwesend"><use href="#i-check"/></svg>'}</span></li>`).join('');
+  $('#lPlayers').innerHTML = r.map((p, i) => `<li><img class="av" src="${avatar(i)}" alt=""><span class="n">${esc(p.name)}${p.id === ME.id ? `<small>${T('du')}</small>` : ''}</span>
+    <span class="s">${p.id === ON.hostId ? '<span class="cap" role="img" aria-label="Host">C</span>' : `<svg class="ico" role="img" aria-label="${T('anwesend')}"><use href="#i-check"/></svg>`}</span></li>`).join('');
   const host = ON.isHost();
   $('#lHost').classList.toggle('hidden', !host);
   $('#btnKick').classList.toggle('hidden', !host);
   $('#btnKick').disabled = r.length < 2;
-  $('#lStatus').textContent = r.length < 2 ? 'Warte auf Mitspieler. Teile den Link oder nenne den Code.' : host ? '' : 'Warte auf den Anpfiff des Hosts…';
+  $('#lStatus').textContent = r.length < 2 ? T('Warte auf Mitspieler. Teile den Link oder nenne den Code.') : host ? '' : T('Warte auf den Anpfiff des Hosts…');
 }
 $$('#lTimeSeg button').forEach(b => b.addEventListener('click', () => { ON.secs = +b.dataset.s; pressSeg('#lTimeSeg', b); }));
 $('#btnCreate').addEventListener('click', async () => {
-  const n = setName($('#onNameF').value); if (!n) { $('#fErr').textContent = 'Bitte gib deinen Namen ein.'; return $('#onNameF').focus(); }
-  if (!onlineAvailable()) { $('#fErr').textContent = 'Online geht nur in der Web-Version oder der App mit Verbindung.'; return; }
+  const n = setName($('#onNameF').value); if (!n) { $('#fErr').textContent = T('Bitte gib deinen Namen ein.'); return $('#onNameF').focus(); }
+  if (!onlineAvailable()) { $('#fErr').textContent = T('Online geht nur in der Web-Version oder der App mit Verbindung.'); return; }
   $('#btnCreate').disabled = true;
   const err = await enterRoom(newCode(), true);
   $('#btnCreate').disabled = false; $('#fErr').textContent = err;
@@ -1527,8 +1543,8 @@ function openCode() {
 }
 $('#btnCode').addEventListener('click', openCode);
 async function join() {
-  const n = setName($('#onName').value); if (!n) { $('#cErr').textContent = 'Bitte gib deinen Namen ein.'; return $('#onName').focus(); }
-  if (!onlineAvailable()) { $('#cErr').textContent = 'Online geht nur in der Web-Version oder der App mit Verbindung.'; return; }
+  const n = setName($('#onName').value); if (!n) { $('#cErr').textContent = T('Bitte gib deinen Namen ein.'); return $('#onName').focus(); }
+  if (!onlineAvailable()) { $('#cErr').textContent = T('Online geht nur in der Web-Version oder der App mit Verbindung.'); return; }
   $('#btnJoin').disabled = true;
   const err = await enterRoom($('#onCode').value, false);
   $('#btnJoin').disabled = false; $('#cErr').textContent = err;
@@ -1542,10 +1558,10 @@ $('#btnKick').addEventListener('click', () => onlineStartRound());
 const inviteLink = () => { const base = CONFIG.webUrl || (location.protocol.startsWith('http') ? location.origin + location.pathname : ''); return base ? `${base}?raum=${ON.code}` : ''; };
 $('#btnShareRoom').addEventListener('click', () => {
   const link = inviteLink();
-  shareOut(`Spiel mit mir ${TITLE}! Raumcode: ${ON.code}${link ? '\n' + link : ''}`, 'Einladung kopiert');
+  shareOut(`${T('Spiel mit mir {title}! Raumcode: {c}', { title: TITLE, c: ON.code })}${link ? '\n' + link : ''}`, T('Einladung kopiert'));
 });
 $('#btnCopyCode').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(ON.code); toast('Code kopiert'); } catch (e) { toast('Code: ' + ON.code); }
+  try { await navigator.clipboard.writeText(ON.code); toast(T('Code kopiert')); } catch (e) { toast('Code: ' + ON.code); }
 });
 function leaveRoom() {
   stopClock();
@@ -1559,7 +1575,7 @@ function leaveRoom() {
 function onlineStartRound() {
   if (!ON || !ON.isHost()) return;
   const r = roster();
-  if (r.length < 2) return toast('Es fehlt noch jemand.', true);
+  if (r.length < 2) return toast(T('Es fehlt noch jemand.'), true);
   const totals = {};
   if (G?.mode === 'online' && G.lastScores) G.players.forEach((p, i) => { totals[p.id] = p.total + (G.lastScores[i]?.total || 0); });
   else r.forEach(p => { totals[p.id] = 0; });
@@ -1571,7 +1587,7 @@ function onlineStartRound() {
 function onlineRound(p) {
   if (!ON) return;
   const idx = p.roster.findIndex(x => x.id === ME.id);
-  if (idx < 0) { toast('Runde läuft schon. Du bist ab der nächsten dabei.'); return; }
+  if (idx < 0) { toast(T('Runde läuft schon. Du bist ab der nächsten dabei.')); return; }
   stopClock(); closeLayer();
   G = {
     mode: 'online', secs: p.secs, round: p.round, roundNo: p.roundNo, cur: idx, stopped: false, submitted: false,
@@ -1589,7 +1605,7 @@ function onStop(p) {
   G.stopped = true;
   const left = endAt - Date.now();
   if (left > 10000) endAt = Date.now() + 10000;
-  toast(`${p.name} hat abgepfiffen! Noch ${Math.ceil(Math.min(left, 10000) / 1000)} Sekunden.`, true);
+  toast(T('{name} hat abgepfiffen! Noch {s} Sekunden.', { name: p.name, s: Math.ceil(Math.min(left, 10000) / 1000) }), true);
   buzz('heavy');
 }
 function onlineSubmit() {
@@ -1619,16 +1635,16 @@ function renderWait() {
   if ($('#wait').classList.contains('hidden')) show('wait');
   $('#wRound').textContent = roundLabel();
   const open = G.players.length - G.got.size;
-  $('#wStatus').textContent = open === 1 ? 'Eine Person schreibt noch…' : `${open} Personen schreiben noch…`;
-  $('#wPlayers').innerHTML = G.players.map((p, i) => `<li><img class="av" src="${avatar(i)}" alt=""><span class="n">${esc(p.name)}${i === G.cur ? '<small>du</small>' : ''}</span>
-    <span class="s">${G.got.has(i) ? '<svg class="ico" role="img" aria-label="fertig"><use href="#i-check"/></svg>' : '<span class="writing" role="img" aria-label="schreibt noch">…</span>'}</span></li>`).join('');
+  $('#wStatus').textContent = open === 1 ? T('Eine Person schreibt noch…') : T('{n} Personen schreiben noch…', { n: open });
+  $('#wPlayers').innerHTML = G.players.map((p, i) => `<li><img class="av" src="${avatar(i)}" alt=""><span class="n">${esc(p.name)}${i === G.cur ? `<small>${T('du')}</small>` : ''}</span>
+    <span class="s">${G.got.has(i) ? `<svg class="ico" role="img" aria-label="${T('fertig')}"><use href="#i-check"/></svg>` : `<span class="writing" role="img" aria-label="${T('schreibt noch')}">…</span>`}</span></li>`).join('');
 }
 
 // ---------- Liga mit Freunden ----------
 const leagueUrl = () => CONFIG.leagueUrl || (CONFIG.roomUrl ? CONFIG.roomUrl.replace(/room$/, 'league') : '');
 let LG = null; // letzte Tabelle
 const myLeague = () => store.get('liga', '');
-const LG_ERR = { 'not found': 'Diese Liga gibt es nicht.', full: 'Die Liga ist voll.', 'too many requests': 'Zu viele Versuche, bitte kurz warten.' };
+const LG_ERR = { 'not found': T('Diese Liga gibt es nicht.'), full: T('Die Liga ist voll.'), 'too many requests': T('Zu viele Versuche, bitte kurz warten.') };
 async function leagueCall(action, extra = {}) {
   const saved = store.get('dailyScore', null);
   const res = await fetch(leagueUrl(), {
@@ -1636,7 +1652,7 @@ async function leagueCall(action, extra = {}) {
     body: JSON.stringify({ action, code: myLeague(), from: ME.id, key: ME.key, day: today, player: profile().name, points: saved?.day === today ? saved.points : undefined, ...extra })
   });
   const out = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(LG_ERR[out.error] || 'Die Liga ist gerade nicht erreichbar.'), { code: out.error });
+  if (!res.ok) throw Object.assign(new Error(LG_ERR[out.error] || T('Die Liga ist gerade nicht erreichbar.')), { code: out.error });
   return out;
 }
 // Tabelle holen; meldet dabei das heutige Daily-Ergebnis mit
@@ -1653,57 +1669,57 @@ async function reportLeague(day, points) {
 }
 function drawLeagueTeaser() {
   const rank = LG ? LG.members.findIndex(m => m.me) + 1 : 0;
-  $('#rLeague').textContent = !myLeague() ? 'Liga gründen und Freunde fordern' : rank ? `Liga: Platz ${rank} von ${LG.members.length}` : 'Zur Liga';
+  $('#rLeague').textContent = !myLeague() ? T('Liga gründen und Freunde fordern') : rank ? T('Liga: Platz {r} von {n}', { r: rank, n: LG.members.length }) : T('Zur Liga');
 }
 const inviteUrl = code => { const u = siteUrl(); return u ? `${u}?liga=${code}` : ''; };
 async function invite() {
-  const text = `Komm in meine NO LOOK Liga „${LG.name}“. Jeden Tag ein Buchstabe, montags zählt alles neu.\nCode: ${LG.code}${inviteUrl(LG.code) ? '\n' + inviteUrl(LG.code) : ''}`;
-  try { previewCard(await inviteCard(LG.name, LG.code), text); } catch (e) { shareOut(text, 'Einladung kopiert'); }
+  const text = `${T('Komm in meine NO LOOK Liga „{name}“. Jeden Tag ein Buchstabe, montags zählt alles neu.', { name: LG.name })}\nCode: ${LG.code}${inviteUrl(LG.code) ? '\n' + inviteUrl(LG.code) : ''}`;
+  try { previewCard(await inviteCard(LG.name, LG.code), text); } catch (e) { shareOut(text, T('Einladung kopiert')); }
 }
 function renderLeague(joinCode, err) {
   const box = $('#lgBody');
   if (myLeague() && LG) {
-    box.innerHTML = `<p class="hint"><b>${esc(LG.name)}</b> · Code ${esc(LG.code)} · diese Woche, nur Dailys</p>
-      <ul class="league">${LG.members.map((m, i) => `<li class="${m.me ? 'me' : ''}"><span>${i + 1}.</span><span>${esc(m.name)}<small>${m.today === null ? 'heute noch nicht gespielt' : 'heute ' + esc(m.today)} · ${esc(m.days)} ${m.days === 1 ? 'Tag' : 'Tage'}</small></span><b>${esc(m.points)}</b></li>`).join('')}</ul>
-      ${LG.members.length < 2 ? '<p class="hint">Noch bist du allein. Lade jemanden ein.</p>' : ''}
-      <button class="btn" id="lgInvite">Freunde einladen</button>
-      <button class="catbtn" id="lgLeave">Liga verlassen</button>`;
+    box.innerHTML = `<p class="hint"><b>${esc(LG.name)}</b> · Code ${esc(LG.code)} · ${T('diese Woche, nur Dailys')}</p>
+      <ul class="league">${LG.members.map((m, i) => `<li class="${m.me ? 'me' : ''}"><span>${i + 1}.</span><span>${esc(m.name)}<small>${m.today === null ? T('heute noch nicht gespielt') : T('heute {p}', { p: esc(m.today) })} · ${esc(m.days)} ${T(m.days === 1 ? 'Tag' : 'Tage')}</small></span><b>${esc(m.points)}</b></li>`).join('')}</ul>
+      ${LG.members.length < 2 ? `<p class="hint">${T('Noch bist du allein. Lade jemanden ein.')}</p>` : ''}
+      <button class="btn" id="lgInvite">${T('Freunde einladen')}</button>
+      <button class="catbtn" id="lgLeave">${T('Liga verlassen')}</button>`;
     $('#lgInvite').addEventListener('click', invite);
-    $('#lgLeave').addEventListener('click', () => confirmBox('Liga verlassen?', 'Deine Punkte verschwinden aus der Tabelle.', 'Verlassen', async () => {
+    $('#lgLeave').addEventListener('click', () => confirmBox(T('Liga verlassen?'), T('Deine Punkte verschwinden aus der Tabelle.'), T('Verlassen'), async () => {
       try { await leagueCall('leave'); store.set('liga', ''); LG = null; renderLeague(); } catch (e) { toast(e.message, true); }
     }));
     return;
   }
-  if (myLeague()) { box.innerHTML = `<p class="hint">${esc(err || 'Lade Tabelle…')}</p>`; return; }
-  box.innerHTML = `<p class="hint">Jeden Tag das Daily, die Punkte zählen für die Wochentabelle. Montags geht es von vorn los.</p>
-    <label class="fieldset"><span>Dein Name</span><input class="t" id="lgPlayer" maxlength="14" autocomplete="nickname" value="${esc(profile().name)}"></label>
-    <label class="fieldset"><span>Neue Liga</span><input class="t" id="lgName" maxlength="24" placeholder="z. B. Sonntagskicker" autocomplete="off"></label>
-    <button class="btn" id="lgCreate">Liga gründen</button>
-    <label class="fieldset"><span>Oder mit Code beitreten</span><input class="t codein" id="lgCode" maxlength="6" placeholder="······" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(joinCode || '')}"></label>
+  if (myLeague()) { box.innerHTML = `<p class="hint">${esc(err || T('Lade Tabelle…'))}</p>`; return; }
+  box.innerHTML = `<p class="hint">${T('Jeden Tag das Daily, die Punkte zählen für die Wochentabelle. Montags geht es von vorn los.')}</p>
+    <label class="fieldset"><span>${T('Dein Name')}</span><input class="t" id="lgPlayer" maxlength="14" autocomplete="nickname" value="${esc(profile().name)}"></label>
+    <label class="fieldset"><span>${T('Neue Liga')}</span><input class="t" id="lgName" maxlength="24" placeholder="${T('z. B. Sonntagskicker')}" autocomplete="off"></label>
+    <button class="btn" id="lgCreate">${T('Liga gründen')}</button>
+    <label class="fieldset"><span>${T('Oder mit Code beitreten')}</span><input class="t codein" id="lgCode" maxlength="6" placeholder="······" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(joinCode || '')}"></label>
     <p class="err" id="lgErr" role="alert">${esc(err || '')}</p>
-    <button class="btn ghost" id="lgJoin">Beitreten</button>`;
+    <button class="btn ghost" id="lgJoin">${T('Beitreten')}</button>`;
   const enter = async (action, extra) => {
-    if (!setName($('#lgPlayer').value)) { $('#lgErr').textContent = 'Bitte gib deinen Namen ein.'; return $('#lgPlayer').focus(); }
+    if (!setName($('#lgPlayer').value)) { $('#lgErr').textContent = T('Bitte gib deinen Namen ein.'); return $('#lgPlayer').focus(); }
     try {
       LG = await leagueCall(action, extra);
       store.set('liga', LG.code); buzz('success'); renderLeague(); drawLeagueTeaser();
     } catch (e) { $('#lgErr').textContent = e.message; }
   };
   $('#lgCreate').addEventListener('click', () => { const name = $('#lgName').value.trim(); name ? enter('create', { name }) : $('#lgName').focus(); });
-  $('#lgJoin').addEventListener('click', () => { const code = $('#lgCode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); code.length === 6 ? enter('join', { code }) : ($('#lgErr').textContent = 'Der Liga-Code hat 6 Zeichen.'); });
+  $('#lgJoin').addEventListener('click', () => { const code = $('#lgCode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); code.length === 6 ? enter('join', { code }) : ($('#lgErr').textContent = T('Der Liga-Code hat 6 Zeichen.')); });
 }
 async function openLeague(joinCode) {
   joinCode = String(joinCode || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
-  if (!leagueUrl()) return toast('Die Liga geht nur mit Verbindung zum Server.', true);
+  if (!leagueUrl()) return toast(T('Die Liga geht nur mit Verbindung zum Server.'), true);
   openDlg('dlgLeague'); renderLeague(joinCode);
   try {
     await syncLeague();
     const other = joinCode && LG && LG.code !== joinCode;
     renderLeague(joinCode);
-    if (other) toast('Du bist schon in einer Liga. Verlasse sie, um zu wechseln.', true);
+    if (other) toast(T('Du bist schon in einer Liga. Verlasse sie, um zu wechseln.'), true);
   } catch (e) { renderLeague(joinCode, e.message); }
   // Einladung im Browser geöffnet: wer die App hat, kann dorthin wechseln
-  if (joinCode && !CAP && /iPhone|iPad/.test(navigator.userAgent)) $('#lgBody').insertAdjacentHTML('beforeend', `<a class="catbtn" href="nolook://liga/${esc(joinCode)}">In der App öffnen</a>`);
+  if (joinCode && !CAP && /iPhone|iPad/.test(navigator.userAgent)) $('#lgBody').insertAdjacentHTML('beforeend', `<a class="catbtn" href="nolook://liga/${esc(joinCode)}">${T('In der App öffnen')}</a>`);
 }
 $('#btnLeague').addEventListener('click', () => openLeague());
 $('#rLeague').addEventListener('click', () => openLeague());
@@ -1711,7 +1727,7 @@ $('#rLeague').addEventListener('click', () => openLeague());
 // Einladungslink: ?raum=CODE öffnet direkt das Codeformular
 function initOnline() {
   const ok = onlineAvailable();
-  $('#onlineHint').textContent = ok ? '' : 'Online gegen Freunde geht in der Web-Version oder in der App mit Internet. Lokal kannst du trotzdem spielen.';
+  $('#onlineHint').textContent = ok ? '' : T('Online gegen Freunde geht in der Web-Version oder in der App mit Internet. Lokal kannst du trotzdem spielen.');
   $('#onlineHint').classList.toggle('hidden', ok);
   const code = new URLSearchParams(location.search).get('raum');
   if (code) { openCode(); $('#onCode').value = code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); }
@@ -1724,8 +1740,8 @@ function initOnline() {
 function drawDailyInfo() {
   const done = store.get('daily-' + today, null);
   const n = streak();
-  $('#dailyInfo').textContent = done ? (n > 1 ? `✓ ${n} Tage` : 'gespielt') : (n > 0 ? `Serie: ${n}` : '');
-  $('#btnDaily').setAttribute('aria-label', done ? 'Daily: heute schon gespielt, Ergebnis ansehen' : 'Daily: heutige Runde, gleicher Buchstabe für alle');
+  $('#dailyInfo').textContent = done ? (n > 1 ? T('✓ {n} Tage', { n }) : T('gespielt')) : (n > 0 ? T('Serie: {n}', { n }) : '');
+  $('#btnDaily').setAttribute('aria-label', T(done ? 'Daily: heute schon gespielt, Ergebnis ansehen' : 'Daily: heutige Runde, gleicher Buchstabe für alle'));
 }
 
 load().then(() => {
@@ -1736,7 +1752,7 @@ load().then(() => {
   initOnline();
   drawInstall();
   setTimeout(maybeInstallBar, 2500);
-}).catch(e => { $('#loadMsg').textContent = 'Daten konnten nicht geladen werden (' + e.message + '). Prüfe die Verbindung und lade neu.'; });
+}).catch(e => { $('#loadMsg').textContent = T('Daten konnten nicht geladen werden ({e}). Prüfe die Verbindung und lade neu.', { e: e.message }); });
 // Zurück aus dem Hintergrund: neuer Tag, neues Daily
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || localDay() === today) return;
@@ -1746,7 +1762,7 @@ document.addEventListener('visibilitychange', () => {
 async function setupReminder() {
   $('#remindRow').classList.remove('hidden');
   const btn = $('#btnRemind');
-  const draw = () => { btn.textContent = store.get('remind', false) ? 'An' : 'Aus'; };
+  const draw = () => { btn.textContent = T(store.get('remind', false) ? 'An' : 'Aus'); };
   draw();
   btn.addEventListener('click', async () => {
     try {
@@ -1754,11 +1770,11 @@ async function setupReminder() {
         await Notif.cancel({ notifications: [{ id: 1 }] }); store.set('remind', false);
       } else {
         const p = await Notif.requestPermissions();
-        if (p.display !== 'granted') return toast('Mitteilungen sind in den iOS-Einstellungen aus.', true);
-        await Notif.schedule({ notifications: [{ id: 1, title: TITLE, body: 'Der neue Buchstabe ist da. Schaffst du heute alle sechs?', schedule: { on: { hour: 18, minute: 0 }, allowWhileIdle: true } }] });
+        if (p.display !== 'granted') return toast(T('Mitteilungen sind in den iOS-Einstellungen aus.'), true);
+        await Notif.schedule({ notifications: [{ id: 1, title: TITLE, body: T('Der neue Buchstabe ist da. Schaffst du heute alle sechs?'), schedule: { on: { hour: 18, minute: 0 }, allowWhileIdle: true } }] });
         store.set('remind', true);
       }
-    } catch (e) { toast('Erinnerung konnte nicht gesetzt werden.', true); }
+    } catch (e) { toast(T('Erinnerung konnte nicht gesetzt werden.'), true); }
     draw();
   });
 }
@@ -1770,22 +1786,22 @@ let installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; drawInstall(); });
 addEventListener('appinstalled', () => { installEvt = null; store.set('installHint', 'done'); drawInstall(); });
 function canInstall() { return !CAP && !standalone && (installEvt || iOS); }
-function drawInstall() { $('#installRow').classList.toggle('hidden', !canInstall()); $('#btnInstall').textContent = installEvt ? 'Installieren' : 'So geht’s'; }
+function drawInstall() { $('#installRow').classList.toggle('hidden', !canInstall()); $('#btnInstall').textContent = T(installEvt ? 'Installieren' : 'So geht’s'); }
 async function install() {
   $('.installbar')?.remove();
   if (installEvt) { installEvt.prompt(); const r = await installEvt.userChoice.catch(() => null); if (r?.outcome === 'accepted') store.set('installHint', 'done'); installEvt = null; return drawInstall(); }
-  layer(`<h3>Als App speichern</h3>
-    <p>So startet NO LOOK wie eine App: Vollbild, eigenes Icon, sofort da und auch ohne Netz spielbar (außer Online-Räume).</p>
-    <h4>iPhone und iPad (Safari)</h4><p>1. Unten auf das Teilen-Symbol tippen (Quadrat mit Pfeil nach oben).<br>2. „Zum Home-Bildschirm“ wählen.<br>3. Oben rechts „Hinzufügen“.</p>
-    <h4>Android (Chrome)</h4><p>Menü ⋮ oben rechts, dann „App installieren“ oder „Zum Startbildschirm hinzufügen“.</p>
-    <button class="btn" id="iOk">Alles klar</button>`);
+  layer(`<h3>${T('Als App speichern')}</h3>
+    <p>${T('So startet NO LOOK wie eine App: Vollbild, eigenes Icon, sofort da und auch ohne Netz spielbar (außer Online-Räume).')}</p>
+    <h4>${T('iPhone und iPad (Safari)')}</h4><p>${T('1. Unten auf das Teilen-Symbol tippen (Quadrat mit Pfeil nach oben).')}<br>${T('2. „Zum Home-Bildschirm“ wählen.')}<br>${T('3. Oben rechts „Hinzufügen“.')}</p>
+    <h4>${T('Android (Chrome)')}</h4><p>${T('Menü ⋮ oben rechts, dann „App installieren“ oder „Zum Startbildschirm hinzufügen“.')}</p>
+    <button class="btn" id="iOk">${T('Alles klar')}</button>`);
   $('#iOk').addEventListener('click', closeLayer);
 }
 $('#btnInstall').addEventListener('click', install);
 function maybeInstallBar() {
   if (!canInstall() || store.get('installHint', '') || !$('#home') || $('#home').classList.contains('hidden')) return;
-  const bar = document.createElement('div'); bar.className = 'installbar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Als App speichern');
-  bar.innerHTML = `<img src="pwa/icon-192.png" alt=""><b>NO LOOK als App auf den Home-Bildschirm</b><button class="btn" id="ibYes">Zeigen</button><button class="ib" id="ibNo" aria-label="Nicht mehr anzeigen"><svg class="ico"><use href="#i-x"/></svg></button>`;
+  const bar = document.createElement('div'); bar.className = 'installbar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', T('Als App speichern'));
+  bar.innerHTML = `<img src="pwa/icon-192.png" alt=""><b>${T('NO LOOK als App auf den Home-Bildschirm')}</b><button class="btn" id="ibYes">${T('Zeigen')}</button><button class="ib" id="ibNo" aria-label="${T('Nicht mehr anzeigen')}"><svg class="ico"><use href="#i-x"/></svg></button>`;
   document.body.appendChild(bar);
   store.set('installHint', 'shown');
   $('#ibYes').addEventListener('click', install);
