@@ -36,6 +36,7 @@ export function cleanEvent(ev, p, from) {
   if (ev === 'stop') return { roundNo, name: netName(p.name) };
   if (ev === 'answers') return {
     roundNo, id, tempo: Math.floor(netNum(p.tempo, 0, 30)),
+    used: Math.floor(netNum(p.used, 0, 300000)), split: NET_COLUMNS.map((_, k) => netInt(p.split?.[k], 0, 300000)),
     texts: NET_COLUMNS.map((_, k) => netStr(p.texts?.[k], 80)),
     answers: NET_COLUMNS.map((_, k) => netAnswer(p.answers?.[k]))
   };
