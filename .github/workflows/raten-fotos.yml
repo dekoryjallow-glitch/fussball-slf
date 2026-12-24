@@ -2,9 +2,6 @@ name: Fotos für „Wer war’s?“
 # Sucht Fotos auf Wikimedia Commons und legt sie zur Auswahl auf den Zweig claude/raten-kandidaten.
 on:
   workflow_dispatch:
-  push:
-    branches: ['claude/spieler-raten']
-    paths: ['pipeline/raten-fotos.mjs', '.github/workflows/raten-fotos.yml']
 permissions:
   contents: write
 jobs:

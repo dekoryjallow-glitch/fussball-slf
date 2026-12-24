@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, readdirSync, existsSync
 import { createHash } from 'node:crypto';
 import { addCsp } from './csp.mjs';
 const read = p => readFileSync(p, 'utf8');
-const core = ['src/i18n.js', 'src/search.js', 'src/slf.js', 'src/net.js', 'src/penalty.js', 'src/times.js'].map(f => read(f).replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
+const core = ['src/i18n.js', 'src/search.js', 'src/slf.js', 'src/net.js', 'src/penalty.js', 'src/times.js', 'src/raten.js'].map(f => read(f).replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
 const tpl = read('web/template.html');
 if (!tpl.includes('/*__CORE__*/')) throw new Error('Platzhalter /*__CORE__*/ fehlt in web/template.html');
 let html = tpl.replace('/*__CORE__*/', () => core).replace('<!--__STARTUP__-->', () => read('web/pwa/startup-links.html').trim());
@@ -23,6 +23,16 @@ writeFileSync('dist/index.html', html);
 cpSync('web/kurvenheft', 'dist/kurvenheft', { recursive: true, filter: s => !s.endsWith('.py') });
 // Impressum und Datenschutz: eigene Seiten neben der Spielseite (auch die Datenschutz-URL für App Store Connect)
 cpSync('web/legal', 'dist', { recursive: true });
+// „Wer war’s?“: Rätsel samt Fotonachweisen als raten.json, die Bilder daneben
+if (existsSync('web/raten/fotos.json')) {
+  const list = JSON.parse(read('data/raten.json')), fotos = JSON.parse(read('web/raten/fotos.json'));
+  const raten = {
+    foto: list.foto.filter(x => fotos[x.id]?.length).map(x => ({ ...x, photos: fotos[x.id] })),
+    spuren: list.spuren.map(x => ({ ...x, photo: fotos['s' + x.stadiumId]?.[0] || null }))
+  };
+  writeFileSync('dist/raten.json', JSON.stringify(raten));
+  cpSync('web/raten', 'dist/raten', { recursive: true, filter: s => !s.endsWith('.json') });
+}
 // Homescreen-App: Manifest, Icons, Startbilder und Service Worker
 cpSync('web/pwa', 'dist/pwa', { recursive: true, filter: s => !s.endsWith('.html') && !s.endsWith('.webmanifest') });
 cpSync('web/pwa/manifest.webmanifest', 'dist/manifest.webmanifest');

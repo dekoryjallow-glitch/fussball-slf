@@ -9,6 +9,13 @@ Stadt-Land-Fluss mit Fußball. Ein Buchstabe, sechs Spalten: **Spieler, Verein, 
 - **Zu mehreren / Solo:** ein Handy, reihum mit Zeitlimit. Allein richtig 20, verschiedene richtige Antworten 10, gleiche Antwort 5, dazu bis zu 10 Seltenheitspunkte. „Abpfiff!“ gibt Tempo-Bonus.
 - **VAR:** Antworten, die nicht in der Datenbank stehen, prüft Claude mit Websuche. Ist der VAR nicht erreichbar, entscheidet die Runde.
 
+## Wer war’s? (Testversion)
+
+Spieler raten, als Tagesrätsel plus Training: **Altes Foto** (Hinweise: Verein, Anfangsbuchstabe, Buchstabenzahl) und **Vier Spuren** (Flagge, Trikot, Stadion, ein Moment). Joker: der Vorname.
+
+- Rätsel: `pipeline/raten-liste.mjs`, daraus `node pipeline/raten-build.mjs` → `data/raten.json`
+- Fotos: Wikimedia Commons, ausgewählt und zugeschnitten in `web/raten/` (Urheber und Lizenz in `fotos.json`, werden nach dem Auflösen angezeigt). Neue Kandidaten holt die Action „Fotos für Wer war’s?“ auf den Zweig `claude/raten-kandidaten`.
+
 ## Daten
 
 | Schritt | Datei | Was passiert |

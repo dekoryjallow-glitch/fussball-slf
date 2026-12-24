@@ -158,6 +158,26 @@ input.t:focus{outline:0;box-shadow:inset 0 0 0 2px var(--red)}
 .pen-record{margin:auto 0 6px;text-align:center;font:700 17px/1.2 var(--label);color:var(--muted)}
 #penAgain{flex:none;margin-bottom:8px}
 .coverbox+.rule{margin:2px 0 18px}
+.games .penbtn{width:auto;min-height:56px}.games .codebtn{gap:10px}
+.ra-tabs{margin-top:10px}
+.ra-meta{display:flex;justify-content:space-between;gap:8px;margin:8px 0;font:700 17px/1.2 var(--label);color:var(--muted);font-variant-numeric:tabular-nums}
+#raStars{color:var(--red);letter-spacing:.1em}
+.ra-card{margin:0 auto;padding:8px;border:2px solid var(--press);border-radius:12px;background:var(--paper)}
+.ra-card img{width:100%;height:auto;max-height:44svh;object-fit:contain;border-radius:6px;filter:sepia(.18)}
+.ra-four{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ra-four figure{margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;aspect-ratio:1/1;padding:8px;border:2px solid var(--red);border-radius:var(--r);overflow:hidden;text-align:center}
+.ra-four figcaption{font:700 15px/1.15 var(--label);color:var(--muted)}
+.ra-four .flag{font-size:clamp(64px,22vw,104px);line-height:1}
+.ra-four svg{width:76%;height:100%;min-height:0}
+.ra-four img{width:100%;height:100%;min-height:0;object-fit:cover;border-radius:5px;filter:sepia(.25)}
+.ra-four .year{font:700 clamp(44px,15vw,68px)/1 var(--title);color:var(--press)}
+.ra-hints{list-style:none;margin:10px 0;padding:0}
+.ra-hints li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;min-height:36px;border-bottom:1px solid var(--faint);font:700 18px/1.2 var(--label)}
+.ra-hints li b{font:400 28px/1.1 var(--hand);color:var(--pen);text-align:right}
+#raForm{display:grid;gap:10px}
+.ra-done{display:grid;gap:10px;text-align:center}
+.ra-done h2{margin:6px 0 0;font:700 clamp(30px,10vw,44px)/1.05 var(--title);text-transform:uppercase}
+.ra-done p{margin:0}.ra-done .credit{font:400 12px/1.35 var(--body);color:var(--muted)}
 .menu{display:grid;gap:10px}
 .menu .main{min-height:78px;font-size:clamp(24px,9.2vw,37px);justify-content:center;padding-inline:12px;white-space:nowrap;gap:14px}
 .menu .main .ico{font-size:1.05em;stroke-width:3}
@@ -492,7 +512,7 @@ body.fit:not(.kb) #btnStop img{height:clamp(52px,9svh,96px);margin-block:-8px}
       <button class="tile" id="btnDaily"><img src="kurvenheft/art/i-daily.webp" alt=""><span>Daily</span><span class="sub" id="dailyInfo"></span></button>
       <button class="tile" id="btnSolo"><img src="kurvenheft/art/i-solo.webp" alt=""><span>Solo</span></button>
     </div>
-    <button class="codebtn penbtn" id="btnPk"><img src="kurvenheft/art/pkball.webp" alt="">Elfmeterschießen</button>
+    <div class="joinrow games"><button class="codebtn" id="btnRaten">Wer war’s?</button><button class="codebtn penbtn" id="btnPk"><img src="kurvenheft/art/pkball.webp" alt="">Elfmeter</button></div>
     <div class="joinrow"><button class="codebtn" id="btnLeague" aria-haspopup="dialog">Meine Liga</button><button class="codebtn" id="btnCode" aria-haspopup="dialog"><span class="dots" aria-hidden="true"></span>Raumcode</button></div>
     <div class="links"><button class="catbtn" data-cats aria-haspopup="dialog"></button><button class="catbtn hidden" data-ranks>Rangliste</button></div>
     <nav class="legal" aria-label="Rechtliches"><a data-legal="impressum" href="impressum.html">Impressum</a><a data-legal="datenschutz" href="datenschutz.html">Datenschutz</a></nav>
@@ -508,6 +528,23 @@ body.fit:not(.kb) #btnStop img{height:clamp(52px,9svh,96px);margin-block:-8px}
   <p class="pen-hint" id="penHint"></p>
   <button class="btn hidden" id="penAgain">Revanche!</button>
   <p class="pen-record" id="penRecord"></p>
+</section>
+
+<!-- Wer war’s? -->
+<section id="raten" class="screen hidden" aria-labelledby="raTitle">
+  <div class="pen-hd"><h1 id="raTitle">Wer war’s?</h1><button class="ib" id="raClose" aria-label="Wer war’s? beenden"><svg class="ico"><use href="#i-x"/></svg></button></div>
+  <div class="seg ra-tabs"><button id="raTabFoto" aria-pressed="true">Altes Foto</button><button id="raTabSpuren" aria-pressed="false">Vier Spuren</button></div>
+  <p class="ra-meta"><span id="raWhen"></span><span id="raStars"></span><span id="raClock"></span></p>
+  <div id="raPuzzle"></div>
+  <ul class="ra-hints" id="raHints" aria-live="polite"></ul>
+  <form id="raForm" autocomplete="off">
+    <input class="t" id="raInput" maxlength="40" placeholder="Wer ist das?" aria-label="Wer ist das?" autocapitalize="words" spellcheck="false" enterkeyhint="send">
+    <p class="err" id="raErr" aria-live="assertive"></p>
+    <button class="btn" type="submit">Raten</button>
+    <div class="pair"><button class="btn ghost" type="button" id="raHint">Hinweis</button><button class="btn ghost" type="button" id="raJoker">Joker: Vorname</button></div>
+    <button class="catbtn" type="button" id="raGiveUp">Aufgeben</button>
+  </form>
+  <div id="raDone" class="ra-done hidden" aria-live="polite"></div>
 </section>
 
 <!-- 03 Kabine -->
@@ -727,7 +764,7 @@ const icon = c => `<img src="${ART}${ICON[c]}.webp" alt="">`;
 const avatar = i => `${ART}av${(i % 2) + 1}.webp`;
 let D = null, I = null, JOKERS = null;
 
-const SCREENS = ['loading', 'home', 'pen', 'intro', 'sheet', 'results', 'lobby', 'wait'];
+const SCREENS = ['loading', 'home', 'pen', 'raten', 'intro', 'sheet', 'results', 'lobby', 'wait'];
 function show(id) {
   if (id !== 'pen') closePk();
   for (const s of SCREENS) $('#' + s).classList.toggle('hidden', s !== id);
@@ -934,6 +971,114 @@ $('#btnPk').addEventListener('click', openPk);
 $('#pkClose').addEventListener('click', () => show('home'));
 $('#penAgain').addEventListener('click', newShootout);
 addEventListener('resize', () => PK?.resize());
+
+// ---------- Wer war’s? ----------
+// Ein Tagesrätsel je Variante; „Noch eins“ ist Training und wird nicht gespeichert.
+let RA = null, raData = null, raTimer = null;
+const raMode = () => store.get('ratenMode', 'foto');
+async function openRaten() {
+  if (!raData) {
+    try { const r = await fetch('raten.json'); if (!r.ok) throw new Error(r.status); raData = await r.json(); }
+    catch (e) { return toast(T('Die Rätsel konnten nicht geladen werden.'), true); }
+  }
+  if ($('#home').classList.contains('hidden')) return;
+  show('raten');
+  loadRaten(raMode());
+}
+const raSave = () => { if (RA.daily) store.set(`raten-${RA.mode}-${today}`, { id: RA.p.id, ...RA.st }); };
+function loadRaten(mode, training) {
+  store.set('ratenMode', mode);
+  $('#raTabFoto').setAttribute('aria-pressed', String(mode === 'foto'));
+  $('#raTabSpuren').setAttribute('aria-pressed', String(mode === 'spuren'));
+  const list = raData[mode];
+  let p = ratenDaily(list, today);
+  if (training) { const others = list.filter(x => x.id !== p.id && x.id !== RA?.p.id); p = others[Math.floor(Math.random() * others.length)] || p; }
+  const saved = !training && store.get(`raten-${mode}-${today}`, null);
+  const st = saved && saved.id === p.id ? saved : { hints: 0, joker: false, wrong: 0, startAt: Date.now(), ms: 0, done: false, gaveUp: false, photo: p.photos ? Math.floor(Math.random() * p.photos.length) : 0 };
+  RA = { mode, p, st, daily: !training };
+  raSave();
+  $('#raInput').value = ''; $('#raErr').textContent = '';
+  drawRaten();
+}
+function raShirt([a, b, style], n) {
+  const body = 'M30 8 L44 4 Q50 12 56 4 L70 8 L96 24 L86 44 L76 38 L76 96 L24 96 L24 38 L14 44 L4 24 Z';
+  const deco = style === 'stripes' ? [28, 44, 60].map(x => `<rect x="${x}" y="0" width="10" height="100" fill="${esc(b)}"/>`).join('')
+    : style === 'hoops' ? [30, 54, 78].map(y => `<rect x="0" y="${y}" width="100" height="11" fill="${esc(b)}"/>`).join('') : '';
+  const ink = style === 'plain' ? b : '#141414';
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="${T('Trikot mit der Nummer {n}', { n })}"><clipPath id="raClip"><path d="${body}"/></clipPath><g clip-path="url(#raClip)"><rect width="100" height="100" fill="${esc(a)}"/>${deco}</g><path d="${body}" fill="none" stroke="#063820" stroke-width="2"/><text x="50" y="70" text-anchor="middle" font-family="NLTitle,Impact,sans-serif" font-size="34" fill="${esc(ink)}">${Number(n)}</text></svg>`;
+}
+function raPuzzle() {
+  const { p, st, mode } = RA;
+  if (mode === 'foto') return `<div class="ra-card"><img src="raten/${esc(p.photos[st.photo].file)}" alt="${T('Altes Foto eines Spielers')}"></div>`;
+  const fig = (inner, label) => `<figure>${inner}<figcaption>${label}</figcaption></figure>`;
+  return `<div class="ra-four">${fig(`<span class="flag">${esc(p.flag)}</span>`, T('Land'))}${fig(raShirt(p.shirt, p.number), T('Trikot'))}
+    ${fig(p.photo ? `<img src="raten/${esc(p.photo.file)}" alt="${T('Ein Stadion')}">` : `<span class="year">?</span>`, T('Stadion'))}
+    ${fig(`<span class="year">${Number(p.year)}</span>`, esc(LANG === 'en' ? p.en : p.de))}</div>`;
+}
+// Hinweise der Reihe nach: Foto-Rätsel erst Verein, dann Anfangsbuchstabe, dann Länge
+const raHintKeys = () => RA.mode === 'foto' ? ['club', 'initial', 'length'] : ['initial', 'length'];
+function raHintRow(k) {
+  const p = RA.p;
+  const [label, val] = k === 'club' ? [T('Verein'), p.club] : k === 'initial' ? [T('Anfangsbuchstabe'), ratenInitial(p)] : [T('Buchstaben'), ratenLengths(p).join(' + ')];
+  return `<li>${label}<b>${esc(val)}</b></li>`;
+}
+function drawRaten() {
+  const { p, st, daily } = RA;
+  $('#raWhen').textContent = daily ? T('Daily vom {d}', { d: new Date(today + 'T12:00:00').toLocaleDateString(LOC) }) : T('Training');
+  $('#raStars').textContent = '★'.repeat(p.level) + '☆'.repeat(3 - p.level);
+  $('#raStars').setAttribute('aria-label', T('Stufe {n} von 3', { n: p.level }));
+  $('#raPuzzle').innerHTML = raPuzzle();
+  const keys = raHintKeys(), first = ratenFirstName(p);
+  $('#raHints').innerHTML = keys.slice(0, st.hints).map(raHintRow).join('') + (st.joker ? `<li>${T('Vorname')}<b>${esc(first)}</b></li>` : '');
+  $('#raHint').disabled = st.hints >= keys.length;
+  $('#raHint').textContent = T('Hinweis {n}/{m}', { n: Math.min(st.hints + 1, keys.length), m: keys.length });
+  $('#raJoker').disabled = st.joker || !first;
+  $('#raForm').classList.toggle('hidden', st.done);
+  $('#raDone').classList.toggle('hidden', !st.done);
+  clearInterval(raTimer);
+  const clock = () => { $('#raClock').textContent = secsText(st.done ? st.ms : Date.now() - st.startAt); };
+  clock();
+  if (!st.done) raTimer = setInterval(() => { if ($('#raten').classList.contains('hidden')) return clearInterval(raTimer); clock(); }, 100);
+  if (st.done) drawRatenDone();
+}
+function drawRatenDone() {
+  const { p, st, mode, daily } = RA;
+  const c = mode === 'foto' ? p.photos[st.photo] : p.photo;
+  const credit = c ? `<p class="credit">${T('Foto')}: ${esc(c.author || T('unbekannt'))}, ${esc(c.license)}, <a href="${esc(c.page)}" target="_blank" rel="noopener">Wikimedia Commons</a>${c.year ? ` (${Number(c.year)})` : ''}</p>` : '';
+  $('#raDone').innerHTML = `<h2>${esc(p.name)}</h2>
+    <p>${st.gaveUp ? T('Aufgelöst. Morgen gibt es das nächste.') : T('Richtig in {t}: {n} Punkte', { t: secsText(st.ms), n: ratenPoints(st) })}</p>
+    ${credit}
+    ${daily ? `<button class="btn" id="raShare">${T('Ergebnis teilen')}</button>` : ''}
+    <button class="btn ghost" id="raNext">${T('Training: noch eins')}</button>`;
+  $('#raShare')?.addEventListener('click', () => {
+    const marks = st.gaveUp ? '🟥' : '🟨'.repeat(st.hints + (st.joker ? 1 : 0)) + '🟩';
+    const variant = T(mode === 'foto' ? 'Altes Foto' : 'Vier Spuren');
+    shareOut(`${TITLE} ${T('Wer war’s?')} · ${variant} · ${new Date(today + 'T12:00:00').toLocaleDateString(LOC)}\n${marks}${st.gaveUp ? '' : ` ${secsText(st.ms)} · ${ratenPoints(st)}`}\n${siteUrl()}`, T('Ergebnis kopiert'));
+  });
+  $('#raNext').addEventListener('click', () => loadRaten(RA.mode, true));
+}
+function raFinish(gaveUp) {
+  const st = RA.st;
+  st.done = true; st.gaveUp = gaveUp; st.ms = Date.now() - st.startAt;
+  raSave(); $('#raInput').blur(); drawRaten();
+  if (!gaveUp) buzz('success');
+}
+$('#btnRaten').addEventListener('click', openRaten);
+$('#raClose').addEventListener('click', () => { clearInterval(raTimer); show('home'); });
+$('#raTabFoto').addEventListener('click', () => loadRaten('foto'));
+$('#raTabSpuren').addEventListener('click', () => loadRaten('spuren'));
+$('#raForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = $('#raInput').value.trim();
+  if (!text || RA.st.done) return;
+  if (ratenCheck(I, RA.p, text)) return raFinish(false);
+  RA.st.wrong++; raSave(); buzz('heavy');
+  $('#raErr').textContent = T('„{name}“ ist es nicht.', { name: text });
+  $('#raInput').select();
+});
+$('#raHint').addEventListener('click', () => { if (RA.st.hints < raHintKeys().length) { RA.st.hints++; raSave(); drawRaten(); } });
+$('#raJoker').addEventListener('click', () => { RA.st.joker = true; raSave(); drawRaten(); });
+$('#raGiveUp').addEventListener('click', () => confirmBox(T('Aufgeben?'), T('Dann wird aufgelöst.'), T('Aufgeben'), () => raFinish(true)));
 
 // ---------- Start ----------
 const setup = { n: 2, secs: 90, names: store.get('names', [1, 2, 3, 4, 5, 6].map(n => T('Spieler {n}', { n }))) };
