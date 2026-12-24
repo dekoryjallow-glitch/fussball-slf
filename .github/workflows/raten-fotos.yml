@@ -1,0 +1,24 @@
+name: Fotos für „Wer war’s?“
+# Sucht Fotos auf Wikimedia Commons und legt sie zur Auswahl auf den Zweig claude/raten-kandidaten.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node pipeline/raten-fotos.mjs
+      - name: Kandidaten ablegen
+        run: |
+          cd kandidaten
+          git init -q -b claude/raten-kandidaten
+          git config user.name "wikidata-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add . && git commit -qm "Foto-Kandidaten"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" claude/raten-kandidaten
