@@ -330,6 +330,15 @@ body.kb #sheet .hd .t{margin-block:4px}
 .tempo{display:grid;grid-template-columns:48px minmax(0,1fr) 70px;align-items:center;min-height:56px;margin-top:12px}
 .tempo img{width:38px;height:38px;object-fit:contain}
 .tempo b{font:700 26px/1 var(--label)}
+.tempo b small{font:400 14px/1 var(--body);color:var(--muted);margin-left:10px}
+.row2 .meta.time{font-variant-numeric:tabular-nums}
+.besttxt{text-align:center}
+.speed{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.speed b{font:700 34px/1 var(--title)}
+.times{list-style:none;margin:0 0 14px;padding:0;max-height:42svh;overflow:auto}
+.times li{display:grid;grid-template-columns:28px 34px minmax(0,1fr) auto;gap:6px;align-items:center;min-height:40px;border-bottom:var(--line)}
+.times b{font:700 28px/1 var(--title)}.times small{font:400 13px/1.2 var(--body);color:var(--muted)}
+.times strong{font:700 24px/1 var(--label);font-variant-numeric:tabular-nums}
 .tempo .pts{font:700 32px/1 var(--label);text-align:right}
 .tempo+.rule,.tempo-r{margin-bottom:14px}
 .sharebox{white-space:pre-wrap;font:700 17px/1.45 var(--label);border:2px dashed var(--red);border-radius:var(--r);padding:10px 12px;margin:0 0 12px;text-align:center}
@@ -638,6 +647,7 @@ body.fit:not(.kb) #btnStop img{height:clamp(52px,9svh,96px);margin-block:-8px}
     <div class="fieldset" id="langRow"><span id="langLbl">Sprache / Language</span><div class="seg" id="langSeg" role="group" aria-labelledby="langLbl"><button data-lang="de" lang="de">Deutsch</button><button data-lang="en" lang="en">English</button></div></div>
     <div class="optrow hidden" id="remindRow"><b>Daily-Erinnerung um 18 Uhr</b><button class="btn ghost" id="btnRemind" style="width:auto;min-height:44px;padding:0 16px">Aus</button></div>
     <div class="optrow hidden" id="installRow"><b>Als App auf den Home-Bildschirm</b><button class="btn ghost" id="btnInstall" style="width:auto;min-height:44px;padding:0 16px">So geht’s</button></div>
+    <div class="optrow"><b>Bestzeiten</b><button class="btn ghost" id="btnTimes" style="width:auto;min-height:44px;padding:0 16px">Ansehen</button></div>
     <div class="optrow"><b>Spielregeln</b><button class="btn ghost" id="btnRules" style="width:auto;min-height:44px;padding:0 16px">Lesen</button></div>
   </div>
 </dialog>
@@ -819,7 +829,7 @@ function countStreak() {
 }
 
 // ---------- Game Center (nur iOS-App): Daily-Punkte und Wochensumme ----------
-const BOARD = { daily: 'nolook.daily', week: 'nolook.week' };
+const BOARD = { daily: 'nolook.daily', week: 'nolook.week', speed: 'nolook.speed' };
 let gcIn = false;
 async function gcSignIn() {
   if (!GameCenter) return false;
@@ -847,6 +857,12 @@ async function reportDaily(day, points) {
     await GameCenter.submitScore({ leaderboard: BOARD.daily, score: points });
     await GameCenter.submitScore({ leaderboard: BOARD.week, score: week });
   } catch (e) { /* offline: beim nächsten Ansehen des Ergebnisses noch einmal */ }
+}
+// Gesamttempo in Hundertstelsekunden (weniger ist besser), erst ab zehn Buchstaben vergleichbar
+async function reportSpeed(data) {
+  const { rows, overall } = timeRanking(data);
+  if (!GameCenter || !gcIn || rows.length < 10) return;
+  try { await GameCenter.submitScore({ leaderboard: BOARD.speed, score: Math.round(overall * 100) }); } catch (e) { /* Rangliste noch nicht angelegt oder offline */ }
 }
 async function showRanks() {
   if (!gcIn && !await gcSignIn()) return toast(T('Melde dich in den iOS-Einstellungen bei Game Center an.'), true);
@@ -926,7 +942,7 @@ $('#btnSolo').addEventListener('click', () => {
 $('#btnDaily').addEventListener('click', () => {
   const saved = store.get('daily-' + today, null);
   G = { mode: 'daily', day: today, secs: 120, players: [{ name: T('Du'), total: 0 }], roundNo: 0 };
-  if (saved) { G.round = saved.round; G.answers = saved.answers; G.tempo = saved.tempo; G.texts = saved.texts; G.overrule = {}; G.done = true; G.roundNo = 1; return showResults(); }
+  if (saved) { G.round = saved.round; G.answers = saved.answers; G.tempo = saved.tempo; G.used = saved.used || [0]; G.split = saved.split || [[]]; G.startAt = saved.startAt || 0; G.texts = saved.texts; G.overrule = {}; G.done = true; G.roundNo = 1; return showResults(); }
   newRound(mulberry32(hashString('slf-' + today)));
 });
 $('#btnRules').addEventListener('click', openRules);
@@ -945,6 +961,7 @@ function newRound(rng) {
   G.answers = G.players.map(() => G.round.columns.map(() => null)); // je Spieler und Spalte: Bewertung
   G.texts = G.players.map(() => G.round.columns.map(() => ''));
   G.tempo = G.players.map(() => 0);
+  G.used = G.players.map(() => 0); G.split = G.players.map(() => []);
   G.overrule = {};
   G.view = null;
   intro();
@@ -1018,7 +1035,8 @@ function startSheet() {
     const inp = $('#f' + i);
     inp.addEventListener('input', () => {
       drawProg();
-      if (G.mode === 'daily') store.set('dailyRun', { day: G.day, endAt, texts: R.columns.map((_, k) => $('#f' + k).value) });
+      G.marks[i] = inp.value.trim() ? Math.min(Date.now() - G.startAt, G.secs * 1000) : null;
+      if (G.mode === 'daily') store.set('dailyRun', { day: G.day, endAt, texts: R.columns.map((_, k) => $('#f' + k).value), marks: G.marks });
     });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const nx = $('#f' + (i + 1)); nx ? nx.focus() : inp.blur(); } });
   });
@@ -1026,11 +1044,14 @@ function startSheet() {
   buildClock();
   fitLetter();
   endAt = Date.now() + G.secs * 1000;
+  G.marks = R.columns.map(() => null);
   if (G.mode === 'daily') {
     const run = store.get('dailyRun', null);
-    if (run?.day === G.day) { endAt = run.endAt; run.texts.forEach((t, i) => { const f = $('#f' + i); if (f) f.value = t; }); drawProg(); }
+    if (run?.day === G.day) { endAt = run.endAt; G.marks = R.columns.map((_, i) => run.marks?.[i] ?? null); run.texts.forEach((t, i) => { const f = $('#f' + i); if (f) f.value = t; }); drawProg(); }
     else store.set('dailyRun', { day: G.day, endAt, texts: [] });
   }
+  // Eigener Startpunkt: online kann ein fremder Abpfiff endAt verkürzen
+  G.startAt = endAt - G.secs * 1000;
   stopClock(); clock = setInterval(tick, 250); tick();
   $('#sheet').style.setProperty('--stick', ($('#sTop').offsetHeight + 8) + 'px');
   setTimeout(() => { if (!document.activeElement?.closest('#sForm')) $('#f0')?.focus({ preventScroll: true }); }, 50);
@@ -1100,6 +1121,8 @@ function finishSheet(leftMs) {
   });
   const filled = G.answers[i].every(a => a.status !== 'empty');
   G.tempo[i] = filled ? Math.floor(leftMs / 10000) : 0; // 1 Punkt je 10 Sekunden Restzeit, nur wenn alles ausgefüllt
+  G.used[i] = Math.min(Date.now() - G.startAt, G.secs * 1000);
+  G.split[i] = fieldTimes(G.marks);
   $('#sForm').innerHTML = ''; // alte Antworten verschwinden vor der Übergabe
   if (G.mode === 'online') return onlineSubmit();
   if (G.cur < G.players.length - 1) { G.cur++; handover(); } else { buzz('success'); showResults(); }
@@ -1194,15 +1217,17 @@ function showResults() {
     if (multi && a.status === 'overruled') acts.push(`<button class="mini undo" data-ovr="${v}:${k}" aria-label="${esc(T('{t} doch gelten lassen', { t: txt }))}"><svg class="ico"><use href="#i-undo"/></svg></button>`);
     const stamp = a.status === 'var' ? '<span class="vstamp ok">VAR ✓</span>' : a.status === 'varNo' ? '<span class="vstamp">VAR ✗</span>' : '';
     const val = good ? x.base + x.bonus : 0;
+    const took = G.split[v]?.[k];
     return `<div class="row2${multi || acts.length ? '' : ' solo-row'}">${icon(c)}<span class="lbl">${esc(LABEL[c])}</span>
-      <span class="ans"><span class="txt ${a.status === 'empty' ? 'none' : good ? '' : 'bad'}">${esc(txt || '–')}</span>${notes.length ? `<span class="meta ${good ? '' : 'bad'}">${esc(notes.join(' · '))}</span>` : ''}${stamp}</span>
+      <span class="ans"><span class="txt ${a.status === 'empty' ? 'none' : good ? '' : 'bad'}">${esc(txt || '–')}</span>${notes.length ? `<span class="meta ${good ? '' : 'bad'}">${esc(notes.join(' · '))}</span>` : ''}${took != null && a.status !== 'empty' ? `<span class="meta time">${secsText(took)}</span>` : ''}${stamp}</span>
       ${multi || acts.length ? `<span class="act">${acts.join('')}</span>` : ''}
       <span class="pts ${val ? '' : 'zero'}">${val ? '+' + val : '0'}${good && x.bonus ? `<small>${x.base}&nbsp;+&nbsp;${x.bonus} ${T('selten')}</small>` : ''}</span></div>`;
   }).join('');
   $$('#rList .txt').forEach(fitWords);
   // Nachmessen, falls die Handschrift erst jetzt geladen wird
   document.fonts?.ready.then(() => $$('#rList .txt').forEach(fitWords));
-  $('#rTempo').innerHTML = `<div class="rule"></div><div class="tempo"><img src="${ART}i-tempo.webp" alt=""><b>${T('Tempo')}</b><span class="pts">${G.tempo[v] ? '+' + G.tempo[v] : '0'}</span></div><div class="rule tempo-r"></div>`;
+  $('#rTempo').innerHTML = `<div class="rule"></div><div class="tempo"><img src="${ART}i-tempo.webp" alt=""><b>${T('Tempo')}${G.used[v] ? `<small>${T('Zeit {t}', { t: secsText(G.used[v]) })}</small>` : ''}</b><span class="pts">${G.tempo[v] ? '+' + G.tempo[v] : '0'}</span></div><div class="rule tempo-r"></div>${bestLine(v)}`;
+  $('#rBest')?.addEventListener('click', openTimes);
   $$('#rList [data-var]').forEach(b => b.addEventListener('click', () => runVar(...b.dataset.var.split(':').map(Number))));
   $$('#rList [data-ovr]').forEach(b => b.addEventListener('click', () => {
     const key = b.dataset.ovr; G.overrule[key] = !G.overrule[key];
@@ -1234,11 +1259,40 @@ function showResults() {
   if (daily) drawLeagueTeaser();
   if (daily) {
     if (G.day === today) { countStreak(); reportDaily(G.day, S[0].total); reportLeague(G.day, S[0].total); }
-    store.set('daily-' + G.day, { round: G.round, answers: G.answers, tempo: G.tempo, texts: G.texts });
+    store.set('daily-' + G.day, { round: G.round, answers: G.answers, tempo: G.tempo, texts: G.texts, used: G.used, split: G.split, startAt: G.startAt });
     $('#rShare').innerHTML = `<div class="sharebox" aria-label="${T('Vorschau des geteilten Ergebnisses')}">${esc(shareText(S))}</div>`;
   } else $('#rShare').innerHTML = '';
   if (wasShown) scrollTo(0, y);
 }
+// ---------- Bestzeiten je Buchstabe (nur eigene Runden: solo, Daily, online) ----------
+const secsText = ms => (ms / 1000).toLocaleString(LOC, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' s';
+const meIndex = () => G.mode === 'online' ? G.cur : G.players.length === 1 ? 0 : null;
+// Trägt die eigene Runde ein (oder wieder aus, etwa nach roter Karte) und beschreibt das Ergebnis
+function bestLine(v) {
+  const me = meIndex();
+  if (me === null || !G.used[me] || !G.startAt) return '';
+  const L = G.round.letter, value = timeValue(G.used[me], G.round.columns.map((_, k) => effective(me, k)));
+  const data = putTime(store.get('times', {}), L, G.startAt, value);
+  store.set('times', data);
+  reportSpeed(data);
+  const top = data[L]?.[0];
+  let text = T('Bestzeiten zählen ohne leere Felder und ab {n} Treffern.', { n: TIME_MIN_HITS });
+  if (value && top?.id === G.startAt) text = T('Neue Bestzeit für {l}: {t} je Treffer', { l: L, t: secsText(value.v * 1000) });
+  else if (value) text = T('{t} je Treffer. Bestzeit für {l}: {b}', { t: secsText(value.v * 1000), l: L, b: secsText(top.v * 1000) });
+  return v === me ? `<p class="hint besttxt">${esc(text)}</p><button class="catbtn" id="rBest">${T('Bestzeiten ansehen')}</button>` : '';
+}
+function openTimes() {
+  const { rows, overall } = timeRanking(store.get('times', {}));
+  layer(`<h3>${T('Bestzeiten')}</h3>
+    <p>${T('Zeit je richtiger Antwort, pro Buchstabe deine schnellste Runde.')}</p>
+    ${rows.length ? `<p class="speed"><span>${T('Gesamttempo (Buchstaben: {n})', { n: rows.length })}</span><b>${secsText(overall * 1000)}</b></p>
+    <ol class="times">${rows.map((r, i) => `<li><span>${i + 1}.</span><b>${esc(r.letter)}</b><small>${T('{h} Treffer in {t}', { h: r.hits, t: secsText(r.used) })}</small><strong>${secsText(r.v * 1000)}</strong></li>`).join('')}</ol>`
+    : `<p><b>${T('Noch keine Bestzeit. Spiel eine Runde.')}</b></p>`}
+    <button class="btn" id="tOk">${T('Fertig')}</button>`);
+  $('#tOk').addEventListener('click', closeLayer);
+}
+$('#btnTimes').addEventListener('click', openTimes);
+
 // Teilen-Text aus der echten Auswertung. Beim Daily ohne Antworten.
 function shareText(S) {
   const R = G.round;
@@ -1597,6 +1651,7 @@ function onlineRound(p) {
   G.answers = G.players.map(() => G.round.columns.map(() => ({ status: 'empty' })));
   G.texts = G.players.map(() => G.round.columns.map(() => ''));
   G.tempo = G.players.map(() => 0);
+  G.used = G.players.map(() => 0); G.split = G.players.map(() => []);
   if (ON.pending) { const pend = ON.pending.filter(a => a.roundNo === G.roundNo); ON.pending = []; pend.forEach(onAnswers); }
   intro();
 }
@@ -1612,7 +1667,7 @@ function onlineSubmit() {
   if (G.submitted) return; // keine doppelte Abgabe
   G.submitted = true;
   G.got.add(G.cur);
-  ON.t.send('answers', { roundNo: G.roundNo, id: ME.id, texts: G.texts[G.cur], answers: G.answers[G.cur], tempo: G.tempo[G.cur] });
+  ON.t.send('answers', { roundNo: G.roundNo, id: ME.id, texts: G.texts[G.cur], answers: G.answers[G.cur], tempo: G.tempo[G.cur], used: G.used[G.cur], split: G.split[G.cur] });
   // Wer nicht abgibt (Verbindung weg), zählt nach Ablauf der Zeit plus Puffer als leer
   clearTimeout(G.waitTimer);
   G.waitTimer = setTimeout(() => { if (G?.mode === 'online' && $('#results').classList.contains('hidden')) { buzz('success'); showResults(); } }, Math.max(0, endAt - Date.now()) + 15000);
@@ -1626,7 +1681,7 @@ function onAnswers(p) {
   // Fremde Bewertungen übernehmen (jedes Gerät prüft seine eigenen Antworten)
   G.texts[i] = p.texts; // schon geprüft in cleanEvent
   G.answers[i] = p.answers;
-  G.tempo[i] = p.tempo;
+  G.tempo[i] = p.tempo; G.used[i] = p.used; G.split[i] = p.split;
   G.got.add(i);
   if (G.submitted) renderWait();
 }

@@ -197,6 +197,19 @@ export const EN = {
   'Steht eine Antwort nicht in der Datenbank, prüft der VAR sie auf Wunsch mit Websuche. Ist er nicht erreichbar, entscheidet ihr selbst. VAR-Antworten bekommen keinen Seltenheitsbonus. Zu mehreren kann die Runde jede Antwort mit der roten Karte streichen und das wieder zurücknehmen.': 'If an answer isn’t in the database, VAR can check it with a web search. If it’s unavailable, you decide. VAR answers get no rarity bonus. With several players, the group can strike any answer with the red card and undo it.',
   'Verstanden': 'Got it',
 
+  // Zeiten
+  'Zeit {t}': 'Time {t}',
+  'Bestzeiten': 'Best times',
+  'Ansehen': 'View',
+  'Bestzeiten ansehen': 'See best times',
+  'Bestzeiten zählen ohne leere Felder und ab {n} Treffern.': 'Best times count with no empty fields and at least {n} correct.',
+  'Neue Bestzeit für {l}: {t} je Treffer': 'New best for {l}: {t} per correct answer',
+  '{t} je Treffer. Bestzeit für {l}: {b}': '{t} per correct answer. Best for {l}: {b}',
+  'Zeit je richtiger Antwort, pro Buchstabe deine schnellste Runde.': 'Time per correct answer, your fastest round for each letter.',
+  'Gesamttempo (Buchstaben: {n})': 'Overall speed (letters: {n})',
+  '{h} Treffer in {t}': '{h} correct in {t}',
+  'Noch keine Bestzeit. Spiel eine Runde.': 'No best time yet. Play a round.',
+
   // Freunde, Online
   'Schließen': 'Close',
   'Spielart': 'Game mode',
