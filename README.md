@@ -27,7 +27,7 @@ Spieler raten, als Tagesrätsel plus Training: **Altes Foto** (Hinweise: Verein,
 ```bash
 node pipeline/build-data.mjs && node pipeline/build-web.mjs
 python3 -m http.server 8765 --directory dist   # dann http://localhost:8765
-node --test test/core.test.mjs
+node --test test/core.test.mjs test/stats.test.mjs
 ```
 
 ## Regeln für den Buchstaben

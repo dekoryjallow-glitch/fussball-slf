@@ -2,7 +2,7 @@ name: iOS-Build
 # Prüft ohne Signatur, dass die App samt Game-Center-Plugin kompiliert.
 on:
   pull_request:
-    paths: ['app/**', 'web/**', 'src/**', 'pipeline/**', '.github/workflows/ios.yml']
+    paths: ['app/**', 'web/**', 'src/**', 'pipeline/**', 'stats.config.json', '.github/workflows/ios.yml']
   workflow_dispatch:
 permissions:
   contents: read
