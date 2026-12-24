@@ -14,7 +14,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.includes('/api/')) return; // Räume und VAR nie aus dem Cache
-  if (/\/(impressum|datenschutz)(\.html)?$/.test(url.pathname)) return; // Rechtstexte immer frisch, nie durch die Spielseite ersetzen
+  if (/\/(impressum|datenschutz|warteliste)(\.html)?$/.test(url.pathname)) return; // Rechtstexte und Warteliste immer frisch, nie durch die Spielseite ersetzen
   const path = url.pathname.replace(/^.*\//, '') || 'index.html';
   const isPage = e.request.mode === 'navigate';
   e.respondWith((async () => {

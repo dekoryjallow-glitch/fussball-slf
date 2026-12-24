@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f8ecd0">
+<title>NO LOOK | Warteliste</title>
+<meta name="description" content="Stadt-Land-Fluss mit Fußball. Trag dich ein und erfahr als Erstes, wenn NO LOOK startet.">
+<meta property="og:title" content="NO LOOK: Stadt-Land-Fluss mit Fußball">
+<meta property="og:description" content="Trag dich ein und erfahr als Erstes, wenn es losgeht.">
+<meta property="og:image" content="https://stadt-land-fussball.vercel.app/pwa/icon-512.png">
+<link rel="icon" type="image/png" sizes="192x192" href="pwa/icon-192.png">
+<style>
+@font-face{font-family:NLTitle;src:url("kurvenheft/fonts/Oswald_700Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:NLLabel;src:url("kurvenheft/fonts/BarlowCondensed_700Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:NLBody;src:url("kurvenheft/fonts/Inter_400Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:NLHand;src:url("kurvenheft/fonts/Caveat_400Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+*{box-sizing:border-box;min-width:0}
+html{background:#e6d9b8;-webkit-text-size-adjust:100%}
+body{margin:0;color:#063820;font:400 16px/1.45 NLBody,system-ui,sans-serif;overflow-wrap:break-word}
+main{max-width:500px;min-height:calc(100svh - 12px);margin:6px auto;padding:14px 18px calc(18px + env(safe-area-inset-bottom));background:#f8ecd0;border:1.5px solid #063820;border-radius:22px;display:flex;flex-direction:column;gap:14px}
+.cover{width:min(52%,210px);height:auto;aspect-ratio:590/688;justify-self:center}
+h1{margin:0;text-align:center;font:700 clamp(32px,10.5vw,46px)/1.05 NLTitle,Impact,sans-serif;text-transform:uppercase}
+p{margin:0}
+.lead{text-align:center}
+.rule{border:0;height:9px;margin:0;background:linear-gradient(#be2918,#be2918) 0 0/100% 2px no-repeat,linear-gradient(#be2918,#be2918) 0 100%/100% 2px no-repeat}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid #d6c8a9;font:700 18px/1.9 NLLabel,"Arial Narrow",sans-serif}
+li b{font:400 26px/1.1 NLHand,cursive;color:#152d79}
+form,.box{display:grid;gap:10px}
+label,legend{font:700 19px/1.1 NLLabel,"Arial Narrow",sans-serif;padding:0}
+input[type=email],input[type=password]{width:100%;min-height:54px;padding:6px 12px;font:400 18px NLBody,system-ui,sans-serif;color:#152d79;background:#fffaf0;border:2px solid #063820;border-radius:9px}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+legend{margin-bottom:6px}
+fieldset label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:2px solid #be2918;border-radius:9px;cursor:pointer}
+fieldset label:has(:checked){background:#063820;border-color:#063820;color:#f8ecd0}
+fieldset input{position:absolute;opacity:0}
+fieldset label:has(:focus-visible){outline:3px solid #be2918;outline-offset:2px}
+button{width:100%;min-height:62px;font:700 28px/1 NLLabel,"Arial Narrow",sans-serif;color:#f8ecd0;background:#063820;border:2px solid #063820;border-radius:9px;cursor:pointer}
+button.ghost{background:transparent;color:#063820}
+button:disabled{opacity:.6}
+.hp{position:absolute;left:-9999px}
+.small{font-size:13px;color:#465841}
+.msg{font:700 17px/1.35 NLBody,system-ui,sans-serif;text-align:center}
+.msg.err{color:#be2918}
+.msg:empty{display:none}
+footer{margin-top:auto;display:flex;justify-content:center;gap:18px;font-size:14px}
+a{color:inherit;text-underline-offset:3px}
+footer a{display:inline-block;padding:8px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div id="join" class="box">
+  <img class="cover" src="kurvenheft/art/cover.webp" alt="NO LOOK">
+  <h1 data-t="title">Stadt-Land-Fluss. Nur Fußball.</h1>
+  <p class="lead" data-t="lead">Ein Buchstabe, die Zeit läuft. Wer kennt die Spieler, die alle anderen vergessen haben?</p>
+  <hr class="rule">
+  <ul aria-hidden="true">
+    <li><span data-t="player">Spieler mit K</span><b>Kuranyi</b></li>
+    <li><span data-t="club">Verein mit K</span><b>Kaiserslautern</b></li>
+    <li><span data-t="coach">Trainer mit K</span><b>Klopp</b></li>
+  </ul>
+  <form id="form">
+    <label for="email" data-t="email">Deine E-Mail-Adresse</label>
+    <input id="email" name="email" type="email" autocomplete="email" autocapitalize="off" required maxlength="120">
+    <fieldset>
+      <legend data-t="phone">Dein Handy (freiwillig)</legend>
+      <label><input type="radio" name="phone" value="ios">iPhone</label>
+      <label><input type="radio" name="phone" value="android">Android</label>
+    </fieldset>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button data-t="cta">Ich will mitspielen</button>
+    <p class="small"><span data-t="consent">Mit dem Eintragen willigst du ein, dass wir dir E-Mails zum Start und zu Neuigkeiten von NO LOOK schicken. Abmelden kannst du dich jederzeit.</span> <a href="datenschutz.html" data-t="privacy">Datenschutz</a></p>
+  </form>
+</div>
+
+<div id="act" class="box" hidden>
+  <h1 id="actTitle"></h1>
+  <button id="actBtn"></button>
+</div>
+
+<div id="admin" class="box" hidden>
+  <h1>Warteliste</h1>
+  <form id="adminForm">
+    <label for="key">Passwort</label>
+    <input id="key" type="password" autocomplete="current-password" required>
+    <button>Liste herunterladen</button>
+    <button type="button" class="ghost" id="remind">Bestätigungsmails nachschicken</button>
+  </form>
+</div>
+
+<p class="msg" id="msg" role="status"></p>
+<footer><a href="impressum.html" data-t="imprint">Impressum</a><a href="datenschutz.html" data-t="privacy">Datenschutz</a></footer>
+</main>
+<script>
+const params = new URLSearchParams(location.search);
+const lang = (params.get('lang') || navigator.language || 'de').startsWith('de') ? 'de' : 'en';
+const T = {
+  de: { done: 'Du stehst auf der Liste. Wir melden uns, sobald es losgeht.', check: 'Fast geschafft: Schau in dein Postfach (auch im Spam) und bestätige deinen Platz.',
+    email: 'Bitte prüfe deine E-Mail-Adresse.', busy: 'Zu viele Versuche. Probier es später noch einmal.', fail: 'Das hat nicht geklappt. Probier es gleich noch einmal.',
+    bad: 'Dieser Link ist ungültig oder schon gelöscht.', jaTitle: 'Fast drin', jaBtn: 'Platz bestätigen', jaDone: 'Bestätigt. Du bist dabei.',
+    wegTitle: 'Von der Liste', wegBtn: 'Meine Adresse löschen', wegDone: 'Deine Adresse ist gelöscht.' },
+  en: { done: 'You are on the list. We will write as soon as it goes live.', check: 'Almost there: check your inbox (and spam) and confirm your spot.',
+    email: 'Please check your email address.', busy: 'Too many attempts. Try again later.', fail: 'That did not work. Please try again.',
+    bad: 'This link is invalid or already deleted.', jaTitle: 'Almost in', jaBtn: 'Confirm my spot', jaDone: 'Confirmed. You are in.',
+    wegTitle: 'Leave the list', wegBtn: 'Delete my address', wegDone: 'Your address has been deleted.',
+    title: 'The football letter game.', lead: 'One letter, the clock is running. Who knows the players everyone else forgot?', player: 'Player with K', club: 'Club with K', coach: 'Coach with K',
+    phone: 'Your phone (optional)', cta: 'I want to play', consent: 'By signing up you agree that we email you about the launch and news of NO LOOK. You can unsubscribe at any time.', privacy: 'Privacy', imprint: 'Legal notice' }
+}[lang];
+if (lang === 'en') {
+  document.documentElement.lang = 'en';
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = el.dataset.t === 'email' ? 'Your email address' : T[el.dataset.t];
+  for (const a of document.querySelectorAll('a[href$=".html"]')) a.href += '#en';
+}
+const $ = id => document.getElementById(id);
+const say = (text, err) => { $('msg').textContent = text; $('msg').className = 'msg' + (err ? ' err' : ''); };
+async function api(body) {
+  const res = await fetch('/api/warteliste', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(data.error), { status: res.status });
+  return data;
+}
+const fail = e => say(e.message === 'email' ? T.email : e.status === 429 ? T.busy : e.status === 404 ? T.bad : T.fail, true);
+async function busy(button, task) { button.disabled = true; say(''); try { await task(); } catch (e) { fail(e); } button.disabled = false; }
+
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData($('form'));
+  busy($('form').querySelector('button'), async () => {
+    // ?von=tiktok im Link zeigt später, woher die Anmeldung kam
+    const r = await api({ action: 'join', email: f.get('email'), phone: f.get('phone'), website: f.get('website'), source: (params.get('von') || '').toLowerCase(), lang });
+    $('form').hidden = true;
+    say(r.confirm ? T.check : T.done);
+  });
+});
+
+// Links aus der Mail ändern erst nach einem Tipp etwas (Mail-Scanner öffnen Links von allein)
+const what = params.has('ja') ? 'ja' : params.has('weg') ? 'weg' : '';
+if (what) {
+  $('join').hidden = true; $('act').hidden = false;
+  $('actTitle').textContent = T[what + 'Title']; $('actBtn').textContent = T[what + 'Btn'];
+  $('actBtn').addEventListener('click', () => busy($('actBtn'), async () => {
+    await api({ action: what === 'ja' ? 'confirm' : 'remove', token: params.get(what) });
+    $('actBtn').hidden = true; say(T[what + 'Done']);
+  }));
+}
+
+if (params.has('export')) {
+  $('join').hidden = true; $('admin').hidden = false;
+  const denied = e => e.status === 403 ? say('Falsches Passwort, oder WARTELISTE_KEY ist in Vercel nicht gesetzt.', true) : fail(e);
+  $('adminForm').addEventListener('submit', async e => {
+    e.preventDefault(); say('');
+    try {
+      const r = await api({ action: 'export', key: $('key').value });
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob(['﻿' + r.csv], { type: 'text/csv' })), download: 'warteliste.csv' });
+      a.click(); URL.revokeObjectURL(a.href);
+      say(`${r.total} Anmeldungen, davon ${r.confirmed} bestätigt.`);
+    } catch (err) { denied(err); }
+  });
+  $('remind').addEventListener('click', async () => {
+    say('');
+    try { say(`${(await api({ action: 'remind', key: $('key').value })).sent} Mails verschickt.`); } catch (err) { denied(err); }
+  });
+}
+</script>
+</body>
+</html>
