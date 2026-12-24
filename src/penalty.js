@@ -114,7 +114,7 @@ export function startPenalty(canvas, { ball, onShot, onNext, onState, reduced = 
   function setRole(next) {
     role = next; shot = null; down = null;
     kickAt = next === 'keep' ? performance.now() + 1300 + rng() * 900 : 0;
-    onState(next === 'shoot' ? 'Tipp ins Tor oder wisch den Ball' : next === 'keep' ? 'Er läuft an … tipp dahin, wo du hinspringen willst' : '');
+    onState(next === 'shoot' ? T('Tipp ins Tor oder wisch den Ball') : next === 'keep' ? T('Er läuft an … tipp dahin, wo du hinspringen willst') : '');
   }
 
   function drawGoal(bulge) {
@@ -204,7 +204,7 @@ export function startPenalty(canvas, { ball, onShot, onNext, onState, reduced = 
     if (keeping && shot?.jump && !done) { const m = px(shot.jump); ctx.strokeStyle = RED; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(m.x, m.y, 12, 0, Math.PI * 2); ctx.stroke(); }
     if (done) {
       const mine = keeping ? shot.result !== 'goal' : shot.result === 'goal';
-      word({ goal: 'TOR!', save: 'GEHALTEN!', post: 'ALUMINIUM!', wide: 'DANEBEN!' }[shot.result], mine ? GREEN : RED);
+      word(T({ goal: 'TOR!', save: 'GEHALTEN!', post: 'ALUMINIUM!', wide: 'DANEBEN!' }[shot.result]), mine ? GREEN : RED);
       if (after > 1100) setRole(onNext());
     }
     frame = requestAnimationFrame(draw);

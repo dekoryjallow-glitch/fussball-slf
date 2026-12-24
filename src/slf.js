@@ -239,7 +239,7 @@ function judgeIn(I, D, round, col, text) {
   const k = best[0];
   const e = T.ents[k];
   // uid: dieselbe Person (Spieler, Trainer, Joker) oder derselbe Verein darf pro Runde nur einmal punkten
-  const uid = (type === 'player' || type === 'coach' || type === 'joker' ? 'p:' : type + ':') + e.name + '|' + (e.born || e.id || '');
+  const uid = (type === 'player' || type === 'coach' || type === 'joker' ? 'p:' : type + ':') + (e.de || e.name) + '|' + (e.born || e.id || '');
   const res = { k, uid, name: e.name, typed: T.orig[k][best[2]], fame: T.famePct[k], alternatives: cands.slice(0, 4).map(([x]) => T.ents[x].name) };
   if (top < 55) return { ...res, status: 'unknown', text };
   // Kurze Eingaben dürfen nicht zufällig einen unbekannten Eintrag treffen ("Mü" ist nicht Mū Kanazaki)
@@ -276,8 +276,8 @@ export function jokerOptions(I, D) {
   const lands = top(count(p => [...new Set(p.clubs.map(c => D.clubs[c] && !D.clubs[c].national ? D.clubs[c].country : 0).filter(Boolean))]), 12);
   const opts = [];
   clubs.forEach(id => opts.push({ kind: 'club', id, label: `spielte für ${D.clubs[id].name}` }));
-  nations.forEach(id => D.countries[id] && opts.push({ kind: 'nation', id, label: `aus ${D.countries[id].name}` }));
-  lands.forEach(id => D.countries[id] && opts.push({ kind: 'playedIn', id, label: `spielte in ${D.countries[id].name}` }));
+  nations.forEach(id => D.countries[id] && opts.push({ kind: 'nation', id, label: `aus ${D.countries[id].de || D.countries[id].name}` }));
+  lands.forEach(id => D.countries[id] && opts.push({ kind: 'playedIn', id, label: `spielte in ${D.countries[id].de || D.countries[id].name}` }));
   [['GK', 'Torwart'], ['DF', 'Verteidiger'], ['MF', 'Mittelfeldspieler'], ['FW', 'Stürmer']].forEach(([id, l]) => opts.push({ kind: 'pos', id, label: l }));
   [1950, 1960, 1970, 1980, 1990, 2000].forEach(d => opts.push({ kind: 'decade', id: d, label: `Jahrgang ${String(d).slice(2)}er` }));
   return opts;

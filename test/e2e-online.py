@@ -9,8 +9,8 @@ URL = 'http://localhost:8790/index.html'
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        ctxA = await b.new_context(viewport={'width': 390, 'height': 844})
-        ctxB = await b.new_context(viewport={'width': 390, 'height': 844})
+        ctxA = await b.new_context(viewport={'width': 390, 'height': 844}, locale='de-DE')
+        ctxB = await b.new_context(viewport={'width': 390, 'height': 844}, locale='de-DE')
         A = await ctxA.new_page(); B = await ctxB.new_page()
         errs = []
         for pg, n in ((A, 'A'), (B, 'B')):
