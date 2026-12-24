@@ -12,8 +12,9 @@ let html = tpl.replace('/*__CORE__*/', () => core).replace('<!--__STARTUP__-->',
 if (process.env.VERCEL || process.env.SLF_WEB) {
   const prod = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   const cfg = { roomUrl: '/api/room', varUrl: '/api/var', webUrl: process.env.SLF_WEB_URL || (prod ? 'https://' + prod : '') };
-  // Statistik nur auf der echten Seite, Vorschau-Deployments würden die Zahlen verfälschen
-  const stats = process.env.VERCEL_ENV === 'preview' ? null : statsConfig();
+  // Statistik nur auf der echten Seite: Vorschau-Deployments und lokale Tests würden die Zahlen verfälschen
+  const countHere = process.env.VERCEL_ENV === 'production' || Boolean(process.env.POSTHOG_KEY);
+  const stats = countHere ? statsConfig() : null;
   if (stats) cfg.stats = stats;
   html = html.replace('<script>', `<script>window.SLF_CONFIG=${JSON.stringify(cfg)};</script>\n<script>`);
   // Die Konfiguration muss vor dem Spielcode stehen
@@ -29,7 +30,7 @@ cpSync('web/kurvenheft', 'dist/kurvenheft', { recursive: true, filter: s => !s.e
 // Impressum und Datenschutz: eigene Seiten neben der Spielseite (auch die Datenschutz-URL für App Store Connect)
 cpSync('web/legal', 'dist', { recursive: true });
 // Landingpage mit Warteliste (/warteliste)
-const waitStats = process.env.VERCEL_ENV === 'preview' || !(process.env.VERCEL || process.env.SLF_WEB) ? null : statsConfig();
+const waitStats = process.env.VERCEL_ENV === 'production' || process.env.POSTHOG_KEY ? statsConfig() : null;
 writeFileSync('dist/warteliste.html', read('web/warteliste.html')
   .replace('<!--__STATS__-->', () => `<script>${read('src/stats.js').replace(/^export /gm, '')}
 initStats(${JSON.stringify(waitStats)}, { search: location.search, referrer: document.referrer, lang: (navigator.language || 'de').startsWith('de') ? 'de' : 'en' });</script>`)
