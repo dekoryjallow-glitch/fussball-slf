@@ -27,7 +27,8 @@ export async function GET(request) {
     // Das laufende Abholen zählt nur im Speicher der Instanz, um Redis-Befehle zu sparen.
     const ok = after < 0 ? await allow(`join:${ip}`, 30, 60) : await allow(`poll:${ip}`, 1200, 60, false);
     if (!ok) return json(request, { error: 'too many requests' }, 429);
-    return json(request, await store.since(code, after));
+    // now: Serverzeit, damit alle Geräte das Alter eines Ereignisses gleich messen (Abpfiff-Countdown)
+    return json(request, { ...await store.since(code, after), now: Date.now() });
   } catch (e) { console.error('store', e?.message); return json(request, { error: 'store' }, 502); }
 }
 

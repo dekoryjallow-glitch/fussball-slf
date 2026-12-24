@@ -221,7 +221,7 @@ export const EN = {
   'Spieler {n}': 'Player {n}',
   'Name {n}': 'Name {n}',
   'Zeit pro Person': 'Time per person',
-  'Jeder auf seinem eigenen Handy, gleichzeitig. Wer zuerst „Abpfiff!“ ruft, gibt den anderen noch 10 Sekunden. Mitspieler brauchen keine App, ein Browser reicht.': 'Everyone on their own phone at the same time. The first to call “Full time!” gives the others 10 more seconds. No app needed, a browser is enough.',
+  'Jeder auf seinem eigenen Handy, gleichzeitig. Wer zuerst „Abpfiff!“ ruft, lässt allen noch 10 Sekunden. Mitspieler brauchen keine App, ein Browser reicht.': 'Everyone on their own phone at the same time. The first to call “Full time!” leaves 10 seconds for everyone. No app needed, a browser is enough.',
   'Dein Name': 'Your name',
   'Raum erstellen': 'Create room',
   'Ich habe einen Code': 'I have a code',
@@ -244,7 +244,9 @@ export const EN = {
   'Code kopiert': 'Code copied',
   'Es fehlt noch jemand.': 'Someone is still missing.',
   'Runde läuft schon. Du bist ab der nächsten dabei.': 'Round already running. You’re in from the next one.',
-  '{name} hat abgepfiffen! Noch {s} Sekunden.': '{name} blew the whistle! {s} seconds left.',
+  '{name} hat abgepfiffen': '{name} blew the whistle',
+  'Abpfiff! Nur noch 1 Sekunde für alle': 'Full time! Only 1 second left for everyone',
+  'Abpfiff! Nur noch {s} Sekunden für alle': 'Full time! Only {s} seconds left for everyone',
   'Online gegen Freunde geht in der Web-Version oder in der App mit Internet. Lokal kannst du trotzdem spielen.': 'Online play against friends works in the web version or the app with internet. You can still play locally.',
 
   // Liga
