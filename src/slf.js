@@ -216,7 +216,9 @@ export function judge(I, D, round, col, text, Iext) {
   if (Iext && (type === 'player' || type === 'coach' || type === 'joker') && (r.status === 'unknown' || r.status === 'wrongLetter' || r.status === 'wrongCriterion')) {
     const r2 = judgeIn(Iext, D, round, col, text);
     // Unbekannte Person zählt als maximal selten
-    if (r2.status === 'ok' && (r.status === 'unknown' || (r2.typed && looseName(r2.typed) === looseName(text)))) return { ...r2, fame: 0 };
+    // Beim Joker zählt auch ein unbekannter Namensvetter, auf den das Kriterium passt (Nachname genügt)
+    const named = () => looseName(text).split(' ').every(t => looseName(r2.typed).split(' ').includes(t));
+    if (r2.status === 'ok' && (r.status === 'unknown' || (r2.typed && looseName(r2.typed) === looseName(text)) || (r.status === 'wrongCriterion' && named()))) return { ...r2, fame: 0 };
   }
   return r;
 }
@@ -224,7 +226,7 @@ export function judge(I, D, round, col, text, Iext) {
 function judgeIn(I, D, round, col, text) {
   const type = round.columns[col];
   const T = I[type === 'joker' ? 'player' : type];
-  const cands = findCandidates(I, type, text, 8);
+  const cands = findCandidates(I, type, text, type === 'joker' ? Infinity : 8);
   if (!cands.length) return { status: 'unknown', text };
   const top = cands[0][1];
   // Nah beieinander liegende Treffer: der bekannteste gültige gewinnt (Wembley -> Wembley-Stadion, nicht Wembley Park)
@@ -279,7 +281,7 @@ export function jokerOptions(I, D) {
   nations.forEach(id => D.countries[id] && opts.push({ kind: 'nation', id, label: `aus ${D.countries[id].name}` }));
   lands.forEach(id => D.countries[id] && opts.push({ kind: 'playedIn', id, label: `spielte in ${D.countries[id].name}` }));
   [['GK', 'Torwart'], ['DF', 'Verteidiger'], ['MF', 'Mittelfeldspieler'], ['FW', 'Stürmer']].forEach(([id, l]) => opts.push({ kind: 'pos', id, label: l }));
-  [1950, 1960, 1970, 1980, 1990, 2000].forEach(d => opts.push({ kind: 'decade', id: d, label: `Jahrgang ${String(d).slice(2)}er` }));
+  [1970, 1980, 1990, 2000].forEach(d => opts.push({ kind: 'decade', id: d, label: `Jahrgang ${String(d).slice(2)}er` }));
   return opts;
 }
 
