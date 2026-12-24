@@ -51,8 +51,13 @@ async def main():
         if sols[0]: await B.fill('#f0', sols[0][0])           # gleiche Antwort -> je 5
         if len(sols[1]) > 1: await B.fill('#f1', sols[1][1])  # andere Antwort -> je 10
         await A.click('#btnStop')                               # Abpfiff -> B hat noch 10 s
-        await B.wait_for_selector('.toast', timeout=8000)
-        out['toastB'] = await B.inner_text('.toast')
+        await B.wait_for_selector('#stopBar.on', timeout=8000)
+        out['barB'] = await B.inner_text('#stopBar')
+        check('Sekunden für alle' in out['barB'] and await A.is_visible('#stopBar'), 'Abpfiff-Countdown fehlt bei einem Gerät')
+        await asyncio.sleep(0.8); await B.screenshot(path='/tmp/on_stop.png')
+        secs = [await pg.inner_text('#stopText') for pg in (A, B)]
+        n = [int(''.join(c for c in x if c.isdigit())) for x in secs]
+        check(abs(n[0] - n[1]) <= 1, 'Countdowns laufen auseinander: ' + str(n))
         await asyncio.sleep(0.6)
         out['clockB'] = int(await B.get_attribute('#sClock', 'data-seconds'))
         check(out['clockB'] <= 10, 'Abpfiff begrenzt die Restzeit nicht auf 10 s')
@@ -60,9 +65,11 @@ async def main():
         out['waitA'] = await A.inner_text('#wPlayers')
         # Keine fremden Antworten vor der Auswertung
         check(await A.evaluate('() => __slf.G.texts[1].every(t => !t)'), 'fremde Antworten vor der Auswertung sichtbar')
-        await B.click('#btnStop')
+        # B drückt nichts: nach Ablauf gehen beide von selbst in die Ergebnisse
         await A.wait_for_selector('#results:not(.hidden)', timeout=15000)
         await B.wait_for_selector('#results:not(.hidden)', timeout=15000)
+        await asyncio.sleep(1)
+        check(await A.is_hidden('#stopBar') and await B.is_hidden('#stopBar') and await A.is_visible('#results'), 'Countdown bleibt stehen oder Ergebnis verschwindet')
         out['boardA'] = await A.inner_text('#rBoard'); out['boardB'] = await B.inner_text('#rBoard')
         out['nextB'] = [await B.inner_text('#btnNext'), await B.is_disabled('#btnNext')]
         check(out['nextB'] == ['Warte auf Host…', True], 'Gast kann die nächste Runde starten')

@@ -379,6 +379,16 @@ dialog::backdrop{background:rgb(20 30 18 / .45)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;width:calc(100% - 32px);max-width:460px;
   background:var(--press);color:var(--paper);border-radius:var(--r);padding:12px 14px;font:700 19px/1.25 var(--label);box-shadow:0 6px 18px rgb(0 0 0 / .2);animation:up .18s ease-out}
 .toast.err{background:var(--red)}
+/* Abpfiff-Countdown: gleitet von oben herein */
+#stopBar{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:29;max-width:484px;margin:0 auto;display:flex;align-items:center;gap:12px;
+  padding:12px 16px;background:var(--red);color:var(--paper);border:2px solid var(--paper);border-radius:14px;box-shadow:0 10px 28px rgb(20 30 18 / .35);pointer-events:none;
+  transform:translateY(calc(-100% - 24px - env(safe-area-inset-top)));transition:transform .55s cubic-bezier(.22,.8,.24,1)}
+#stopBar.on{transform:none}
+#stopBar[hidden]{display:none}
+#stopBar img{width:44px;height:44px;object-fit:contain;flex:none;filter:brightness(0) invert(1);opacity:.9}
+#stopBar b{display:block;font:700 clamp(21px,6.4vw,26px)/1.1 var(--title);font-variant-numeric:tabular-nums}
+#stopBar small{display:block;font:400 14px/1.3 var(--body);margin-top:2px}
+@media (prefers-reduced-motion:reduce){#stopBar{transition:none}}
 
 @media (max-width:359px){
   .wrap{padding-inline:10px}
@@ -599,7 +609,7 @@ body.fit:not(.kb) #btnStop img{height:clamp(52px,9svh,96px);margin-block:-8px}
       <button class="btn hero" id="btnPlay"><img src="kurvenheft/art/ball.webp" alt="">Anpfiff!</button>
     </div>
     <div id="panOnline" role="tabpanel" aria-labelledby="tabOnline" class="stack hidden">
-      <p class="hint">Jeder auf seinem eigenen Handy, gleichzeitig. Wer zuerst „Abpfiff!“ ruft, gibt den anderen noch 10 Sekunden. Mitspieler brauchen keine App, ein Browser reicht.</p>
+      <p class="hint">Jeder auf seinem eigenen Handy, gleichzeitig. Wer zuerst „Abpfiff!“ ruft, lässt allen noch 10 Sekunden. Mitspieler brauchen keine App, ein Browser reicht.</p>
       <label class="fieldset"><span>Dein Name</span><input class="t" id="onNameF" maxlength="14" placeholder="Name" autocomplete="nickname" enterkeyhint="go"></label>
       <p class="err" id="fErr" role="alert"></p>
       <button class="btn" id="btnCreate">Raum erstellen</button>
@@ -651,6 +661,8 @@ body.fit:not(.kb) #btnStop img{height:clamp(52px,9svh,96px);margin-block:-8px}
     <div class="optrow"><b>Spielregeln</b><button class="btn ghost" id="btnRules" style="width:auto;min-height:44px;padding:0 16px">Lesen</button></div>
   </div>
 </dialog>
+
+<div id="stopBar" role="status" hidden><img src="kurvenheft/art/whistle.webp" alt=""><div><b id="stopText"></b><small id="stopWho"></small></div></div>
 
 <div id="layer"></div>
 
@@ -1052,6 +1064,7 @@ function startSheet() {
   }
   // Eigener Startpunkt: online kann ein fremder Abpfiff endAt verkürzen
   G.startAt = endAt - G.secs * 1000;
+  if (G.deadline) endAt = Math.min(endAt, G.deadline); // Abpfiff kam schon beim Anzeigen des Buchstabens
   stopClock(); clock = setInterval(tick, 250); tick();
   $('#sheet').style.setProperty('--stick', ($('#sTop').offsetHeight + 8) + 'px');
   setTimeout(() => { if (!document.activeElement?.closest('#sForm')) $('#f0')?.focus({ preventScroll: true }); }, 50);
@@ -1078,8 +1091,14 @@ function tick() {
 $('#btnStop').addEventListener('click', () => {
   if (!clock) return; // keine doppelte Abgabe
   buzz();
-  if (G.mode === 'online' && !G.stopped) { G.stopped = true; ON?.t.send('stop', { roundNo: G.roundNo, name: G.players[G.cur].name }); }
-  finishSheet(Math.max(0, endAt - Date.now()));
+  const left = Math.max(0, endAt - Date.now()); // Restzeit für den Tempo-Bonus, vor dem Kürzen
+  if (G.mode === 'online' && !G.stopped) {
+    const game = G, sent = Date.now();
+    startCountdown(sent + STOP_MS, game.players[game.cur].name);
+    // Der Server stempelt etwa in der Mitte des Hin- und Rückwegs: ab dort zählen alle
+    ON?.t.send('stop', { roundNo: G.roundNo, name: G.players[G.cur].name })?.then?.(() => { if (G === game && !$('#stopBar').hidden) startCountdown((sent + Date.now()) / 2 + STOP_MS, game.players[game.cur].name, true); });
+  }
+  finishSheet(left);
 });
 // Bildschirmtastatur: Kopf verkleinern, Buchstabe und Zeit bleiben sichtbar
 if (window.visualViewport) {
@@ -1169,6 +1188,7 @@ function showResults() {
   const wasShown = !$('#results').classList.contains('hidden');
   const y = scrollY;
   show('results');
+  hideCountdown();
   const R = G.round, n = G.players.length, multi = n > 1;
   const S = computeScores();
   $('#rRound').textContent = roundLabel();
@@ -1471,7 +1491,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function connect(code) {
   const handlers = {};
-  const fire = (ev, raw, from) => { const p = cleanEvent(ev, raw, from); if (!p) return; try { handlers[ev]?.(p, from); } catch (e) { console.error(e); } };
+  const fire = (ev, raw, from, age = 0) => { const p = cleanEvent(ev, raw, from); if (!p) return; try { handlers[ev]?.(p, from, age); } catch (e) { console.error(e); } };
   if (CONFIG.roomUrl && !LOCAL) {
     const base = CONFIG.roomUrl;
     const first = await fetch(`${base}?code=${code}&after=-1`, { cache: 'no-store' });
@@ -1481,8 +1501,16 @@ async function connect(code) {
     (async () => {
       while (alive) {
         try {
+          const asked = Date.now();
           const r = await fetch(`${base}?code=${code}&after=${after}`, { cache: 'no-store' });
-          if (r.ok) for (const e of (await r.json()).events || []) { after = Math.max(after, e.s); if (e.from !== ME.id && EVENTS.includes(e.ev)) fire(e.ev, e.p, e.from); }
+          if (r.ok) {
+            const data = await r.json(), lag = (Date.now() - asked) / 2; // halber Weg der Antwort
+            for (const e of data.events || []) {
+              after = Math.max(after, e.s);
+              // Alter nach Serveruhr, unabhängig von der Uhr des Geräts
+              if (e.from !== ME.id && EVENTS.includes(e.ev)) fire(e.ev, e.p, e.from, data.now && e.t ? Math.max(0, data.now - e.t) + lag : 0);
+            }
+          }
         } catch (e) { /* kurz offline: nächster Versuch */ }
         await sleep(document.hidden ? 3000 : 1000);
       }
@@ -1521,7 +1549,7 @@ async function enterRoom(code, create) {
   t.on('hb', onHeartbeat);
   t.on('bye', p => { ON.peers.delete(p.id); electHost(); renderLobby(); });
   t.on('round', (p, from) => { if (from === ON.hostId) onlineRound(p); }); // Runden startet nur der Host
-  t.on('stop', p => onStop(p));
+  t.on('stop', (p, from, age) => onStop(p, age));
   t.on('answers', p => onAnswers(p));
   t.on('ovr', p => { if (G?.mode === 'online' && p.roundNo === G.roundNo) { G.overrule[p.key] = p.val; if (!$('#results').classList.contains('hidden')) showResults(); } });
   t.on('var', p => { if (G?.mode === 'online' && p.roundNo === G.roundNo && G.answers[p.i]) { G.answers[p.i][p.k] = { status: p.valid ? 'var' : 'varNo', reason: p.reason, name: p.name || undefined, fame: 1 }; if (!$('#results').classList.contains('hidden')) showResults(); } });
@@ -1618,7 +1646,7 @@ $('#btnCopyCode').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(ON.code); toast(T('Code kopiert')); } catch (e) { toast('Code: ' + ON.code); }
 });
 function leaveRoom() {
-  stopClock();
+  stopClock(); hideCountdown();
   if (ON) { try { ON.t.send('bye', { id: ME.id }); } catch (e) { /* egal */ } clearInterval(ON.hbTimer); const t = ON.t; setTimeout(() => t.close(), 300); }
   ON = null; G = null;
   history.replaceState(null, '', location.pathname + (LOCAL ? '?local=1' : ''));
@@ -1642,7 +1670,7 @@ function onlineRound(p) {
   if (!ON) return;
   const idx = p.roster.findIndex(x => x.id === ME.id);
   if (idx < 0) { toast(T('Runde läuft schon. Du bist ab der nächsten dabei.')); return; }
-  stopClock(); closeLayer();
+  stopClock(); closeLayer(); hideCountdown();
   G = {
     mode: 'online', secs: p.secs, round: p.round, roundNo: p.roundNo, cur: idx, stopped: false, submitted: false,
     players: p.roster.map(x => ({ id: x.id, name: x.name, total: p.totals?.[x.id] || 0 })),
@@ -1655,13 +1683,36 @@ function onlineRound(p) {
   if (ON.pending) { const pend = ON.pending.filter(a => a.roundNo === G.roundNo); ON.pending = []; pend.forEach(onAnswers); }
   intro();
 }
-function onStop(p) {
-  if (!G || G.mode !== 'online' || p.roundNo !== G.roundNo || G.submitted) return;
+// Abpfiff: ab jetzt 10 Sekunden für alle, dann gibt jedes Gerät von selbst ab
+const STOP_MS = 10000;
+let barTimer = null;
+function onStop(p, age = 0) {
+  if (!G || G.mode !== 'online' || p.roundNo !== G.roundNo || G.submitted || G.stopped) return;
   G.stopped = true;
-  const left = endAt - Date.now();
-  if (left > 10000) endAt = Date.now() + 10000;
-  toast(T('{name} hat abgepfiffen! Noch {s} Sekunden.', { name: p.name, s: Math.ceil(Math.min(left, 10000) / 1000) }), true);
+  startCountdown(Date.now() + Math.max(0, STOP_MS - age), p.name);
   buzz('heavy');
+}
+function startCountdown(deadline, name, adjust) {
+  // Endet die Runde ohnehin früher, zählt die eigene Uhr
+  G.deadline = endAt && !adjust && !G.submitted && !$('#sheet').classList.contains('hidden') ? Math.min(deadline, endAt) : deadline;
+  if (!$('#sheet').classList.contains('hidden')) endAt = G.deadline;
+  const bar = $('#stopBar');
+  $('#stopWho').textContent = T('{name} hat abgepfiffen', { name });
+  bar.hidden = false;
+  const draw = () => {
+    const s = Math.ceil((G?.deadline - Date.now()) / 1000);
+    if (!(s > 0)) return hideCountdown();
+    const text = T(s === 1 ? 'Abpfiff! Nur noch 1 Sekunde für alle' : 'Abpfiff! Nur noch {s} Sekunden für alle', { s });
+    if ($('#stopText').textContent !== text) $('#stopText').textContent = text;
+  };
+  clearInterval(barTimer); barTimer = setInterval(draw, 100); draw();
+  void bar.offsetWidth; bar.classList.add('on'); // erst messen, dann hereingleiten
+}
+function hideCountdown() {
+  clearInterval(barTimer); barTimer = null;
+  const bar = $('#stopBar');
+  bar.classList.remove('on');
+  setTimeout(() => { if (!barTimer) bar.hidden = true; }, 600);
 }
 function onlineSubmit() {
   if (G.submitted) return; // keine doppelte Abgabe
@@ -1670,7 +1721,8 @@ function onlineSubmit() {
   ON.t.send('answers', { roundNo: G.roundNo, id: ME.id, texts: G.texts[G.cur], answers: G.answers[G.cur], tempo: G.tempo[G.cur], used: G.used[G.cur], split: G.split[G.cur] });
   // Wer nicht abgibt (Verbindung weg), zählt nach Ablauf der Zeit plus Puffer als leer
   clearTimeout(G.waitTimer);
-  G.waitTimer = setTimeout(() => { if (G?.mode === 'online' && $('#results').classList.contains('hidden')) { buzz('success'); showResults(); } }, Math.max(0, endAt - Date.now()) + 15000);
+  // Nach einem Abpfiff reichen wenige Sekunden Puffer
+  G.waitTimer = setTimeout(() => { if (G?.mode === 'online' && $('#results').classList.contains('hidden')) { buzz('success'); showResults(); } }, G.deadline ? Math.max(0, G.deadline - Date.now()) + 5000 : Math.max(0, endAt - Date.now()) + 15000);
   renderWait();
 }
 function onAnswers(p) {
@@ -1683,7 +1735,9 @@ function onAnswers(p) {
   G.answers[i] = p.answers;
   G.tempo[i] = p.tempo; G.used[i] = p.used; G.split[i] = p.split;
   G.got.add(i);
-  if (G.submitted) renderWait();
+  // Nachzügler nach der Auswertung: Tafel neu zeichnen, nicht zurück zur Warteansicht
+  if (!$('#results').classList.contains('hidden')) showResults();
+  else if (G.submitted) renderWait();
 }
 function renderWait() {
   if (G.got.size >= G.players.length) { clearTimeout(G.waitTimer); buzz('success'); return showResults(); }
