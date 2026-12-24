@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>NO LOOK | Datenschutz</title>
+<style>
+@font-face{font-family:NLTitle;src:url("kurvenheft/fonts/Oswald_700Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:NLBody;src:url("kurvenheft/fonts/Inter_400Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:NLBody;src:url("kurvenheft/fonts/Inter_700Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+body{margin:0;background:#f8ecd0;color:#063820;font:400 16px/1.55 NLBody,system-ui,sans-serif;overflow-wrap:break-word}
+main{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}
+h1{font:700 34px/1.15 NLTitle,sans-serif;margin:18px 0 8px}
+h2{font:700 22px/1.2 NLTitle,sans-serif;margin:26px 0 6px}
+a{color:inherit;text-underline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:16px;font-weight:700}
+nav a{display:inline-block;padding:8px 0}
+section+section{border-top:2px solid #063820;margin-top:36px;padding-top:8px}
+</style>
+</head>
+<body>
+<main>
+<section id="de">
+<nav><a href="./">← Zum Spiel</a><a href="impressum.html">Impressum</a><a href="#en" lang="en">English</a></nav>
+<h1>Datenschutzerklärung</h1>
+<p>Stand: Dezember 2026</p>
+<h2>Verantwortlich</h2>
+<p>Dekory Jallow, Hamburg. Die Anschrift steht im <a href="impressum.html">Impressum</a>. E-Mail: <a href="mailto:dekory@onvisimedia.com">dekory@onvisimedia.com</a></p>
+<h2>Kurz gesagt</h2>
+<p>Du brauchst kein Konto. Es gibt keine Werbung, keine Tracking-Cookies und keine Analyse-Werkzeuge. Schriften und Grafiken kommen von unserem eigenen Server oder stecken in der App.</p>
+<h2>Auf deinem Gerät</h2>
+<p>Name, Bild, Sprache, Einstellungen, Ergebnisse, Bestzeiten sowie eine zufällige Spieler-ID mit geheimem Geräteschlüssel werden im Speicher deines Browsers oder der App abgelegt. Das ist nötig, damit das Spiel funktioniert (§ 25 Abs. 2 Nr. 2 TDDDG). Du löschst diese Daten, indem du die Website-Daten löschst oder die App entfernst. Die tägliche Erinnerung der App wird nur auf deinem Gerät geplant.</p>
+<h2>Hosting</h2>
+<p>Die Website und die Schnittstellen für Online-Räume, Liga und VAR laufen bei Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, USA. Beim Aufruf verarbeitet Vercel technische Daten wie IP-Adresse, Zeitpunkt, aufgerufene Adresse und Browserkennung, um die Seite auszuliefern und Missbrauch abzuwehren (Art. 6 Abs. 1 lit. f DSGVO). Die Funktionen laufen in Frankfurt am Main. Eine Verarbeitung in den USA ist möglich; Vercel ist nach dem EU-US Data Privacy Framework zertifiziert. <a href="https://vercel.com/legal/privacy-notice">Datenschutzhinweise von Vercel</a></p>
+<p>Zum Schutz vor Missbrauch zählen wir Anfragen je IP-Adresse. Diese Zähler werden spätestens nach 24 Stunden gelöscht (Art. 6 Abs. 1 lit. f DSGVO).</p>
+<h2>Online-Räume</h2>
+<p>Spielst du mit Raumcode, übertragen wir deinen Spielernamen, die zufällige Spieler-ID, deine Antworten, Zeiten und Spielereignisse an die anderen im Raum (Art. 6 Abs. 1 lit. b DSGVO). Sie liegen in einer Redis-Datenbank (Redis, eingebunden über Vercel) zusammen mit einem Prüfwert (Hash) deines Geräteschlüssels. Ein Raum wird 6 Stunden nach der letzten Aktivität gelöscht. Wer den Raumcode kennt, kann mitlesen. Nimm deshalb keinen echten vollen Namen.</p>
+<h2>Liga</h2>
+<p>Gründest du eine Liga oder trittst einer bei, speichern wir Liganame, Spielername, Spieler-ID, den Prüfwert des Geräteschlüssels und deine Daily-Punkte der letzten zwei Wochen. Die Mitglieder sehen Namen und Punkte. „Liga verlassen“ löscht deinen Eintrag. Eine Liga ohne Besuch wird nach 120 Tagen gelöscht (Art. 6 Abs. 1 lit. b DSGVO).</p>
+<h2>VAR (Antwort prüfen lassen)</h2>
+<p>Nur wenn du den VAR anforderst, senden wir Buchstabe, Spalte, deine eingetippte Antwort, gegebenenfalls das Joker-Kriterium und die Sprache an das AI Gateway von Vercel. Von dort gehen sie an ein KI-Modell (derzeit Claude von Anthropic) und an die Websuche von Parallel Web Systems, Inc., 735 Emerson St, Palo Alto, CA 94301, USA. Dein Name und deine Spieler-ID werden nicht mitgeschickt. Die Anbieter können die Anfragen nach ihren eigenen Regeln für eine begrenzte Zeit speichern und in den USA verarbeiten. Schreib deshalb keine persönlichen Angaben in die Antwortfelder (Art. 6 Abs. 1 lit. b DSGVO). <a href="https://parallel.ai/privacy-policy">Datenschutzhinweise von Parallel</a></p>
+<h2>Game Center (nur iOS-App)</h2>
+<p>Bist du bei Game Center angemeldet, meldet die App deine Daily-Punkte, die Wochensumme und dein Tempo an die Ranglisten von Apple. Dein Game-Center-Name erscheint dort und wird als Spielername vorgeschlagen, wenn du noch keinen hast. Er ist dann auch in Online-Räumen und Ligen sichtbar. Anbieter ist in der EU die Apple Distribution International Ltd., Irland. Du kannst Game Center in den iOS-Einstellungen abschalten. <a href="https://www.apple.com/legal/privacy/">Datenschutz bei Apple</a></p>
+<h2>Teilen</h2>
+<p>Ergebnisse und Einladungen verlassen dein Gerät nur, wenn du selbst auf Teilen oder Kopieren tippst.</p>
+<h2>Kontakt per E-Mail</h2>
+<p>Schreibst du uns, nutzen wir deine Angaben nur zur Beantwortung und löschen sie, wenn sie dafür nicht mehr gebraucht werden.</p>
+<h2>Deine Rechte</h2>
+<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit. Du kannst einer Verarbeitung nach Art. 6 Abs. 1 lit. f DSGVO widersprechen. Du kannst dich bei einer Aufsichtsbehörde beschweren, zum Beispiel beim Hamburgischen Beauftragten für Datenschutz und Informationsfreiheit, Ludwig-Erhard-Str. 22, 20459 Hamburg.</p>
+</section>
+<section id="en" lang="en">
+<nav><a href="./">← Back to the game</a><a href="impressum.html#en">Legal notice</a><a href="#de" lang="de">Deutsch</a></nav>
+<h1>Privacy policy</h1>
+<p>Last updated: December 2026</p>
+<h2>Controller</h2>
+<p>Dekory Jallow, Hamburg, Germany. The postal address is in the <a href="impressum.html#en">legal notice</a>. Email: <a href="mailto:dekory@onvisimedia.com">dekory@onvisimedia.com</a></p>
+<h2>In short</h2>
+<p>You do not need an account. There are no ads, no tracking cookies and no analytics. Fonts and graphics come from our own server or are part of the app.</p>
+<h2>On your device</h2>
+<p>Your name, picture, language, settings, results, best times and a random player ID with a secret device key are kept in the storage of your browser or the app. This is needed for the game to work (§ 25 (2) no. 2 TDDDG). You delete this data by clearing the website data or removing the app. The app’s daily reminder is scheduled on your device only.</p>
+<h2>Hosting</h2>
+<p>The website and the services for online rooms, leagues and VAR run at Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, USA. When you use them, Vercel processes technical data such as IP address, time, requested address and browser identifier to deliver the page and prevent abuse (Art. 6 (1) (f) GDPR). The functions run in Frankfurt, Germany. Processing in the USA is possible; Vercel is certified under the EU-US Data Privacy Framework. <a href="https://vercel.com/legal/privacy-notice">Vercel privacy notice</a></p>
+<p>To prevent abuse we count requests per IP address. These counters are deleted after 24 hours at the latest (Art. 6 (1) (f) GDPR).</p>
+<h2>Online rooms</h2>
+<p>If you play with a room code, we transmit your player name, the random player ID, your answers, times and game events to the others in the room (Art. 6 (1) (b) GDPR). They are stored in a Redis database (Redis, connected through Vercel) together with a hash of your device key. A room is deleted 6 hours after the last activity. Anyone who knows the room code can read along, so do not use your real full name.</p>
+<h2>League</h2>
+<p>If you create or join a league, we store the league name, player name, player ID, the hash of the device key and your Daily points of the last two weeks. Members see names and points. “Leave league” deletes your entry. A league nobody visits is deleted after 120 days (Art. 6 (1) (b) GDPR).</p>
+<h2>VAR (having an answer checked)</h2>
+<p>Only when you call for VAR, we send the letter, the category, the answer you typed, the joker criterion if any, and the language to Vercel’s AI Gateway. From there they go to an AI model (currently Claude by Anthropic) and to the web search of Parallel Web Systems, Inc., 735 Emerson St, Palo Alto, CA 94301, USA. Your name and player ID are not sent. These providers may keep requests for a limited time under their own rules and process them in the USA, so do not type personal information into the answer fields (Art. 6 (1) (b) GDPR). <a href="https://parallel.ai/privacy-policy">Parallel privacy policy</a></p>
+<h2>Game Center (iOS app only)</h2>
+<p>If you are signed in to Game Center, the app reports your Daily points, weekly total and speed to Apple’s leaderboards. Your Game Center name appears there and is suggested as your player name if you have none yet. It is then also visible in online rooms and leagues. In the EU the provider is Apple Distribution International Ltd., Ireland. You can turn Game Center off in the iOS settings. <a href="https://www.apple.com/legal/privacy/">Apple privacy</a></p>
+<h2>Sharing</h2>
+<p>Results and invitations leave your device only when you tap share or copy yourself.</p>
+<h2>Contact by email</h2>
+<p>If you write to us, we use your details only to reply and delete them once they are no longer needed for that.</p>
+<h2>Your rights</h2>
+<p>You have the right of access, rectification, erasure, restriction of processing and data portability. You may object to processing based on Art. 6 (1) (f) GDPR. You may complain to a supervisory authority, for example the Hamburg Commissioner for Data Protection and Freedom of Information, Ludwig-Erhard-Str. 22, 20459 Hamburg.</p>
+</section>
+</main>
+</body>
+</html>

@@ -21,6 +21,8 @@ mkdirSync('dist', { recursive: true });
 writeFileSync('dist/index.html', html);
 // Druckmotive und Schriften (samt Lizenzen) mit gleicher relativer Struktur
 cpSync('web/kurvenheft', 'dist/kurvenheft', { recursive: true, filter: s => !s.endsWith('.py') });
+// Impressum und Datenschutz: eigene Seiten neben der Spielseite (auch die Datenschutz-URL für App Store Connect)
+cpSync('web/legal', 'dist', { recursive: true });
 // Homescreen-App: Manifest, Icons, Startbilder und Service Worker
 cpSync('web/pwa', 'dist/pwa', { recursive: true, filter: s => !s.endsWith('.html') && !s.endsWith('.webmanifest') });
 cpSync('web/pwa/manifest.webmanifest', 'dist/manifest.webmanifest');

@@ -48,7 +48,11 @@ In App Store Connect bei der App: **Game Center** aktivieren und zwei **wiederke
 | `nolook.daily` | Daily | 1 Tag, täglich | 00:00 deutscher Zeit | Ganzzahl, höher ist besser, bester Wert |
 | `nolook.week` | Spielwoche | 7 Tage, wöchentlich | Montag 00:00 deutscher Zeit | Ganzzahl, höher ist besser, bester Wert |
 
-Beide Ranglisten der App-Version hinzufügen. Die App meldet nach dem Daily den Tageswert und die Summe der Daily-Punkte seit Montag.
+Dazu eine **klassische Rangliste** (Classic Leaderboard) für das Tempo: ID `nolook.speed`, Format verstrichene Zeit mit Hundertstelsekunden, niedriger ist besser, bester Wert.
+
+Alle drei Ranglisten der App-Version hinzufügen. Die App meldet nach dem Daily den Tageswert und die Summe der Daily-Punkte seit Montag, ab zehn gespielten Buchstaben auch das Tempo.
+
+Datenschutz-URL für App Store Connect: `https://stadt-land-fussball.vercel.app/datenschutz.html`
 
 ### 4. Hochladen
 
