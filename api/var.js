@@ -13,12 +13,12 @@ const clean = v => String(v || '').slice(0, 80).replace(/[^\p{L}\p{M}\p{N} .,'�
 const shorten = v => { const s = String(v || '').trim(); return s.length <= 90 ? s : s.slice(0, 89).replace(/\s+\S*$/, '').replace(/[ ,;:.]+$/, '') + '…'; };
 const JOKER = /^(spielte (für|in) .+|aus .+|Torwart|Verteidiger|Mittelfeldspieler|Stürmer|Jahrgang \d{2}er)$/;
 const RULES = {
-  player: 'ein Fußballspieler (aktiv oder ehemalig), dessen Nachname oder Künstlername mit dem Buchstaben beginnt',
+  player: 'ein Fußballspieler oder eine Fußballspielerin, seit 2006 aktiv gewesen (wer die Karriere vorher beendet hat, gilt nicht), Nachname oder Künstlername beginnt mit dem Buchstaben',
   club: 'ein Fußballverein, bei dem ein Namenswort (nicht FC, SV, AC usw.) mit dem Buchstaben beginnt',
   stadium: 'ein Fußballstadion, bei dem ein Namenswort (nicht Stadion, Arena, Park usw.) mit dem Buchstaben beginnt',
   coach: 'ein Fußballtrainer (aktiv oder ehemalig), dessen Nachname mit dem Buchstaben beginnt',
   country: 'ein Land mit eigener Fußballnationalmannschaft, dessen Name mit dem Buchstaben beginnt',
-  joker: 'ein Fußballspieler, dessen Nachname mit dem Buchstaben beginnt und der dieses Kriterium erfüllt: '
+  joker: 'ein Fußballspieler oder eine Fußballspielerin, seit 2006 aktiv gewesen, Nachname beginnt mit dem Buchstaben, und dieses Kriterium ist erfüllt: '
 };
 
 

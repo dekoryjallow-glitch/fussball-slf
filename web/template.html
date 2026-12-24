@@ -1336,12 +1336,12 @@ async function runVar(i, k) {
   if (!sample && CONFIG.varUrl) return varBackend(i, k, txt, col, manual);
   if (!sample) return manual();
   layer(`<h3>VAR prüft…</h3><p>„${esc(txt)}“ als ${esc(colLabel(col, R))} mit ${esc(R.letter)}</p>`);
-  const rule = { player: 'ein Fußballspieler (aktiv oder ehemalig), dessen Nachname oder Künstlername mit dem Buchstaben beginnt',
+  const rule = { player: 'ein Fußballspieler oder eine Fußballspielerin, seit 2006 aktiv gewesen (wer die Karriere vorher beendet hat, gilt nicht), Nachname oder Künstlername beginnt mit dem Buchstaben',
     club: 'ein Fußballverein, bei dem ein Namenswort (nicht FC, SV, AC usw.) mit dem Buchstaben beginnt',
     stadium: 'ein Fußballstadion, bei dem ein Namenswort (nicht Stadion, Arena, Park usw.) mit dem Buchstaben beginnt',
     coach: 'ein Fußballtrainer (aktiv oder ehemalig), dessen Nachname mit dem Buchstaben beginnt',
     country: 'ein Land mit eigener Fußballnationalmannschaft, dessen Name mit dem Buchstaben beginnt',
-    joker: `ein Fußballspieler, dessen Nachname mit dem Buchstaben beginnt und der dieses Kriterium erfüllt: ${R.joker.label}` }[col];
+    joker: `ein Fußballspieler oder eine Fußballspielerin, seit 2006 aktiv gewesen, Nachname beginnt mit dem Buchstaben, und dieses Kriterium ist erfüllt: ${R.joker.label}` }[col];
   const prompt = `Du bist der Videoschiedsrichter in einem Stadt-Land-Fluss-Spiel über Fußball. Prüfe genau eine Antwort und sei streng, aber fair bei Tippfehlern.
 Buchstabe: ${R.letter}
 Gesucht: ${rule}
