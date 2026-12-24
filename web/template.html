@@ -309,17 +309,17 @@ body.kb #sheet .hd .t{margin-block:4px}
 .row2 .meta{display:block;font:400 12px/1.25 var(--body);color:var(--muted);margin-top:1px}
 .row2 .meta.bad{color:var(--red)}
 .row2 .pts{font:700 clamp(25px,8.2vw,32px)/1 var(--label);text-align:right;font-variant-numeric:tabular-nums;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;border-left:var(--line);margin-block:7px;padding-left:4px}
-.row2 .pts small{font:400 11px/1.1 var(--body);color:var(--muted);white-space:nowrap;margin-top:2px}
+.row2 .pts small{font:400 11px/1.1 var(--body);color:var(--muted);margin-top:2px}
 .row2 .pts.zero{color:var(--muted)}
 .row2 .act{display:flex;gap:2px;align-items:center}
 .mini{min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:8px;color:var(--red);font:700 15px/1 var(--label)}
 .mini .card{width:16px;height:22px;border-radius:2px;background:var(--red);transform:rotate(8deg);box-shadow:1px 1px 0 rgb(0 0 0 / .2)}
 .mini.undo{color:var(--press);font-size:24px}
 .varbtn{border:2px solid var(--red);padding:0 6px;min-height:36px;font-size:15px;letter-spacing:.04em}
-.vstamp{position:absolute;right:66px;top:50%;transform:translateY(-50%) rotate(-9deg);border:2px solid currentColor;border-radius:5px;padding:1px 5px;
+.vstamp{display:inline-block;margin-top:4px;transform:rotate(-4deg);border:2px solid currentColor;border-radius:5px;padding:1px 5px;
   font:700 13px/1.1 var(--title);letter-spacing:.04em;color:var(--red);background:rgb(248 236 208 / .7);pointer-events:none;text-transform:uppercase;animation:stamp2 .25s ease-out}
 .vstamp.ok{color:var(--press)}
-@keyframes stamp2{from{transform:translateY(-50%) rotate(-20deg) scale(1.6);opacity:0}}
+@keyframes stamp2{from{transform:rotate(-20deg) scale(1.6);opacity:0}}
 .tempo{display:grid;grid-template-columns:48px minmax(0,1fr) 70px;align-items:center;min-height:56px;margin-top:12px}
 .tempo img{width:38px;height:38px;object-fit:contain}
 .tempo b{font:700 26px/1 var(--label)}
@@ -651,6 +651,17 @@ const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matche
 const cap = s => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
 // Schrift so weit verkleinern, bis sie in ihre Fläche passt
 function fit(el, max, min) { let f = max; el.style.fontSize = f + 'px'; while (f > min && el.scrollWidth > el.clientWidth + 1) { f -= 2; el.style.fontSize = f + 'px'; } }
+// Lange Wörter wie „Turkmenistan“ kleiner setzen statt mitten im Wort umzubrechen
+function fitWords(el) {
+  el.style.fontSize = el.style.width = '';
+  const room = el.getBoundingClientRect().width;
+  if (!room) return;
+  // min-content = Breite des längsten Worts (mit Nachkommastellen, scrollWidth rundet)
+  el.style.overflowWrap = 'normal'; el.style.width = 'min-content';
+  let f = parseFloat(getComputedStyle(el).fontSize);
+  while (f > 18 && el.getBoundingClientRect().width > room - 1) el.style.fontSize = --f + 'px';
+  el.style.overflowWrap = el.style.width = '';
+}
 
 // ---------- App (iOS über Capacitor): Haptik, Teilen, Erinnerung. Im Browser alles inaktiv. ----------
 const CAP = window.Capacitor?.isNativePlatform?.() ? window.Capacitor : null;
@@ -1145,10 +1156,13 @@ function showResults() {
     const stamp = a.status === 'var' ? '<span class="vstamp ok">VAR ✓</span>' : a.status === 'varNo' ? '<span class="vstamp">VAR ✗</span>' : '';
     const val = good ? x.base + x.bonus : 0;
     return `<div class="row2${multi || acts.length ? '' : ' solo-row'}">${icon(c)}<span class="lbl">${esc(LABEL[c])}</span>
-      <span class="ans"><span class="txt ${a.status === 'empty' ? 'none' : good ? '' : 'bad'}">${esc(txt || '–')}</span>${notes.length ? `<span class="meta ${good ? '' : 'bad'}">${esc(notes.join(' · '))}</span>` : ''}</span>
+      <span class="ans"><span class="txt ${a.status === 'empty' ? 'none' : good ? '' : 'bad'}">${esc(txt || '–')}</span>${notes.length ? `<span class="meta ${good ? '' : 'bad'}">${esc(notes.join(' · '))}</span>` : ''}${stamp}</span>
       ${multi || acts.length ? `<span class="act">${acts.join('')}</span>` : ''}
-      <span class="pts ${val ? '' : 'zero'}">${val ? '+' + val : '0'}${good && x.bonus ? `<small>${x.base} + ${x.bonus} selten</small>` : ''}</span>${stamp}</div>`;
+      <span class="pts ${val ? '' : 'zero'}">${val ? '+' + val : '0'}${good && x.bonus ? `<small>${x.base}&nbsp;+&nbsp;${x.bonus} selten</small>` : ''}</span></div>`;
   }).join('');
+  $$('#rList .txt').forEach(fitWords);
+  // Nachmessen, falls die Handschrift erst jetzt geladen wird
+  document.fonts?.ready.then(() => $$('#rList .txt').forEach(fitWords));
   $('#rTempo').innerHTML = `<div class="rule"></div><div class="tempo"><img src="${ART}i-tempo.webp" alt=""><b>Tempo</b><span class="pts">${G.tempo[v] ? '+' + G.tempo[v] : '0'}</span></div><div class="rule tempo-r"></div>`;
   $$('#rList [data-var]').forEach(b => b.addEventListener('click', () => runVar(...b.dataset.var.split(':').map(Number))));
   $$('#rList [data-ovr]').forEach(b => b.addEventListener('click', () => {
