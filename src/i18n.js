@@ -344,7 +344,8 @@ export const EN = {
   'Alles klar': 'OK',
   'NO LOOK als App auf den Home-Bildschirm': 'Add NO LOOK to your home screen',
   'Zeigen': 'Show',
-  'Nicht mehr anzeigen': 'Don’t show again'
+  'Nicht mehr anzeigen': 'Don’t show again',
+  'App kommt bald, trag dich ein': 'App coming soon, join the list'
 };
 
 // Statische Texte im HTML übersetzen (Textknoten und Beschriftungen)

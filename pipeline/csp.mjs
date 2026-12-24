@@ -2,13 +2,13 @@
 // Eingeschleustes HTML kann damit keinen Code ausführen. Muss laufen, nachdem alle Skripte eingesetzt sind.
 import { createHash } from 'node:crypto';
 
-export function addCsp(html, connect = []) {
+export function addCsp(html, connect = [], scripts = []) {
   // Eine schon vorhandene Richtlinie ersetzen (die iOS-App baut auf der Web-Seite auf)
   html = html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n?/g, '');
   const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
   const policy = [
     "default-src 'self'",
-    `script-src ${hashes.join(' ')}`,
+    `script-src ${[...hashes, ...scripts].join(' ')}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",

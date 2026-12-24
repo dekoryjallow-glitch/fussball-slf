@@ -95,6 +95,7 @@ footer a{display:inline-block;padding:8px 0}
 <p class="msg" id="msg" role="status"></p>
 <footer><a href="impressum.html" data-t="imprint">Impressum</a><a href="datenschutz.html" data-t="privacy">Datenschutz</a></footer>
 </main>
+<!--__STATS__-->
 <script>
 const params = new URLSearchParams(location.search);
 const lang = (params.get('lang') || navigator.language || 'de').startsWith('de') ? 'de' : 'en';
@@ -116,6 +117,9 @@ if (lang === 'en') {
   for (const a of document.querySelectorAll('a[href$=".html"]')) a.href += '#en';
 }
 const $ = id => document.getElementById(id);
+// Statistik (setzt der Build ein); nie mit E-Mail-Adresse
+const count = (event, props) => window.track?.(event, props);
+if (!params.has('ja') && !params.has('weg') && !params.has('export')) count('geoeffnet', { seite: 'warteliste' });
 const say = (text, err) => { $('msg').textContent = text; $('msg').className = 'msg' + (err ? ' err' : ''); };
 async function api(body) {
   const res = await fetch('/api/warteliste', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -133,6 +137,7 @@ $('form').addEventListener('submit', e => {
     // ?von=tiktok im Link zeigt später, woher die Anmeldung kam
     const r = await api({ action: 'join', email: f.get('email'), phone: f.get('phone'), website: f.get('website'), source: (params.get('von') || '').toLowerCase(), lang });
     $('form').hidden = true;
+    count('warteliste_angemeldet', { handy: f.get('phone') || 'keine_angabe' });
     say(r.confirm ? T.check : T.done);
   });
 });
@@ -145,6 +150,7 @@ if (what) {
   $('actBtn').addEventListener('click', () => busy($('actBtn'), async () => {
     await api({ action: what === 'ja' ? 'confirm' : 'remove', token: params.get(what) });
     $('actBtn').hidden = true; say(T[what + 'Done']);
+    if (what === 'ja') count('warteliste_bestaetigt');
   }));
 }
 

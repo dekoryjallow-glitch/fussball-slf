@@ -383,6 +383,9 @@ dialog::backdrop{background:rgb(20 30 18 / .45)}
 .joinrow{display:flex;gap:12px}.joinrow>button{flex:1;gap:10px;padding-inline:6px;white-space:nowrap}
 .menu .links{display:flex;justify-content:center;gap:28px;margin-block:-6px}
 .links .catbtn{width:auto}
+.menu .links:has(#appHint){flex-wrap:wrap;column-gap:18px}
+.links:has(#appHint) .catbtn{font-size:17px}
+.links #appHint{color:var(--red)}
 .cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cats button{display:flex;align-items:center;gap:10px;min-height:58px;padding:6px 10px;border:2px solid var(--red);border-radius:var(--r);font:700 22px/1 var(--label);color:var(--press);text-align:left}
 .cats button img{height:34px;width:34px;object-fit:contain;flex:none}
@@ -514,7 +517,7 @@ body.fit:not(.kb) #btnStop img{height:clamp(52px,9svh,96px);margin-block:-8px}
     </div>
     <div class="joinrow games"><button class="codebtn" id="btnRaten">Wer war’s?</button><button class="codebtn penbtn" id="btnPk"><img src="kurvenheft/art/pkball.webp" alt="">Elfmeter</button></div>
     <div class="joinrow"><button class="codebtn" id="btnLeague" aria-haspopup="dialog">Meine Liga</button><button class="codebtn" id="btnCode" aria-haspopup="dialog"><span class="dots" aria-hidden="true"></span>Raumcode</button></div>
-    <div class="links"><button class="catbtn" data-cats aria-haspopup="dialog"></button><button class="catbtn hidden" data-ranks>Rangliste</button></div>
+    <div class="links"><button class="catbtn" data-cats aria-haspopup="dialog"></button><button class="catbtn hidden" data-ranks>Rangliste</button><a class="catbtn" id="appHint" href="warteliste.html">App kommt bald, trag dich ein</a></div>
     <nav class="legal" aria-label="Rechtliches"><a data-legal="impressum" href="impressum.html">Impressum</a><a data-legal="datenschutz" href="datenschutz.html">Datenschutz</a></nav>
   </div>
 </section>
@@ -727,6 +730,15 @@ document.documentElement.lang = LANG;
 translateDom(document.body);
 const LOC = LANG === 'en' ? 'en-GB' : 'de-DE';
 const TITLE = 'NO LOOK';
+const NATIVE = !!window.Capacitor?.isNativePlatform?.();
+initStats(window.SLF_CONFIG?.stats, { search: location.search, referrer: document.referrer, platform: NATIVE ? 'ios' : 'web', lang: LANG });
+track('geoeffnet', { seite: 'spiel' });
+// Hinweis auf die App: nur im Browser, die Herkunft wandert zur Warteliste mit
+if (NATIVE) $('#appHint').remove();
+else $('#appHint').href = `warteliste.html?von=${statsSource(location.search) || 'spiel'}&lang=${LANG}`;
+$('#appHint')?.addEventListener('click', () => track('warteliste_hinweis_getippt'));
+for (const [id, modus] of [['btnDaily', 'daily'], ['btnSolo', 'solo'], ['btnFriends', 'freunde'], ['btnRaten', 'wer_wars'], ['btnPk', 'elfmeter'], ['btnLeague', 'liga'], ['btnCode', 'raumcode']])
+  $('#' + id).addEventListener('click', () => track('modus_gewaehlt', { modus }));
 // Impressum und Datenschutz liegen auf der Website. Die iOS-App öffnet sie in Safari.
 $$('[data-legal]').forEach(a => {
   const page = a.dataset.legal + '.html' + (LANG === 'en' ? '#en' : '');
@@ -962,6 +974,7 @@ async function openPk() {
   try { [keeper, ball] = await Promise.all([load('keeper'), load('pkball')]); } catch (e) { return; }
   if (PK || $('#home').classList.contains('hidden')) return;
   show('pen');
+  track('runde_gestartet', { modus: 'elfmeter' });
   penShots = { shoot: [], keep: [] }; drawPen();
   PK = startPenalty($('#pkCanvas'), { keeper, ball, onShot: penShot, onNext: () => shootout(penShots.shoot, penShots.keep).next,
     onState: t => { $('#penHint').textContent = t; }, reduced: reduceMotion() });
@@ -996,6 +1009,7 @@ function loadRaten(mode, training) {
   const saved = !training && store.get(`raten-${mode}-${today}`, null);
   const st = saved && saved.id === p.id ? saved : { hints: 0, joker: false, wrong: 0, startAt: Date.now(), ms: 0, done: false, gaveUp: false, photo: p.photos ? Math.floor(Math.random() * p.photos.length) : 0 };
   RA = { mode, p, st, daily: !training };
+  if (!st.done) track('runde_gestartet', { modus: mode === 'foto' ? 'wer_wars_foto' : 'wer_wars_spuren' });
   raSave();
   $('#raInput').value = ''; $('#raErr').textContent = '';
   drawRaten();
@@ -1132,6 +1146,7 @@ function newRound(rng) {
   G.used = G.players.map(() => 0); G.split = G.players.map(() => []);
   G.overrule = {};
   G.view = null;
+  track('runde_gestartet', { modus: G.mode === 'daily' ? 'daily' : G.players.length > 1 ? 'party' : 'solo' });
   intro();
 }
 
@@ -1570,6 +1585,7 @@ async function shareImage(src, text) {
 // ---------- VAR: Claude prüft Antworten, die nicht in der Datenbank sind ----------
 async function runVar(i, k) {
   const R = G.round, col = R.columns[k], txt = G.texts?.[i]?.[k] || '';
+  track('var_genutzt', { spalte: col }); // die eingetippte Antwort geht nicht in die Statistik
   let sample = null;
   try { sample = window.claude?.use ? await window.claude.use('sample') : null; } catch (e) { sample = null; }
   const manual = () => {
@@ -1827,6 +1843,7 @@ function onlineRound(p) {
   const idx = p.roster.findIndex(x => x.id === ME.id);
   if (idx < 0) { toast(T('Runde läuft schon. Du bist ab der nächsten dabei.')); return; }
   stopClock(); closeLayer(); hideCountdown();
+  track('runde_gestartet', { modus: 'online' });
   G = {
     mode: 'online', secs: p.secs, round: p.round, roundNo: p.roundNo, cur: idx, stopped: false, submitted: false,
     players: p.roster.map(x => ({ id: x.id, name: x.name, total: p.totals?.[x.id] || 0 })),
