@@ -23,6 +23,8 @@ writeFileSync('dist/index.html', html);
 cpSync('web/kurvenheft', 'dist/kurvenheft', { recursive: true, filter: s => !s.endsWith('.py') });
 // Impressum und Datenschutz: eigene Seiten neben der Spielseite (auch die Datenschutz-URL für App Store Connect)
 cpSync('web/legal', 'dist', { recursive: true });
+// Landingpage mit Warteliste (/warteliste)
+cpSync('web/warteliste.html', 'dist/warteliste.html');
 // „Wer war’s?“: Rätsel samt Fotonachweisen als raten.json, die Bilder daneben
 if (existsSync('web/raten/fotos.json')) {
   const list = JSON.parse(read('data/raten.json')), fotos = JSON.parse(read('web/raten/fotos.json'));

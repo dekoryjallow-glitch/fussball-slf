@@ -52,6 +52,14 @@ Siehe [`app/README.md`](app/README.md): Capacitor-Projekt für Xcode 26, Schritt
 - `api/var.js`: VAR über das Vercel AI Gateway (Modell `VAR_MODEL`, Standard `anthropic/claude-haiku-5.5`) mit Parallel-Websuche (Modus `fast`, laut Vercel bis 31.01.2027 kostenlos, danach 5 $ je 1.000 Suchen).
 - Lokal testen: `SLF_WEB=1 node pipeline/build-web.mjs && SLF_DEV=1 node test/dev-server.mjs 8790`, dann `python3 test/e2e-online.py`.
 
+## Warteliste
+
+`/warteliste` (`web/warteliste.html` + `api/warteliste.js`). Links für Beiträge mit Herkunft: `/warteliste?von=tiktok`.
+
+- **Export:** `WARTELISTE_KEY` (mindestens 12 Zeichen) in Vercel setzen, dann `/warteliste?export` öffnen.
+- **Double-Opt-in:** `BREVO_API_KEY` setzen, Absender in Brevo verifizieren (`BREVO_SENDER`), IP-Sperre für API-Schlüssel in Brevo abschalten. `BREVO_LIST_ID` legt bestätigte Adressen zusätzlich in eine Brevo-Liste.
+- **Achtung:** Der kostenlose Redis-Plan speichert nur im Arbeitsspeicher. Die Liste regelmäßig exportieren oder Brevo einrichten.
+
 ## Sicherheit
 
 - **Online-Räume:** Alles, was aus einem Raum kommt, wird in `src/net.js` geprüft. Jedes Gerät bindet seine ID mit einem geheimen Schlüssel, Runden startet nur der Host. Wer den Raumcode kennt, gehört zum Raum: Er sieht Namen und Antworten.
