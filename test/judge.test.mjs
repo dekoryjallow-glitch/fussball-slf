@@ -43,10 +43,3 @@ test('Zufallssilben treffen fast nie', opts, () => {
     assert.ok(ok / 300 <= max, `${type}: ${ok}/300 Zufallswörter gelten`);
   }
 });
-
-test('Spielerpool: nur seit 2006 aktiv, Trainer bleiben', opts, () => {
-  const has = (name, role) => D.persons.some(p => p.name === name && p.roles & role);
-  for (const n of ['Lionel Messi', 'Zinédine Zidane', 'Lamine Yamal']) assert.ok(has(n, 1), n);
-  for (const n of ['Diego Maradona', 'Franz Beckenbauer', 'Jürgen Klopp']) assert.ok(!has(n, 1), n);
-  assert.ok(has('Jürgen Klopp', 2), 'Klopp als Trainer');
-});

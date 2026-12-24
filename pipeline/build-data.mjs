@@ -42,19 +42,8 @@ const EXTRA_ALIASES = { 'Niederlande': ['Holland'], 'Vereinigte Staaten': ['USA'
 for (const c of Object.values(raw.countries)) if (EXTRA_ALIASES[c[0]]) c[1] = [...new Set([...(c[1] || []), ...EXTRA_ALIASES[c[0]]])];
 const countries = Object.entries(raw.countries).map(([id, c]) => [Number(id), c[0], c[1] || [], !FORMAL.test(c[0]) && (c[2] || (natCount.get(Number(id)) || 0) >= 15) ? 1 : 0, natCount.get(Number(id)) || 0]);
 
-// Spielerpool: nur Fußballer, die seit SINCE aktiv waren. Belegt durch Stationsdaten; ohne Daten zählt der Jahrgang.
-// Trainer bleiben alle drin (für sie gibt es keine Jahresangaben), verlieren aber ggf. die Spielerrolle.
-const SINCE = Number(process.env.SINCE || 2006);
-const activeSince = p => {
-  const st = p[7], born = p[4];
-  if (st.some(s => (s[1] || 0) >= SINCE || (s[2] || 0) >= SINCE)) return true;
-  if (born >= SINCE - 31 && st.some(s => s[1] && !s[2])) return true; // Station ohne Ende
-  return born >= SINCE - 26 && !st.some(s => s[1] || s[2]);
-};
-const pool = raw.players.map(p => [p, activeSince(p) ? p[9] : p[9] & ~1]).filter(([, roles]) => roles);
-
 // Personen: nur Vereinsstationen bei echten Vereinen
-const persons = pool.map(([p, roles]) => [p[1], p[2], p[3], p[4], p[5], p[6], [...new Set(p[7].map(s => s[0]).filter(t => clubSet.has(t)))], p[8], roles]);
+const persons = raw.players.map(p => [p[1], p[2], p[3], p[4], p[5], p[6], [...new Set(p[7].map(s => s[0]).filter(t => clubSet.has(t)))], p[8], p[9]]);
 
 // Aufteilung: bekannte Personen (ab CORE Sprachversionen) laden sofort, der Rest im Hintergrund
 const CORE = Number(process.env.CORE_SITELINKS || 8);
@@ -62,7 +51,7 @@ const core = persons.filter(p => p[7] >= CORE);
 const more = persons.filter(p => p[7] < CORE).map(p => [p[0], p[1], p[2].slice(0, 2), p[3], p[4], p[5], p[6], p[7], p[8]]);
 
 const out = {
-  meta: { ...raw.meta, since: SINCE, coreSitelinks: CORE, morePersons: more.length, format: 'persons: [name, fam, aliases, born, pos, nations, clubIds, sitelinks, roles]; clubs: [id, name, aliases, countryId, sitelinks]; stadiums: [id, name, aliases, countryId, sitelinks]; countries: [id, name, aliases, hasNationalTeam, playerCount]' },
+  meta: { ...raw.meta, coreSitelinks: CORE, morePersons: more.length, format: 'persons: [name, fam, aliases, born, pos, nations, clubIds, sitelinks, roles]; clubs: [id, name, aliases, countryId, sitelinks]; stadiums: [id, name, aliases, countryId, sitelinks]; countries: [id, name, aliases, hasNationalTeam, playerCount]' },
   persons: core, clubs, stadiums, countries
 };
 mkdirSync(dirname(OUT), { recursive: true });

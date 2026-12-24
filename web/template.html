@@ -1353,12 +1353,12 @@ async function runVar(i, k) {
   if (!sample && CONFIG.varUrl) return varBackend(i, k, txt, col, manual);
   if (!sample) return manual();
   layer(`<h3>${T('VAR prüft…')}</h3><p>${esc(T('„{t}“ als {c} mit {l}', { t: txt, c: colLabel(col, R), l: R.letter }))}</p>`);
-  const rule = { player: 'ein Fußballspieler oder eine Fußballspielerin, seit 2006 aktiv gewesen (wer die Karriere vorher beendet hat, gilt nicht), Nachname oder Künstlername beginnt mit dem Buchstaben',
+  const rule = { player: 'ein Fußballspieler (aktiv oder ehemalig), dessen Nachname oder Künstlername mit dem Buchstaben beginnt',
     club: 'ein Fußballverein, bei dem ein Namenswort (nicht FC, SV, AC usw.) mit dem Buchstaben beginnt',
     stadium: 'ein Fußballstadion, bei dem ein Namenswort (nicht Stadion, Arena, Park usw.) mit dem Buchstaben beginnt',
     coach: 'ein Fußballtrainer (aktiv oder ehemalig), dessen Nachname mit dem Buchstaben beginnt',
     country: 'ein Land mit eigener Fußballnationalmannschaft, dessen Name mit dem Buchstaben beginnt',
-    joker: `ein Fußballspieler oder eine Fußballspielerin, seit 2006 aktiv gewesen, Nachname beginnt mit dem Buchstaben, und dieses Kriterium ist erfüllt: ${R.joker.label}` }[col];
+    joker: `ein Fußballspieler, dessen Nachname mit dem Buchstaben beginnt und der dieses Kriterium erfüllt: ${R.joker.label}` }[col];
   const prompt = `Du bist der Videoschiedsrichter in einem Stadt-Land-Fluss-Spiel über Fußball. Prüfe genau eine Antwort und sei streng, aber fair bei Tippfehlern.
 Buchstabe: ${R.letter}
 Gesucht: ${rule}
@@ -1398,7 +1398,6 @@ function openRules() {
     <h4>${T('Ablauf')}</h4><p>${T('Ein Buchstabe wird gezogen. Welche Spalten abgefragt werden, stellst du unter „Kategorien“ ein. Zu jeder Spalte schreibst du etwas, das mit diesem Buchstaben beginnt. Die Zeit läuft. Mit „Abpfiff!“ beendest du früher und bekommst 1 Punkt je 10 Sekunden Restzeit, wenn alle Felder ausgefüllt sind.')}</p>
     <h4>${T('Welcher Buchstabe zählt')}</h4><p>${T('Spieler und Trainer: der Nachname oder Künstlername (Kaká, Pelé). Vereine und Stadien: jedes Namenswort außer Kürzeln wie FC, SV, AC und Wörtern wie Stadion oder Arena. FC Bayern München gilt für B und M, Allianz Arena für A. Länder: der Anfang des Namens. Es zählt der Name, den du hingeschrieben hast.')}</p>
     <h4>${T('Joker')}</h4><p>${T('Ein Spieler mit dem Buchstaben, der zusätzlich ein Kriterium erfüllt, z. B. „spielte für Ajax“. Dieselbe Person darf in einer Runde nicht zweimal punkten.')}</p>
-    <h4>${T('Welche Spieler zählen')}</h4><p>${T('Fußballer, die seit 2006 aktiv waren. Trainer aus allen Zeiten.')}</p>
     <h4>${T('Punkte')}</h4><p>${T('Allein: 10 je richtige Antwort. Zu mehreren: allein richtig 20, verschiedene richtige Antworten je 10, gleiche Antwort je 5. Dazu bis zu 10 Seltenheitspunkte: Je unbekannter (gemessen an Wikipedia-Sprachversionen), desto mehr.')}</p>
     <h4>${T('VAR und rote Karte')}</h4><p>${T('Steht eine Antwort nicht in der Datenbank, prüft der VAR sie auf Wunsch mit Websuche. Ist er nicht erreichbar, entscheidet ihr selbst. VAR-Antworten bekommen keinen Seltenheitsbonus. Zu mehreren kann die Runde jede Antwort mit der roten Karte streichen und das wieder zurücknehmen.')}</p>
     <button class="btn" id="rOk">${T('Verstanden')}</button>`);

@@ -281,7 +281,7 @@ export function jokerOptions(I, D) {
   nations.forEach(id => D.countries[id] && opts.push({ kind: 'nation', id, label: `aus ${D.countries[id].de || D.countries[id].name}` }));
   lands.forEach(id => D.countries[id] && opts.push({ kind: 'playedIn', id, label: `spielte in ${D.countries[id].de || D.countries[id].name}` }));
   [['GK', 'Torwart'], ['DF', 'Verteidiger'], ['MF', 'Mittelfeldspieler'], ['FW', 'Stürmer']].forEach(([id, l]) => opts.push({ kind: 'pos', id, label: l }));
-  [1970, 1980, 1990, 2000].forEach(d => opts.push({ kind: 'decade', id: d, label: `Jahrgang ${String(d).slice(2)}er` }));
+  [1950, 1960, 1970, 1980, 1990, 2000].forEach(d => opts.push({ kind: 'decade', id: d, label: `Jahrgang ${String(d).slice(2)}er` }));
   return opts;
 }
 
