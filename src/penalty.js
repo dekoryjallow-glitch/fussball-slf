@@ -165,7 +165,7 @@ export function startPenalty(canvas, { ball, onShot, onNext, onState, reduced = 
     if (role === 'keep' && !shot && now >= kickAt) {
       // Wo der Ball landet, steht beim Schuss fest; ob er gehalten wird, erst beim Eintreffen
       shot = { ...judgeShot(pickShot(rng), { x: 9, y: 9 }, rng), at: now, jump: null };
-      kickAt = 0; onState('Spring!');
+      kickAt = 0; onState(T('Spring!'));
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     const keeping = role === 'keep';

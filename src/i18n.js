@@ -51,6 +51,7 @@ export const EN = {
   'Siege {w} · Niederlagen {l}': 'Wins {w} · Losses {l}',
   'Tipp ins Tor oder wisch den Ball': 'Tap the goal or swipe the ball',
   'Er läuft an … tipp dahin, wo du hinspringen willst': 'Here he comes … tap where you want to dive',
+  'Spring!': 'Dive!',
   'TOR!': 'GOAL!',
   'GEHALTEN!': 'SAVED!',
   'ALUMINIUM!': 'WOODWORK!',
