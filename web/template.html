@@ -865,12 +865,13 @@ function penShot(role, result) {
 function newShootout() { penShots = { shoot: [], keep: [] }; drawPen(); PK?.setRole('shoot'); }
 async function openPk() {
   if (PK) return;
-  const ball = new Image(); ball.src = ART + 'pkball.webp';
-  try { await ball.decode(); } catch (e) { return; }
+  const load = name => { const i = new Image(); i.src = ART + name + '.webp'; return i.decode().then(() => i); };
+  let keeper, ball;
+  try { [keeper, ball] = await Promise.all([load('keeper'), load('pkball')]); } catch (e) { return; }
   if (PK || $('#home').classList.contains('hidden')) return;
   show('pen');
   penShots = { shoot: [], keep: [] }; drawPen();
-  PK = startPenalty($('#pkCanvas'), { ball, onShot: penShot, onNext: () => shootout(penShots.shoot, penShots.keep).next,
+  PK = startPenalty($('#pkCanvas'), { keeper, ball, onShot: penShot, onNext: () => shootout(penShots.shoot, penShots.keep).next,
     onState: t => { $('#penHint').textContent = t; }, reduced: reduceMotion() });
 }
 function closePk() { PK?.stop(); PK = null; }
